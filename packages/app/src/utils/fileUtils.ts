@@ -30,20 +30,24 @@ export function compressionRatio(original: number, compressed: number): number {
 }
 
 /**
- * Get file extension from a filename.
- */
-export function getExtension(filename: string): string {
-  const lastDot = filename.lastIndexOf('.');
-  return lastDot === -1 ? '' : filename.slice(lastDot);
-}
-
-/**
  * Replace file extension.
  */
 export function replaceExtension(filename: string, newExt: string): string {
   const lastDot = filename.lastIndexOf('.');
   const base = lastDot === -1 ? filename : filename.slice(0, lastDot);
   return `${base}${newExt}`;
+}
+
+/**
+ * Strip path components, control characters, and other zip/download-unsafe chars.
+ * Matches the Motion workspace sanitizer: `[\\/:*?"<>|\\x00-\\x1f]`, lone dots, empty fallback.
+ * Does not mutate the original File name.
+ */
+export function sanitizeFileName(filename: string, fallback = 'image'): string {
+  const basename = filename.replace(/\\/g, '/').split('/').pop() ?? '';
+  const cleaned = basename.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+$/, '_');
+  const trimmed = cleaned.trim();
+  return trimmed || fallback;
 }
 
 /**

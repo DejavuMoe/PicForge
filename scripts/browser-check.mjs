@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, mkdir } from 'node:fs/promises';
+import { mkdtemp, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -53,7 +53,10 @@ try {
   page.on('console', (message) => {
     if (message.type() === 'error') console.log('BROWSER ERROR', message.text());
   });
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', (error) => {
+    errors.push(error.message);
+    console.error(error);
+  });
   page.on('request', (request) => requests.push(request.url()));
   await page.goto('http://127.0.0.1:4187');
   const panel = page.locator('.pf-tool-panel:not([hidden])');
@@ -73,10 +76,141 @@ try {
     await panel.getByRole('button', { name }).click();
     await (await waiting).saveAs(resolve(output, filename));
   };
-  const sampleAndroid = process.env.PICFORGE_SAMPLE_ANDROID;
-  const sampleIosHeic = process.env.PICFORGE_SAMPLE_IOS_HEIC;
-  const sampleIosMov = process.env.PICFORGE_SAMPLE_IOS_MOV;
-  if (!sampleAndroid || !sampleIosHeic || !sampleIosMov || !existsSync(sampleAndroid) || !existsSync(sampleIosHeic) || !existsSync(sampleIosMov)) {
+  let sampleAndroid = process.env.PICFORGE_SAMPLE_ANDROID;
+  let sampleIosHeic = process.env.PICFORGE_SAMPLE_IOS_HEIC;
+  let sampleIosMov = process.env.PICFORGE_SAMPLE_IOS_MOV;
+  const syntheticMedia = process.env.PICFORGE_SYNTHETIC_MEDIA === '1';
+  // Always exercise the production compressor/PWA, even without private media fixtures.
+  const synthetic = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#336699';
+    ctx.fillRect(0, 0, 320, 240);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  const staticFile = {
+    name: 'baseline.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(synthetic, 'base64'),
+  };
+  const compressStatic = async () => {
+    await page
+      .locator('.pf-tool-nav')
+      .getByRole('button', { name: 'Image compression', exact: true })
+      .click();
+    await panel.locator('input[type=file]').setInputFiles(staticFile);
+    const button = page.getByRole('button', {
+      name: 'Download the currently previewed image',
+      exact: true,
+    });
+    await page.waitForFunction(
+      () => {
+        const button = document.querySelector(
+          '[aria-label="Download the currently previewed image"]',
+        );
+        return button && !button.disabled;
+      },
+      null,
+      { timeout: 60000 },
+    );
+    const waiting = page.waitForEvent('download');
+    await button.click();
+    await (await waiting).saveAs(resolve(output, 'static.jpg'));
+    const bytes = await readFile(resolve(output, 'static.jpg'));
+    assert.equal(bytes.readUInt16BE(0), 0xffd8);
+    assert.deepEqual(
+      await page.evaluate(async (base64) => {
+        const image = new Image();
+        image.src = `data:image/jpeg;base64,${base64}`;
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      }, bytes.toString('base64')),
+      [320, 240],
+    );
+  };
+  await compressStatic();
+  await page.screenshot({ path: resolve(output, 'static-desktop.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({ path: resolve(output, 'static-mobile.png') });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  if (engine === 'chromium') {
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await context.setOffline(true);
+    await page.reload();
+    await compressStatic();
+    await context.setOffline(false);
+    console.log(
+      'PASS: production static compression, download dimensions, mobile width, offline reload/re-encode',
+    );
+  } else {
+    console.log('PASS: production static compression, download dimensions, mobile width');
+  }
+  assert.deepEqual(errors, []);
+  await page.getByRole('button', { name: 'PicForge', exact: true }).click();
+  if (syntheticMedia) {
+    // Generate test signals, never use private camera media.
+    const png = resolve(output, 'synthetic.png');
+    sampleIosHeic = resolve(output, 'synthetic.heic');
+    sampleIosMov = resolve(output, 'synthetic.mov');
+    sampleAndroid = resolve(output, 'synthetic-motion.jpg');
+    const mp4 = resolve(output, 'synthetic.mp4');
+    await writeFile(png, staticFile.buffer);
+    execFileSync('heif-enc', ['-q', '80', png, '-o', sampleIosHeic], { stdio: 'pipe' });
+    execFileSync('ffmpeg', [
+      '-y',
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=size=320x240:rate=10:duration=1',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-c:v',
+      'libx265',
+      '-x265-params',
+      'pools=1:frame-threads=1:log-level=error',
+      '-tag:v',
+      'hvc1',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'pcm_s16le',
+      '-shortest',
+      sampleIosMov,
+    ]);
+    execFileSync('ffmpeg', [
+      '-y',
+      '-v',
+      'error',
+      '-i',
+      sampleIosMov,
+      '-c:v',
+      'libx264',
+      '-c:a',
+      'aac',
+      mp4,
+    ]);
+    await writeFile(
+      sampleAndroid,
+      Buffer.concat([await readFile(resolve(output, 'static.jpg')), await readFile(mp4)]),
+    );
+  }
+  if (
+    !sampleAndroid ||
+    !sampleIosHeic ||
+    !sampleIosMov ||
+    !existsSync(sampleAndroid) ||
+    !existsSync(sampleIosHeic) ||
+    !existsSync(sampleIosMov)
+  ) {
     console.log('Sample fixtures omitted; skipping browser sample regression checks.');
     await browser.close();
     server.kill();
@@ -151,10 +285,21 @@ try {
     );
   const video = probe(resolve(output, 'ios.mp4')).streams;
   const primary = video.find((stream) => stream.codec_type === 'video');
+  const sourcePrimary = probe(originals[1]).streams.find((stream) => stream.codec_type === 'video');
+  // Derive the expected display geometry from this input, not a previous private
+  // sample. Recent native ffprobe exposes QuickTime clap as Frame Cropping.
+  const crop = sourcePrimary.side_data_list?.find((side) => side.side_data_type === 'Frame Cropping');
+  let expectedWidth = sourcePrimary.width - (crop?.crop_left ?? 0) - (crop?.crop_right ?? 0);
+  let expectedHeight = sourcePrimary.height - (crop?.crop_top ?? 0) - (crop?.crop_bottom ?? 0);
+  const rotation = sourcePrimary.side_data_list?.find((side) => side.rotation !== undefined)?.rotation ?? 0;
+  assert.equal(Math.abs(rotation) % 90, 0, 'Qualification fixture uses a right-angle rotation');
+  if (Math.abs(rotation) % 180 === 90) [expectedWidth, expectedHeight] = [expectedHeight, expectedWidth];
+  const scale = Math.min(1, 1920 / expectedWidth, 1920 / expectedHeight);
+  expectedWidth = Math.floor(Math.round(expectedWidth * scale) / 2) * 2;
+  expectedHeight = Math.floor(Math.round(expectedHeight * scale) / 2) * 2;
   assert.equal(primary.codec_name, 'h264');
-  assert.equal(primary.width, 1308);
-  assert.equal(primary.height, 1744);
-  assert.equal(primary.nb_frames, '49');
+  assert.equal(primary.width, expectedWidth, 'Source crop/rotation/resize width');
+  assert.equal(primary.height, expectedHeight, 'Source crop/rotation/resize height');
   assert(!primary.side_data_list?.some((side) => side.rotation));
   assert.equal(video.find((stream) => stream.codec_type === 'audio').codec_name, 'aac');
   const pts = (path) =>
@@ -177,14 +322,39 @@ try {
     )
       .packets.map((packet) => Number(packet.pts_time))
       .sort((a, b) => a - b);
-  assert.deepEqual(pts(resolve(output, 'ios.mp4')), pts(originals[1]));
+  const sourcePts = pts(originals[1]);
+  assert.equal(primary.nb_frames, String(sourcePts.length), 'Every source frame is retained');
+  assert.deepEqual(pts(resolve(output, 'ios.mp4')), sourcePts);
+  const finalInterval = sourcePts.length > 1 ? sourcePts.at(-1) - sourcePts.at(-2) : 1 / 30;
   assert(
-    Math.abs(Number(primary.duration) - 1.666667) < 0.034,
+    Math.abs(Number(primary.duration) - Number(sourcePrimary.duration)) < finalInterval + 1 / 600,
     'VFR duration within one final-frame interval',
   );
   const still = probe(resolve(output, 'ios.jpg')).streams[0];
-  assert.equal(still.width, 4284);
-  assert.equal(still.height, 5712);
+  const expectedStill = syntheticMedia ? [320, 240] : execFileSync(
+    'magick', ['identify', '-format', '%w %h', `${originals[0]}[0]`], { encoding: 'utf8' },
+  ).trim().split(/\s+/).map(Number);
+  assert.deepEqual([still.width, still.height], expectedStill, 'Native primary HEIC display dimensions');
+  if (syntheticMedia) {
+    const rgb = await page.evaluate(
+      async (base64) => {
+        const image = new Image();
+        image.src = `data:image/jpeg;base64,${base64}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        return [...ctx.getImageData(160, 120, 1, 1).data].slice(0, 3);
+      },
+      (await readFile(resolve(output, 'ios.jpg'))).toString('base64'),
+    );
+    assert(
+      rgb.every((value, index) => Math.abs(value - [51, 102, 153][index]) < 12),
+      'HEIC solid-color fidelity',
+    );
+  }
   await panel.locator('.pf-motion-workspace').evaluate((element) => {
     element.scrollTop = 0;
   });
@@ -214,6 +384,14 @@ try {
     .locator('.pf-tool-nav')
     .getByRole('button', { name: 'Image compression', exact: true })
     .click();
+  await page.locator('[data-active-tool="compression"]').waitFor();
+  if (await panel.locator('.pf-file-row').count()) {
+    await panel.getByRole('button', { name: 'Clear all', exact: true }).click();
+    await panel
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Confirm', exact: true })
+      .click();
+  }
   await panel.locator('input[type=file]').setInputFiles(resolve(output, 'ios.jpg'));
   await page.waitForFunction(
     () => {

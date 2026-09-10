@@ -1,205 +1,112 @@
-<h1 align="center">PicForge</h1>
+<img src="../../packages/app/src/assets/logo.svg" width="56" height="56" align="right" alt="">
 
-<p align="center">
-  <strong>基於 WebAssembly 的高效能純前端影像與動態媒體處理工具箱</strong><br>
-  100% 瀏覽器本地運算 · 零檔案上傳 · 零遙測追蹤 · 零後端依賴
-</p>
+# PicForge
 
-<p align="center">
-  <a href="https://picforge.de"><strong>線上展示：picforge.de</strong></a>
-</p>
+壓縮圖片、拆分 Android 動態相片、轉換 iOS 原況照片。在瀏覽器裡執行的開源工具箱，檔案始終留在你的裝置上。
 
-<p align="center">
-  <strong>語言 / Language:</strong> <a href="../../README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | 繁體中文 | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a>
-</p>
+[開啟 PicForge](https://picforge.de) · [English](../../README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-0.15.0-blue.svg" alt="Version 0.15.0" />
-  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License MIT" />
-  <img src="https://img.shields.io/badge/react-19-blue.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/typescript-6-blue.svg" alt="TypeScript 6" />
-  <img src="https://img.shields.io/badge/vite-8-646CFF.svg" alt="Vite 8" />
-  <img src="https://img.shields.io/badge/pwa-offline_ready-orange.svg" alt="PWA Ready" />
-  <img src="https://img.shields.io/badge/tests-128%20passed-brightgreen.svg" alt="Tests" />
-</p>
+![PicForge：原圖與壓縮結果比較、檔案佇列及輸出設定](../assets/readme/compression-zh-TW.jpg)
 
----
+*目前介面的實際截圖，使用專案內附的沙丘生成範例圖。圖中的檔案大小來自這次處理，不代表所有圖片的壓縮效果。*
 
-## 概述
+## 三個工具
 
-**PicForge** 是一款本地優先（Local-first）的開源瀏覽器媒體工具箱，專為高輸送量批次圖片壓縮、Android 動態相片提取以及跨平台 iOS 原況照片轉碼所設計。
+| 工具 | 用途 | 匯出 |
+| --- | --- | --- |
+| **圖片壓縮** | 批次壓縮、轉換格式及調整尺寸。接受 JPEG、PNG、WebP、AVIF、GIF、BMP 和 SVG，實際支援依瀏覽器的解碼能力而定。 | JPEG、WebP、PNG 或 AVIF |
+| **Android 動態相片** | 將尾端附有影片的 JPG 拆成原始相片與影片，不重新編碼。 | 原始 JPG + MP4 |
+| **iOS 原況照片** | 依檔名配對 HEIC/HEIF 與 MOV，轉成適合分享的格式。也可單獨處理相片或影片，並接受 JPEG、MP4 輸入。 | JPEG + H.264 MP4，可保留音訊並轉為 AAC |
 
-與傳統仰賴雲端伺服器的轉換服務不同，PicForge 的所有解碼、處理與編碼管線皆在用戶端 Web Worker 與 WebAssembly 執行環境中完成。使用者的相片與影片完全留存在本機裝置記憶體中，絕不對外發送任何網路請求。
+### 圖片壓縮
 
-<p align="center">
-  <img src="../assets/picforge-workspace.jpg" alt="PicForge 工作區" width="100%" />
-</p>
+拖入圖片、從剪貼簿貼上，或在首頁開啟範例圖。新增檔案或變更設定後，圖片會自動處理。
 
----
+- 拖動滑桿或並排比較原圖與結果，放大或全螢幕查看細節。
+- 為全部圖片設定參數，也可單獨設定某張圖片。之後修改全域參數，不會覆蓋單張設定。
+- 依像素或百分比縮放。符合邊界時維持比例且不放大；置中裁切填滿指定尺寸；拉伸則使用精確寬高。
+- PNG 輸出採無損壓縮，不使用品質滑桿。
 
-## 核心功能
+### 動態相片與原況照片
 
-### ⚡ 1. 批次圖片壓縮
-* **WebAssembly 編解碼套件**：整合 `@jsquash/*` 編譯的 WebAssembly 原生編解碼器：
-  * **MozJPEG**：感知量化與漸進式掃描最佳化。
-  * **WebP**：支援失真與無失真壓縮，自動偵測並啟用 SIMD 指令加速。
-  * **OxiPNG**：無損多行程 PNG 深度體積最佳化。
-  * **AVIF**：新一代高壓縮率編碼，支援 0–100 線性品質映射與色度取樣控制（`4:4:4` 與 `4:2:0`）。
-* **自適應尺寸調整**：提供三種保持比例約束的縮放模式：
-  * `contain`（包含）：等比例縮放至邊界內，防止影像被放大失真。
-  * `cover`（覆蓋）：以中心對齊裁切填滿至目標幾何尺寸。
-  * `stretch`（拉伸）：強制拉伸至指定的絕對寬高。
-* **分層設定架構**：支援全域批次預設參數，並允許為佇列中任一單張圖片設定完全獨立的設定快照，此快照在全域參數變更時不會被覆寫。
-* **即時畫質檢驗**：
-  * 基於視口圖層裁切（Viewport-layer clip）的即時雙向分割對比滑桿。
-  * 並排比對與單圖模式，支援 2× 放大與畫布拖曳平移檢驗細節。
-* **並行控制與安全機制**：
-  * 具備並行上限的 Web Worker 任務池排程機制。
-  * 基於 `AbortController` 與 `taskEpoch` 序號的任務取消機制，防止逾期 Worker 回呼引發狀態污染。
-  * 經過防路徑穿越過濾的 ZIP 批次匯出，隨附機器可讀的完整設定中繼資料清單（`picforge-manifest.json`）。
+加入原始檔、確認佇列後，開始批次處理。工作依序執行，支援取消與重試。相片和影片可並排預覽、分別下載，也可將已完成的結果打包成附清單的 ZIP。
 
-### 📱 2. Android 動態相片提取
-* **二進位解析引擎**：直接掃描 JPEG 檔案的二進位標記結構，定位內嵌 MP4 微微影片串流的起始位移。
-* **完全無損與位元組一致**：直接分離原始靜態 JPEG 影像與內嵌 MP4 影片，不經過任何二次解碼與重新編碼，匯出的位元組串流與原檔案完全一致。
-* **即時處理輸送量**：免除編解碼運算負載，處理速度僅取決於本機磁碟與記憶體 I/O。
-* **批次提取**：支援多檔案拖放排隊、提取進度回饋以及一鍵 ZIP 打包匯出。
+Android 拆分保留原始位元組。iOS 轉換會處理顯示裁切與旋轉，預設保留影片原始時間戳記，也可選擇固定 30 fps。
 
-### 🍏 3. iOS 原況照片轉換
-* **啟發式基名配對**：支援多檔案混合選取，按不分大小寫的目錄結構與檔案基名（Basename）自動將 `.HEIC` 靜態圖與 `.MOV` 影片軌關聯配對。
-* **QuickTime Clean Aperture（`clap`）解析配接器**：解析 QuickTime Atom 中繼資料樹狀結構中的有效孔徑參數，在自動旋轉與匯出前校正裁切區域，避免邊緣黑邊或網格縫隙。
-* **純前端轉碼管線**：
-  * **HEIC → MozJPEG**：透過 `libheif-js` 解碼 HEIF 高效能影像並重新壓縮為高品質 JPEG。
-  * **MOV → H.264 / AAC**：在瀏覽器單執行緒 WebAssembly FFmpeg 環境中將影片串流轉碼為高相容性的標準 MP4。
-* **逐幀精準 PTS 保留**：預設嚴格保留原始顯示時間戳記（PTS），消除畫面重新取樣引起的抖動與幀重複現象，並提供 30 fps 標準化重取樣選項。
-* **轉碼預設檔位**：
-  * **Balanced（平衡）**：CRF 23，長邊 ≤ 1920px，MozJPEG 品質 85（推薦預設）。
-  * **Quality（高品質）**：CRF 20，長边 ≤ 1920px，MozJPEG 品質 90。
-  * **Compact（高壓縮）**：CRF 26，長邊 ≤ 1280px，MozJPEG 品質 75。
-* **非相容環境無縫降級**：當宿主瀏覽器環境缺少特定影片解碼支援時，自動切換至靜態預覽畫面，並完整保留檔案匯出與下載功能。
+<details>
+<summary>查看兩個媒體工具的實際介面</summary>
 
----
+**Android 動態相片**
 
-## 架構與隱私準則
+![Android 動態相片拆分後的相片與影片預覽](../assets/readme/android-zh-TW.jpg)
 
-* **100% 本地運算與隱私安全**：無追蹤埋點、無使用者行為記錄、無 Cookie、無遠端檔案上傳。所有運算與記憶體佔用皆嚴格限制於當前瀏覽器分頁內。
-* **WASM 引擎隨需延遲載入**：體積較大的 WebAssembly 執行環境（如 FFmpeg 與 libheif）僅在使用者實際切換至相應工具工作區時才進行載入，降低初始首頁負擔。
-* **完整 PWA 離線支援**：內建 Service Worker，建置時自動產生靜態資源預快取資訊清單（`precache.json`）。首次造訪快取完成後，應用程式即可在完全離線環境下啟動並穩定運作。
-* **記憶體生命週期控管**：嚴格追蹤並即時撤銷釋放產生的 Object URL 與二進位 ArrayBuffer，避免長時間大量批次處理造成瀏覽器分頁崩潰。
-* **多國語言支援**：內建 `i18next` 國際化框架，支援 5 種語言介面切換：
-  * 英語 (`en`)
-  * 簡體中文 (`zh-CN`)
-  * 繁體中文 (`zh-TW`)
-  * 日語 (`ja`)
-  * 韓語 (`ko`)
-* **現代化自適應介面**：基於 CSS 變數與設計權杖建置的毛玻璃風格介面，搭配 Geist 字體、動態 Canvas 粒子背景、批次完成彩花動畫以及深淺色主題切換。
+**iOS 原況照片**
 
----
+![iOS 原況照片轉換後的 JPEG、MP4 及輸出設定](../assets/readme/ios-zh-TW.jpg)
 
-## 效能與驗收基準
+示範檔案由同一張沙丘生成圖合成，截圖呈現實際拆分與轉換結果，不作為相機相容性測試。見[圖片來源說明](../assets/readme/README.md)。
 
-在官方標準驗收樣本（Chromium / Linux x86_64）上的實際轉碼測試數據：
+</details>
 
-| 媒體串流 | 原始輸入 | 匯出輸出 | 輸出解析度 | 體積變化率 | 結構相似性 (SSIM) |
-| :--- | :--- | :--- | :--- | :---: | :---: |
-| **iOS 相片** | 2.33 MB HEIC | 2.01 MB MozJPEG (Q85) | 4284 × 5712 | **-13.8%** | **0.9898** |
-| **iOS 影片** | 2.89 MB MOV | 0.94 MB H.264 MP4 | 1308 × 1744 | **-67.4%** | **0.9821** |
-| **Android 動態相片** | 9.35 MB JPG | 位元組一致的 JPG + MP4 | 原始尺寸 | 無失真 | **1.0000** |
+## 檔案如何處理
 
-*詳細的時間戳記對齊驗證、SSIM 測試指令碼與跨瀏覽器效能表現請參閱 [docs/SAMPLE_VALIDATION.md](../SAMPLE_VALIDATION.md)。*
+所有處理都在本機完成，不需帳號、上傳檔案、處理伺服器或 API 金鑰。PicForge 沒有遙測；瀏覽器只需下載應用程式和所需引擎。
 
----
+| 路徑 | 處理過程 |
+| --- | --- |
+| 圖片 | 瀏覽器解碼、Canvas 調整尺寸，再由 Web Worker 呼叫 `@jsquash/*` 編碼。 |
+| Android | 驗證內嵌 MP4 結構，再依位元組範圍拆出原始 JPG 與 MP4。 |
+| iOS | 依同名檔案分組。libheif 解碼 HEIC、MozJPEG 編碼 JPEG；FFmpeg 將影片轉成 H.264/AAC MP4。 |
 
-## Monorepo 專案結構
+下載前，結果保存在瀏覽器記憶體中。切換工具、返回首頁或使用瀏覽器上一頁／下一頁，都會保留目前佇列。**重新整理或關閉頁面會清除檔案與結果，請先下載。**
 
-PicForge 採用基於 `pnpm` 模組化管理的 TypeScript Monorepo 架構：
+## 使用前須知
 
-```text
-PicForge/
-├── docs/                       # QA 檢查清單、基準報告與多語系文件
-├── packages/
-│   ├── app/                    # React 19 + Vite 用戶端應用、Zustand 狀態與 UI 工作區
-│   │   ├── public/             # PWA Manifest、Service Worker、字型與 vendor 級 WASM 資產
-│   │   └── src/
-│   │       ├── components/     # UI 檢視元件（DropZone、Preview、FileList、Settings 等）
-│   │       ├── hooks/          # autoCompressController 與 Worker 任務池排程器
-│   │       ├── landing/        # Canvas 互動粒子背景與著陸頁
-│   │       ├── motion/         # Clean-aperture 解析器、HEIC/FFmpeg 處理管線、MotionWorkspace
-│   │       └── stores/         # Zustand 狀態儲存（fileStore、settingsStore）
-│   ├── codecs/                 # 編解碼器介面定義、參數結構與 WASM 載入入口
-│   └── worker/                 # Web Worker 執行池、解碼縮放與 AVIF/WebP 編碼核心
-└── scripts/                    # 編解碼器準備指令碼、Playwright 瀏覽器測試及自動部署工具
-```
+- **原況照片依檔名配對**，不驗證 Apple 資產識別碼。請保留原始檔：JPEG/MP4 匯出不適合用來封存 HEIC 的 HDR、中繼資料及輔助影像。
+- **支援程度依瀏覽器而異。** 圖片解碼和影片預覽受瀏覽器及編碼格式影響；擷取的影片即使無法預覽，仍可下載。大型檔案可能超出記憶體或大小限制。
+- **離線使用前須先載入。** 應用程式可從快取執行，轉換引擎也必須先成功載入並快取；首次轉換可能需要網路連線。
 
----
+介面支援英語、簡體中文、繁體中文、日語及韓語，並提供明暗主題。尚未手動選擇時，語言依瀏覽器設定，主題依系統設定。
 
-## 快速上手
+## 本機執行
 
-### 環境需求
-* **Node.js**：`>=22.12.0`（建議使用 LTS 版本）
-* **pnpm**：`^11.8.0`
+需要 **Node.js ≥22.12.0** 和 **pnpm 11.8.x**。
 
-### 本地端開發
-
-```bash
-# 複製儲存庫
+```sh
 git clone https://github.com/DejavuMoe/PicForge.git
 cd PicForge
-
-# 安裝相依套件
 pnpm install
-
-# 啟動本地開發伺服器（預設繫結於 127.0.0.1:5173）
 pnpm dev
 ```
 
-### 正式環境建置
+開啟 [127.0.0.1:5173](http://127.0.0.1:5173)。`pnpm build` 建置，`pnpm preview` 預覽。開發和建置命令會準備由專案自行託管的 `/wasm/` 編解碼資源；建置時也會產生 Service Worker 使用的資源清單。
 
-```bash
-# 建置前端產物並複製鎖定版本的 WASM 執行引擎
-pnpm build
+## 技術與開發
 
-# 本地預覽正式建置產物
-pnpm preview
-```
+| 部分 | 技術 |
+| --- | --- |
+| 介面 | React 19、TypeScript、Vite 8、原生 CSS |
+| 狀態與多語言 | Zustand、i18next |
+| 媒體處理 | Canvas、Web Workers、WebAssembly、`@jsquash/*`、libheif、FFmpeg |
+| 下載與離線 | JSZip、Service Worker |
 
----
+`packages/app` 包含介面和媒體工具，`packages/worker` 負責圖片處理與 Worker，`packages/codecs` 提供編碼器介接及參數定義。正式版壓縮使用 **Compat** 引擎，wasm-vips 仍處於實驗階段。
 
-## 品質保證與自動化測試
+修改後執行：
 
-在提交 PR 或釋出新版本前，請執行完整的驗證測試流程：
-
-```bash
-# 程式碼風格與 Lint 檢查
+```sh
 pnpm lint
-
-# 全工作區靜態型別檢查
 pnpm typecheck
-
-# 單元測試與 WASM 整合測試（128 項測試全數通過）
 pnpm test
-
-# 端到端瀏覽器測試（需安裝 Chromium 與本地 ffprobe）
-pnpm exec playwright install chromium
-pnpm test:browser
+pnpm build
 ```
 
----
+瀏覽器與媒體檢查見 [QA 清單](../QA_CHECKLIST.md)，目前介面見 [UI 設計](../UI_DESIGN.md)，後續工作見[開發計畫](../next-steps-plan.md)。[相機樣本驗證](../SAMPLE_VALIDATION.md)與[引擎驗證](../phase4-validation.md)記錄了各自的測試環境；Playwright WebKit 通過不代表已驗證實際 Safari 或 iPhone。
 
-## 瀏覽器相容性支援
+歡迎回報問題與提交修補。請附上瀏覽器、重現步驟、檔案格式及相關設定。請勿在 Issue 或提交中加入私人相片，盡量使用非私人範例重現。
 
-| 瀏覽器核心 | 桌面端 | 行動端 | 驗證狀態 | 說明 |
-| :--- | :---: | :---: | :---: | :--- |
-| **Chromium** (Chrome, Edge, Brave) | ✅ | ✅ | **完整驗證** | 原生支援 H.264 解碼播放，完整 PWA 離線能力，支援 WASM SIMD 加速。 |
-| **Gecko** (Firefox) | ✅ | ✅ | **良好支援** | 完整支援圖片壓縮、提取與下載；無原生解碼環境提供靜態預覽回退。 |
-| **WebKit** (Safari, iOS Safari) | ✅ | ✅ | **良好支援** | 基於標準 Web Workers 與 WebAssembly 架構，不依賴 `SharedArrayBuffer`。 |
+## 開源授權
 
----
+應用程式碼採用 [MIT](../../LICENSE)。媒體元件使用各自的授權，包括 [GPL FFmpeg](../../packages/app/public/licenses/FFmpeg-GPL-2.0.txt) 和 [LGPL libheif](../../packages/app/public/licenses/libheif-LGPL-3.0.txt)。元件署名（含 MotionFlow）見 [NOTICE.txt](../../packages/app/public/licenses/NOTICE.txt)。
 
-## 開源授權與合規宣告
-
-* **應用程式本體原始碼**：採用 [MIT License](../../LICENSE) 授權。
-* **第三方編解碼函式庫與二進位資產**：
-  * **FFmpeg WebAssembly Core**：採用 [GPL-2.0-or-later](../../packages/app/public/licenses/FFmpeg-GPL-2.0.txt) 授權。
-  * **libheif**：採用 [LGPL-3.0](../../packages/app/public/licenses/libheif-LGPL-3.0.txt) 授權。
-  * **MotionFlow**：動態提取演算法邏輯採用 [MIT License](../../packages/app/public/licenses/MotionFlow-MIT.txt) 授權。
-* 完整的第三方開源宣告請參閱 [NOTICE.txt](../../packages/app/public/licenses/NOTICE.txt)。
+散布編解碼器二進位檔時，仍須履行相應的原始碼提供義務。應用程式的 MIT 授權不會取代這些元件的授權。

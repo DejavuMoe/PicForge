@@ -1,205 +1,112 @@
-<h1 align="center">PicForge</h1>
+<img src="../../packages/app/src/assets/logo.svg" width="56" height="56" align="right" alt="">
 
-<p align="center">
-  <strong>WebAssembly駆動のブラウザ完結型・高性能画像＆動的メディア処理ツールキット</strong><br>
-  100% クライアントサイド処理 · サーバー送信なし · テレメトリなし · バックエンド不要
-</p>
+# PicForge
 
-<p align="center">
-  <a href="https://picforge.de"><strong>ライブデモ: picforge.de</strong></a>
-</p>
+画像の圧縮、Android Motion Photo の分離、iOS Live Photos の変換をブラウザーで。ファイルを端末の外に送らずに使える、オープンソースの画像ツールです。
 
-<p align="center">
-  <strong>言語 / Language:</strong> <a href="../../README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | 日本語 | <a href="README.ko.md">한국어</a>
-</p>
+[PicForge を開く](https://picforge.de) · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-0.15.0-blue.svg" alt="Version 0.15.0" />
-  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License MIT" />
-  <img src="https://img.shields.io/badge/react-19-blue.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/typescript-6-blue.svg" alt="TypeScript 6" />
-  <img src="https://img.shields.io/badge/vite-8-646CFF.svg" alt="Vite 8" />
-  <img src="https://img.shields.io/badge/pwa-offline_ready-orange.svg" alt="PWA Ready" />
-  <img src="https://img.shields.io/badge/tests-128%20passed-brightgreen.svg" alt="Tests" />
-</p>
+![PicForge：元画像と圧縮後の比較、ファイル一覧、出力設定](../assets/readme/compression-ja.jpg)
 
----
+*現在の画面で、プロジェクト付属の生成された砂丘画像を処理したものです。表示サイズはこの画像の実際の結果であり、一般的な圧縮性能を示す数値ではありません。*
 
-## 概要
+## 3つのツール
 
-**PicForge** は、高スループットな画像一括圧縮、Androidモーションフォトの抽出、およびクロスプラットフォーム対応のiOS Live Photos変換に特化したローカルファースト（Local-first）のオープンソースブラウザツールボックスである。
+| ツール | できること | 出力 |
+| --- | --- | --- |
+| **画像圧縮** | まとめて圧縮、形式変換、リサイズ。JPEG、PNG、WebP、AVIF、GIF、BMP、SVG を入力可能。ブラウザーのデコード対応が必要です。 | JPEG、WebP、PNG、AVIF |
+| **Android Motion Photos** | 動画が末尾に付いた JPG を、元の写真と動画に分離。再エンコードは行いません。 | 元の JPG + MP4 |
+| **iOS Live Photos** | HEIC/HEIF と MOV をファイル名でペアにし、共有しやすい形式へ変換。写真・動画の単独処理や、JPEG・MP4 の入力も可能。 | JPEG + H.264 MP4。音声は必要に応じて AAC で保存 |
 
-クラウドベースの従来型コンバーターとは異なり、PicForgeのデコード・画像処理・エンコード処理はすべてクライアントサイドのWeb WorkerおよびWebAssembly環境内で完結する。写真や動画のデータが端末の外部へ送信されることは一切ない。
+### 画像圧縮
 
-<p align="center">
-  <img src="../assets/picforge-workspace.jpg" alt="PicForge ワークスペース" width="100%" />
-</p>
+画像をドロップするか、クリップボードから貼り付けてください。ホーム画面のサンプルでも試せます。ファイルの追加や設定の変更に合わせて、自動で処理します。
 
----
+- スライダーや左右に並べた表示で比較し、拡大・全画面表示で細部を確認できます。
+- 全画像に共通の設定と、画像ごとの設定を使い分けられます。共通設定を変更しても、個別設定は上書きされません。
+- ピクセル数または割合でリサイズ。枠内に収める場合は縦横比を保ち、拡大しません。中央クロップは指定サイズを埋め、引き伸ばしは指定した幅と高さに合わせます。
+- PNG 出力は可逆圧縮です。品質スライダーは使いません。
 
-## コア機能
+### Motion Photos と Live Photos
 
-### ⚡ 1. 画像の一括圧縮
-* **WebAssemblyコーデック群**: `@jsquash/*` でコンパイルされた各種WASMネイティブコーデックを統合:
-  * **MozJPEG**: 視覚的量子化とプログレッシブスキャンによる高効率圧縮。
-  * **WebP**: 可逆（Lossless）および非可逆（Lossy）に対応し、SIMDアクセラレーションを自動検出。
-  * **OxiPNG**: 可逆マルチパスPNG最適化。
-  * **AVIF**: 0–100の線形品質マッピングおよび彩度サブサンプリング制御（`4:4:4` vs `4:2:0`）に対応した次世代フォーマット。
-* **柔軟なリサイズ処理**: アスペクト比を維持する3種類のリサイズ方式:
-  * `contain`: 拡大を行わず、指定境界内に収まるよう縮小。
-  * `cover`: 中央基準でクロップし、目標寸法を正確に充填。
-  * `stretch`: アスペクト比を固定せず、指定された絶対サイズに変形。
-* **階層的設定モデル**: 全体への一括適用プリセットに加え、キュー内の特定画像に対して独立した完全設定スナップショットを適用可能（全体設定を変更しても個別スナップショットは保持される）。
-* **リアルタイム画質比較**:
-  * ビューポートレイヤークリップ方式による高精度な分割比較スライダー。
-  * 並列表示（Side-by-side）および単一画像表示、2倍ズームとキャンバスドラッグによる細部検証。
-* **並行性制御と堅牢性**:
-  * 上限付きWeb Workerプールによるスケジューリング。
-  * `AbortController` および `taskEpoch` シーケンス番号によるキャンセル保護（完了した古いWorkerの遅延コールバックによるStore汚染を防止）。
-  * ディレクトリトラバーサル防止処理済みのZIP一括エクスポートと、設定情報を記録したメタデータ（`picforge-manifest.json`）の同梱。
+元ファイルを追加し、一覧を確認してから一括処理を開始します。処理は1件ずつ進み、キャンセルと再試行ができます。写真と動画を並べて確認し、個別にダウンロードするか、完了した結果を一覧情報付きの ZIP にまとめられます。
 
-### 📱 2. Android モーションフォトの抽出
-* **バイナリ解析エンジン**: JPEGのバイナリ構造を走査し、内部に埋め込まれたMP4マイクロ動画ストリームのオフセットを直接特定。
-* **完全ロスレス・バイト一致**: 再デコードや再エンコードを一切行わず、元の静止画JPEGと埋め込みMP4を直接分離。出力バイト列は元のデータと完全に一致。
-* **高スループット**: 重いエンコード処理を介さないため、端末のディスクおよびメモリI/O速度で瞬時に処理が完了。
-* **バッチ抽出**: 複数ファイルの一括ドラッグ＆ドロップ、進捗表示、ZIPアーカイブ出力に対応。
+Android の分離では元のバイト列を保持します。iOS の変換では表示領域のクロップと回転を処理し、既定で動画の元のタイムスタンプを維持します。固定 30 fps も選べます。
 
-### 🍏 3. iOS Live Photos（実況写真）の変換
-* **ヒューリスティックなベース名ペアリング**: 大小文字を区別しないディレクトリ構造とファイルベース名（Basename）に基づき、混在する `.HEIC` 写真と `.MOV` 動画を自動マッチング。
-* **QuickTime Clean Aperture（`clap`）アダプター**: QuickTime Atom構造の有効開口情報を解析し、自動回転後のクロップ範囲を事前に補正。エッジの黒帯や不要なラスタ境界の発生を排除。
-* **クライアントサイド変換パイプライン**:
-  * **HEIC → MozJPEG**: `libheif-js` を用いてブラウザ内でHEIFを直接デコードし、高品質JPEGへ変換。
-  * **MOV → H.264 / AAC**: 単一スレッドWASM版FFmpegを用いて、広範な互換性を持つ標準Web MP4形式へトランスコード。
-* **フレーム精度のPTS維持**: 表示タイムスタンプ（PTS）を標準で厳密に維持し、フレームレート再サンプリングによるフレーム重複やカクつきを防止（明示的な30 fpsリサンプリングも選択可能）。
-* **トランスコードプリセット**:
-  * **Balanced（標準）**: CRF 23、長辺 ≤ 1920px、MozJPEG品質85（推奨デフォルト）。
-  * **Quality（高画質）**: CRF 20、長辺 ≤ 1920px、MozJPEG品質90。
-  * **Compact（高圧縮）**: CRF 26、長辺 ≤ 1280px、MozJPEG品質75。
-* **非対応環境でのフォールバック**: ブラウザが特定の動画コーデックのインライン再生をサポートしていない場合、静止画プレビューと案内メッセージを表示し、ダウンロード機能はそのまま維持。
+<details>
+<summary>写真・動画ツールの画面を見る</summary>
 
----
+**Android Motion Photos**
 
-## アーキテクチャとプライバシー設計
+![Android Motion Photo から分離した写真と動画のプレビュー](../assets/readme/android-ja.jpg)
 
-* **100% ローカル処理とゼロトラストプライバシー**: テレメトリ、行動トラッキング、Cookie、外部サーバーへのアップロードは一切行わない。すべての処理は現在のブラウザタブのメモリ内でのみ実行される。
-* **WASMエンジンの遅延ロード（Lazy Loading）**: FFmpegやlibheifなどの容量の大きいWASMエンジンは、対応するワークスペースにアクセスした初回にのみオンデマンドでロードされる。
-* **PWAオフライン対応**: ビルド時に静的資産リスト（`precache.json`）を生成するService Workerを内蔵。初回読み込み後は、完全なオフライン環境でも起動および動作が可能。
-* **メモリライフサイクルの管理**: 生成されたObject URLおよびバイナリArrayBufferを明示的に解放し、大規模なバッチ処理時におけるタブのクラッシュを防ぐ。
-* **5言語の多言語対応（i18n）**: `i18next` による完全ローカライズ:
-  * 英語 (`en`)
-  * 簡体字中国語 (`zh-CN`)
-  * 繁体字中国語 (`zh-TW`)
-  * 日本語 (`ja`)
-  * 韓国語 (`ko`)
-* **モダンな適応型UI**: CSS変数と設計トークンによるグラスモーフィズムデザイン、Geistフォント、Canvasパーティクル背景、完了時のコンフェッティ演出、ライト/ダークテーマ切り替えを完備。
+**iOS Live Photos**
 
----
+![iOS Live Photos から変換した JPEG、MP4 と出力設定](../assets/readme/ios-ja.jpg)
 
-## ベンチマークと実測結果
+デモ用ファイルは同じ砂丘の生成画像から合成しています。実際の分離・変換結果ですが、カメラの互換性テストではありません。[画像の出典](../assets/readme/README.md)。
 
-公式の受け入れテスト用サンプル（Chromium / Linux x86_64環境）における実測トランスコードデータ:
+</details>
 
-| メディア種別 | 入力ソース | 出力ファイル | 出力解像度 | サイズ削減率 | 構造類似性 (SSIM) |
-| :--- | :--- | :--- | :--- | :---: | :---: |
-| **iOS 写真** | 2.33 MB HEIC | 2.01 MB MozJPEG (Q85) | 4284 × 5712 | **-13.8%** | **0.9898** |
-| **iOS 動画** | 2.89 MB MOV | 0.94 MB H.264 MP4 | 1308 × 1744 | **-67.4%** | **0.9821** |
-| **Android 写真** | 9.35 MB JPG | バイト一致の JPG + MP4 | 原寸維持 | ロスレス | **1.0000** |
+## 処理の流れ
 
-*詳細なPTSタイミング解析、SSIM算出手法、ブラウザ別の動作検証については [docs/SAMPLE_VALIDATION.md](../SAMPLE_VALIDATION.md) を参照。*
+処理はすべて端末内で完結します。アカウント、メディアのアップロード、処理サーバー、API キーは不要です。PicForge はテレメトリーを送信せず、ブラウザーはアプリと必要なエンジンをダウンロードします。
 
----
+| 対象 | 処理 |
+| --- | --- |
+| 画像 | ブラウザーでデコードし、Canvas でリサイズ。Web Worker 内の `@jsquash/*` でエンコード。 |
+| Android | 埋め込み MP4 の構造を検証し、元ファイルを JPG と MP4 のバイト範囲に分離。 |
+| iOS | 同名ファイルをグループ化。libheif で HEIC をデコードし、MozJPEG で JPEG に変換。動画は FFmpeg で H.264/AAC MP4 に変換。 |
 
-## Monorepo 構成
+結果はダウンロードするまでブラウザーのメモリーに保存されます。ツールの切り替え、ホームへの移動、ブラウザーの戻る・進む操作では一覧を維持します。**ページの再読み込みや終了でファイルと結果は消えるため、先にダウンロードしてください。**
 
-PicForgeは、`pnpm` で管理されるモジュール構成のTypeScript Monorepoである:
+## 使う前に
 
-```text
-PicForge/
-├── docs/                       # QAチェックリスト、検証レポート、多言語ドキュメント
-├── packages/
-│   ├── app/                    # React 19 + Vite クライアント、Zustandストア、UIワークスペース
-│   │   ├── public/             # PWA Manifest、Service Worker、フォント、WASMバイナリ
-│   │   └── src/
-│   │       ├── components/     # UIコンポーネント（DropZone、Preview、FileList、Settings等）
-│   │       ├── hooks/          # autoCompressController および Workerプール制御
-│   │       ├── landing/        # Canvasパーティクル背景と製品ランディングページ
-│   │       ├── motion/         # Clean-apertureパーサー、HEIC/FFmpegパイプライン、MotionWorkspace
-│   │       └── stores/         # Zustand状態管理（fileStore、settingsStore）
-│   ├── codecs/                 # 各種コーデック定義、設定スキーマ、WASMローダー
-│   └── worker/                 # Web Workerプール、デコード/リサイズ、AVIF/WebPエンコーダー
-└── scripts/                    # コーデック準備スクリプト、Playwrightブラウザテスト、デプロイツール
-```
+- **Live Photos のペア判定はファイル名に基づきます。** Apple のアセット識別子は検証しません。JPEG/MP4 は HEIC の HDR、メタデータ、補助画像を保管する形式ではないため、元ファイルを残してください。
+- **対応状況はブラウザーによって異なります。** 画像のデコードや動画プレビューはブラウザーとコーデックに依存します。分離した動画が再生できなくても、ダウンロードは可能です。大きなファイルはメモリーやサイズの制限に達する場合があります。
+- **オフライン利用には事前の読み込みが必要です。** アプリはキャッシュから動作しますが、変換エンジンも読み込みとキャッシュが済んでいる必要があります。初回の変換には通信が必要な場合があります。
 
----
+英語、簡体字中国語、繁体字中国語、日本語、韓国語と、ライト・ダークテーマに対応。手動で選ぶまでは、言語はブラウザー、テーマはシステムの設定に従います。
 
-## クイックスタート
+## ローカルで動かす
 
-### 前提環境
-* **Node.js**: `>=22.12.0`（LTS推奨）
-* **pnpm**: `^11.8.0`
+**Node.js ≥22.12.0** と **pnpm 11.8.x** が必要です。
 
-### インストールと開発
-
-```bash
-# リポジトリのクローン
+```sh
 git clone https://github.com/DejavuMoe/PicForge.git
 cd PicForge
-
-# 依存パッケージのインストール
 pnpm install
-
-# 開発サーバーの起動（127.0.0.1:5173でリッスン）
 pnpm dev
 ```
 
-### プロダクションビルド
+[127.0.0.1:5173](http://127.0.0.1:5173) を開きます。`pnpm build` でビルド、`pnpm preview` でプレビューできます。開発・ビルド時に、アプリ自身が配信するコーデックを `/wasm/` に準備します。ビルド時には Service Worker 用のアセット一覧も生成します。
 
-```bash
-# アプリケーションのビルドおよびWASMエンジンの配置
-pnpm build
+## 技術構成と開発
 
-# ビルド成果物のローカルプレビュー
-pnpm preview
-```
+| 部分 | 使用技術 |
+| --- | --- |
+| UI | React 19、TypeScript、Vite 8、通常の CSS |
+| 状態管理・翻訳 | Zustand、i18next |
+| メディア処理 | Canvas、Web Workers、WebAssembly、`@jsquash/*`、libheif、FFmpeg |
+| ダウンロード・オフライン | JSZip、Service Worker |
 
----
+`packages/app` に UI と写真・動画ツール、`packages/worker` に画像処理と Worker、`packages/codecs` にエンコーダーのアダプターと設定があります。本番の画像圧縮には **Compat** エンジンを使用し、wasm-vips は実験段階です。
 
-## 品質保証とテスト
+変更後は次を実行してください。
 
-PRの提出やリリースの前に、以下の検証コマンドを実行すること:
-
-```bash
-# コード規約チェック
+```sh
 pnpm lint
-
-# ワークスペース全体の静的型チェック
 pnpm typecheck
-
-# 単体テストおよびWASM統合テスト（128件すべて通過）
 pnpm test
-
-# ブラウザ統合テスト（Chromiumおよびffprobeが必要）
-pnpm exec playwright install chromium
-pnpm test:browser
+pnpm build
 ```
 
----
+ブラウザー・メディアの検証は [QA チェックリスト](../QA_CHECKLIST.md)、現在の UI は [UI 設計](../UI_DESIGN.md)、今後の作業は[開発計画](../next-steps-plan.md)を参照してください。[カメラサンプルの検証](../SAMPLE_VALIDATION.md)と[エンジンの検証](../phase4-validation.md)にはテスト環境を記録しています。Playwright WebKit の成功は、実際の Safari や iPhone での動作確認を意味しません。
 
-## ブラウザ互換性
+不具合報告やパッチを歓迎します。ブラウザー、再現手順、ファイル形式、関連する設定を添えてください。Issue やコミットに私的な写真を含めず、個人情報を含まないサンプルで再現できると助かります。
 
-| ブラウザエンジン | デスクトップ | モバイル | 検証状態 | 備考 |
-| :--- | :---: | :---: | :---: | :--- |
-| **Chromium** (Chrome, Edge, Brave) | ✅ | ✅ | **検証済み** | ネイティブH.264再生、完全なPWAオフライン、WASM SIMDアクセラレーション対応。 |
-| **Gecko** (Firefox) | ✅ | ✅ | **対応** | 圧縮、抽出、ダウンロードに完全対応。一部再生環境で静止画フォールバックを提供。 |
-| **WebKit** (Safari, iOS Safari) | ✅ | ✅ | **対応** | 標準的なWeb WorkerとWebAssembly仕様に準拠し、`SharedArrayBuffer` は不要。 |
+## ライセンス
 
----
+アプリのコードは [MIT](../../LICENSE) です。メディア関連のコンポーネントには、[GPL の FFmpeg](../../packages/app/public/licenses/FFmpeg-GPL-2.0.txt) や [LGPL の libheif](../../packages/app/public/licenses/libheif-LGPL-3.0.txt) など、それぞれのライセンスが適用されます。MotionFlow を含むクレジットは [NOTICE.txt](../../packages/app/public/licenses/NOTICE.txt) に記載しています。
 
-## オープンソースライセンスと法令遵守
-
-* **アプリケーションコード**: [MIT License](../../LICENSE) の下で公開。
-* **サードパーティコーデックおよびバイナリ**:
-  * **FFmpeg WebAssembly Core**: [GPL-2.0-or-later](../../packages/app/public/licenses/FFmpeg-GPL-2.0.txt) ライセンス。
-  * **libheif**: [LGPL-3.0](../../packages/app/public/licenses/libheif-LGPL-3.0.txt) ライセンス。
-  * **MotionFlow**: 抽出ロジックは [MIT License](../../packages/app/public/licenses/MotionFlow-MIT.txt) の下で統合。
-* 詳細なサードパーティライセンス通知については [NOTICE.txt](../../packages/app/public/licenses/NOTICE.txt) を参照。
+コーデックのバイナリーを配布する場合、対応するソースコードの提供義務も満たす必要があります。アプリの MIT ライセンスが、各コンポーネントのライセンスに置き換わるわけではありません。

@@ -59,12 +59,131 @@ try {
   });
   page.on('request', (request) => requests.push(request.url()));
   await page.goto('http://127.0.0.1:4187');
+  await page.locator('.pf-brand-mark').waitFor();
+  const brand = await page.evaluate(async () => {
+    const content = (selector) => document.querySelector(selector)?.getAttribute('content');
+    const localPath = (value) => {
+      const url = new URL(value, location.href);
+      return url.pathname + url.search;
+    };
+    const og = content('meta[property="og:image"]');
+    const twitter = content('meta[name="twitter:image"]');
+    const markSource = document.querySelector('.pf-brand-mark').src;
+    const markImage = new Image();
+    markImage.src = markSource;
+    await markImage.decode();
+    const manifest = await (
+      await fetch(document.querySelector('link[rel="manifest"]').href)
+    ).json();
+    const paths = [
+      ...new Set([
+        ...[...document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]')].map(
+          (link) => localPath(link.href),
+        ),
+        ...manifest.icons.map((icon) => icon.src),
+        ...(markSource.startsWith('data:') ? [] : [localPath(markSource)]),
+        localPath(og),
+        localPath(twitter),
+      ]),
+    ];
+    const sizes = {};
+    let maskableRadius = 0;
+    let opaqueMaskable = true;
+    for (const path of paths) {
+      const image = new Image();
+      image.src = path;
+      await image.decode().catch(() => {
+        throw new Error(`Cannot decode brand asset: ${path}`);
+      });
+      sizes[path.split('?')[0]] = [image.naturalWidth, image.naturalHeight];
+      if (path === '/pwa-maskable-512.png') {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        const data = ctx.getImageData(0, 0, 512, 512).data;
+        for (let i = 0; i < data.length; i += 4) {
+          opaqueMaskable &&= data[i + 3] === 255;
+          if (
+            Math.abs(data[i] - 196) + Math.abs(data[i + 1] - 72) + Math.abs(data[i + 2] - 50) >
+            15
+          ) {
+            const pixel = i / 4;
+            maskableRadius = Math.max(
+              maskableRadius,
+              Math.hypot((pixel % 512) + 0.5 - 256, Math.floor(pixel / 512) + 0.5 - 256) / 512,
+            );
+          }
+        }
+      }
+    }
+    return {
+      paths,
+      sizes,
+      og,
+      twitter,
+      manifest,
+      maskableRadius,
+      opaqueMaskable,
+      markSize: [markImage.naturalWidth, markImage.naturalHeight],
+      ogSize: [
+        Number(content('meta[property="og:image:width"]')),
+        Number(content('meta[property="og:image:height"]')),
+      ],
+      ogType: content('meta[property="og:image:type"]'),
+      card: content('meta[name="twitter:card"]'),
+    };
+  });
+  assert.equal(brand.og, 'https://picforge.de/og-image.png');
+  assert.equal(brand.twitter, 'https://picforge.de/twitter-card.png');
+  assert.equal(brand.ogType, 'image/png');
+  assert.equal(brand.card, 'summary_large_image');
+  assert.deepEqual(brand.markSize, [64, 64]);
+  assert.deepEqual(brand.ogSize, [1200, 630]);
+  assert.deepEqual(brand.sizes['/og-image.png'], brand.ogSize);
+  assert.deepEqual(brand.sizes['/twitter-card.png'], [1200, 600]);
+  assert.deepEqual(brand.sizes['/apple-touch-icon.png'], [180, 180]);
+  assert.deepEqual(brand.sizes['/favicon-32.png'], [32, 32]);
+  assert(
+    brand.opaqueMaskable && brand.maskableRadius < 0.4,
+    'maskable mark stays inside the safe circle',
+  );
+  for (const icon of brand.manifest.icons) {
+    if (icon.sizes !== 'any')
+      assert.deepEqual(brand.sizes[icon.src], icon.sizes.split('x').map(Number));
+  }
+  await writeFile(resolve(output, 'brand-assets.json'), JSON.stringify(brand, null, 2));
   const panel = page.locator('.pf-tool-panel:not([hidden])');
+  const openTool = async (name) => {
+    await page
+      .locator('.pf-entry-tools, .pf-tool-panel:not([hidden]) .pf-inspector')
+      .first()
+      .waitFor();
+    const entry = page
+      .locator('.pf-entry-tool')
+      .filter({ has: page.getByText(name, { exact: true }) });
+    if (await entry.isVisible()) {
+      await entry.click();
+      return;
+    }
+    const labels = {
+      'Image compression': 'Compress',
+      'Android Motion Photos': 'Motion Photo',
+      'iOS Live Photos': 'Live Photo',
+    };
+    const label = labels[name] || name;
+    const picker = page.locator('.pf-mobile-tool .pf-select');
+    if (await picker.isVisible()) {
+      await picker.click();
+      await page.getByRole('option', { name: label, exact: true }).click();
+    } else
+      await page.locator('.pf-tool-nav').getByRole('button', { name: label, exact: true }).click();
+  };
   const waitDone = () =>
     page.waitForFunction(
       () => {
         const root = document.querySelector('.pf-tool-panel:not([hidden])');
-        const error = root.querySelector('.pf-motion-error');
+        const error = root.querySelector('[role=alert]');
         if (error) throw new Error(error.textContent);
         return root.textContent.includes('Completed');
       },
@@ -96,19 +215,16 @@ try {
     buffer: Buffer.from(synthetic, 'base64'),
   };
   const compressStatic = async () => {
-    await page
-      .locator('.pf-tool-nav')
-      .getByRole('button', { name: 'Image compression', exact: true })
-      .click();
-    await panel.locator('input[type=file]').setInputFiles(staticFile);
+    await openTool('Image compression');
+    await panel.getByTestId('add-file-input').setInputFiles(staticFile);
     const button = page.getByRole('button', {
-      name: 'Download the currently previewed image',
+      name: 'Download this image',
       exact: true,
     });
     await page.waitForFunction(
       () => {
         const button = document.querySelector(
-          '[aria-label="Download the currently previewed image"]',
+          '.pf-tool-panel:not([hidden]) .pf-inspector-footer button',
         );
         return button && !button.disabled;
       },
@@ -142,6 +258,20 @@ try {
     });
     await context.setOffline(true);
     await page.reload();
+    const offlineAssets = await page.evaluate(
+      async (paths) =>
+        Promise.all(
+          paths.map(async (path) => {
+            const response = await fetch(path);
+            return { path, ok: response.ok, bytes: (await response.arrayBuffer()).byteLength };
+          }),
+        ),
+      brand.paths,
+    );
+    assert(
+      offlineAssets.every((asset) => asset.ok && asset.bytes > 0),
+      'brand assets remain available offline',
+    );
     await compressStatic();
     await context.setOffline(false);
     console.log(
@@ -151,7 +281,7 @@ try {
     console.log('PASS: production static compression, download dimensions, mobile width');
   }
   assert.deepEqual(errors, []);
-  await page.getByRole('button', { name: 'PicForge', exact: true }).click();
+  await page.getByRole('button', { name: 'PicForge home', exact: true }).click();
   if (syntheticMedia) {
     // Generate test signals, never use private camera media.
     const png = resolve(output, 'synthetic.png');
@@ -216,15 +346,12 @@ try {
     server.kill();
     process.exit(0);
   }
-  await page
-    .locator('.pf-tool-nav')
-    .getByRole('button', { name: 'Android Motion Photos', exact: true })
-    .click();
+  await openTool('Android Motion Photos');
   await panel.locator('input[type=file]').setInputFiles(sampleAndroid);
-  await panel.getByRole('button', { name: 'Process batch', exact: true }).click();
+  await panel.getByRole('button', { name: 'Extract pending files', exact: true }).click();
   await waitDone();
-  await download(/^JPG ·/, 'android.jpg');
-  await download(/^MP4 ·/, 'android.mp4');
+  await download(/^Download JPG/, 'android.jpg');
+  await download(/^Download MP4/, 'android.mp4');
   assert.deepEqual(
     Buffer.concat([
       await readFile(resolve(output, 'android.jpg')),
@@ -233,23 +360,21 @@ try {
     await readFile(sampleAndroid),
   );
   assert(!requests.some((url) => /ffmpeg|heif-/.test(url)), 'Android must not load Apple engines');
-  await page.getByRole('button', { name: 'PicForge', exact: true }).click();
-  await page
-    .locator('.pf-tool-nav')
-    .getByRole('button', { name: 'iOS Live Photos', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'PicForge home', exact: true }).click();
+  await openTool('iOS Live Photos');
   const originals = [sampleIosHeic, sampleIosMov];
   await panel.locator('input[type=file]').setInputFiles(originals);
+  await panel.locator('.pf-motion-row').first().click();
   await panel.getByRole('button', { name: 'Process batch', exact: true }).click();
-  await panel.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await panel.getByRole('button', { name: 'Cancel processing', exact: true }).click();
   await panel.getByText('Cancelled. You can retry this item.', { exact: true }).waitFor();
   const started = Date.now();
   await panel.getByRole('button', { name: 'Process batch', exact: true }).click();
   await waitDone();
   console.log(`${engine}: iOS pair ${Date.now() - started} ms`);
-  await download(/^JPG ·/, 'ios.jpg');
-  await download(/^MP4 ·/, 'ios.mp4');
-  await download('Download ZIP', 'ios.zip');
+  await download(/^Download JPG/, 'ios.jpg');
+  await download(/^Download MP4/, 'ios.mp4');
+  await download('Download results', 'ios.zip');
   const require = createRequire(new URL('../packages/app/package.json', import.meta.url));
   const zip = await require('jszip').loadAsync(await readFile(resolve(output, 'ios.zip')));
   assert(zip.file('picforge-manifest.json'));
@@ -288,12 +413,16 @@ try {
   const sourcePrimary = probe(originals[1]).streams.find((stream) => stream.codec_type === 'video');
   // Derive the expected display geometry from this input, not a previous private
   // sample. Recent native ffprobe exposes QuickTime clap as Frame Cropping.
-  const crop = sourcePrimary.side_data_list?.find((side) => side.side_data_type === 'Frame Cropping');
+  const crop = sourcePrimary.side_data_list?.find(
+    (side) => side.side_data_type === 'Frame Cropping',
+  );
   let expectedWidth = sourcePrimary.width - (crop?.crop_left ?? 0) - (crop?.crop_right ?? 0);
   let expectedHeight = sourcePrimary.height - (crop?.crop_top ?? 0) - (crop?.crop_bottom ?? 0);
-  const rotation = sourcePrimary.side_data_list?.find((side) => side.rotation !== undefined)?.rotation ?? 0;
+  const rotation =
+    sourcePrimary.side_data_list?.find((side) => side.rotation !== undefined)?.rotation ?? 0;
   assert.equal(Math.abs(rotation) % 90, 0, 'Qualification fixture uses a right-angle rotation');
-  if (Math.abs(rotation) % 180 === 90) [expectedWidth, expectedHeight] = [expectedHeight, expectedWidth];
+  if (Math.abs(rotation) % 180 === 90)
+    [expectedWidth, expectedHeight] = [expectedHeight, expectedWidth];
   const scale = Math.min(1, 1920 / expectedWidth, 1920 / expectedHeight);
   expectedWidth = Math.floor(Math.round(expectedWidth * scale) / 2) * 2;
   expectedHeight = Math.floor(Math.round(expectedHeight * scale) / 2) * 2;
@@ -331,10 +460,19 @@ try {
     'VFR duration within one final-frame interval',
   );
   const still = probe(resolve(output, 'ios.jpg')).streams[0];
-  const expectedStill = syntheticMedia ? [320, 240] : execFileSync(
-    'magick', ['identify', '-format', '%w %h', `${originals[0]}[0]`], { encoding: 'utf8' },
-  ).trim().split(/\s+/).map(Number);
-  assert.deepEqual([still.width, still.height], expectedStill, 'Native primary HEIC display dimensions');
+  const expectedStill = syntheticMedia
+    ? [320, 240]
+    : execFileSync('magick', ['identify', '-format', '%w %h', `${originals[0]}[0]`], {
+        encoding: 'utf8',
+      })
+        .trim()
+        .split(/\s+/)
+        .map(Number);
+  assert.deepEqual(
+    [still.width, still.height],
+    expectedStill,
+    'Native primary HEIC display dimensions',
+  );
   if (syntheticMedia) {
     const rgb = await page.evaluate(
       async (base64) => {
@@ -355,7 +493,7 @@ try {
       'HEIC solid-color fidelity',
     );
   }
-  await panel.locator('.pf-motion-workspace').evaluate((element) => {
+  await panel.locator('.pf-workbench').evaluate((element) => {
     element.scrollTop = 0;
   });
   await page.screenshot({ path: resolve(output, 'desktop.png') });
@@ -369,34 +507,29 @@ try {
     await context.setOffline(true);
     await page.reload();
 
-    await page
-      .locator('.pf-tool-nav')
-      .getByRole('button', { name: 'iOS Live Photos', exact: true })
-      .click();
+    await openTool('iOS Live Photos');
     await panel.locator('input[type=file]').setInputFiles(originals);
+    await panel.locator('.pf-motion-row').first().click();
     await panel.getByRole('button', { name: 'Process batch', exact: true }).click();
     await waitDone();
     console.log('Offline reload and conversion passed');
   }
   await context.setOffline(false);
-  await page.getByRole('button', { name: 'PicForge', exact: true }).click();
-  await page
-    .locator('.pf-tool-nav')
-    .getByRole('button', { name: 'Image compression', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'PicForge home', exact: true }).click();
+  await openTool('Image compression');
   await page.locator('[data-active-tool="compression"]').waitFor();
   if (await panel.locator('.pf-file-row').count()) {
-    await panel.getByRole('button', { name: 'Clear all', exact: true }).click();
-    await panel
-      .getByRole('alertdialog')
-      .getByRole('button', { name: 'Confirm', exact: true })
-      .click();
+    const clear = panel.getByRole('button', { name: 'Clear all', exact: true });
+    if (!(await clear.isVisible()))
+      await panel.getByRole('button', { name: 'Back to files', exact: true }).click();
+    await clear.click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Confirm', exact: true }).click();
   }
-  await panel.locator('input[type=file]').setInputFiles(resolve(output, 'ios.jpg'));
+  await panel.getByTestId('add-file-input').setInputFiles(resolve(output, 'ios.jpg'));
   await page.waitForFunction(
     () => {
       const button = document.querySelector(
-        '[data-testid=status-bar] button[aria-label="Download the currently previewed image"]',
+        '.pf-tool-panel:not([hidden]) .pf-inspector-footer button',
       );
       return button && !button.disabled;
     },

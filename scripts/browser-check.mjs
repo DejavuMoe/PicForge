@@ -43,6 +43,36 @@ try {
       ? { executablePath: process.env.PICFORGE_BROWSER_EXECUTABLE }
       : {}),
   });
+  // A stale/mispackaged codec must fail before any imported bytes reach its parser.
+  for (const [heifVersion, de265Version] of [
+    ['1.23.2', 0x01010100],
+    ['1.23.4', 0x01000f00],
+  ]) {
+    const gateContext = await browser.newContext({ serviceWorkers: 'block', locale: 'en-US' });
+    await gateContext.route('**/wasm/heif-1.23.4-de265-1.1.1/libheif.mjs', (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `export default async () => ({
+        heif_get_version: () => '${heifVersion}',
+        _de265_get_version_number: () => ${de265Version},
+        HeifDecoder: class { constructor() { throw new Error('UNEXPECTED_PARSE'); } }
+      });`,
+      }),
+    );
+    const gatePage = await gateContext.newPage();
+    await gatePage.goto('http://127.0.0.1:4187/?tool=ios&lng=en');
+    await gatePage.locator('input[type=file]').setInputFiles({
+      name: 'version-gate.heic',
+      mimeType: 'image/heic',
+      buffer: Buffer.from([0, 0, 0, 0]),
+    });
+    await gatePage.getByRole('button', { name: 'Process batch', exact: true }).click();
+    const english = JSON.parse(await readFile('packages/app/src/i18n/locales/en.json', 'utf8'));
+    await gatePage.getByText(english.motion.errors.engineFailed, { exact: true }).first().waitFor();
+    assert.equal(await gatePage.getByText('UNEXPECTED_PARSE', { exact: true }).count(), 0);
+    await gateContext.close();
+  }
+  console.log('PASS: stale HEIF runtime rejected before parsing');
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     locale: 'en-US',
@@ -59,8 +89,30 @@ try {
     console.error(error);
   });
   page.on('request', (request) => requests.push(request.url()));
+  if (engine === 'chromium') {
+    await page.goto('http://127.0.0.1:4187/manifest.webmanifest');
+    await page.evaluate(async () => {
+      const cache = await caches.open('picforge-v0.17.0-runtime');
+      await cache.put('/wasm/heif-1.23.2/libheif-bundle.mjs', new Response('obsolete'));
+    });
+  }
   await page.goto('http://127.0.0.1:4187');
   await page.locator('.pf-brand-mark').waitFor();
+  if (engine === 'chromium') {
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.waitForFunction(
+      async () => !(await caches.keys()).includes('picforge-v0.17.0-runtime'),
+    );
+    assert.equal(
+      await page.evaluate(
+        async () => !!(await caches.match('/wasm/heif-1.23.2/libheif-bundle.mjs')),
+      ),
+      false,
+    );
+    console.log('PASS: previous HEIF cache evicted');
+  }
   const brand = await page.evaluate(async () => {
     const content = (selector) => document.querySelector(selector)?.getAttribute('content');
     const localPath = (value) => {
@@ -215,6 +267,74 @@ try {
     mimeType: 'image/png',
     buffer: Buffer.from(synthetic, 'base64'),
   };
+  const checkEncoders = () =>
+    page.evaluate(async () => {
+      const modules = await (await fetch('/precache.json')).json();
+      const workerURL = modules.find((path) => /\/imageWorker-.*\.js$/.test(path));
+      if (!workerURL) throw new Error('Missing encoder worker');
+      const results = [];
+      for (const [format, mime] of Object.entries({
+        mozjpeg: 'image/jpeg',
+        webp: 'image/webp',
+        oxipng: 'image/png',
+        avif: 'image/avif',
+      })) {
+        const width = 32,
+          height = 24;
+        const pixels = new Uint8ClampedArray(width * height * 4);
+        for (let i = 0; i < pixels.length; i += 4)
+          pixels.set([i % 251, (i / 4) % 239, 127, 255], i);
+        const buffer = await new Promise((resolve, reject) => {
+          const worker = new Worker(workerURL, { type: 'module' });
+          const finish = () => {
+            clearTimeout(timer);
+            worker.terminate();
+          };
+          const timer = setTimeout(() => {
+            finish();
+            reject(new Error(`${format} timed out`));
+          }, 30000);
+          worker.onerror = (error) => {
+            finish();
+            reject(new Error(error.message));
+          };
+          worker.onmessage = ({ data }) => {
+            if (data.type === 'progress') return;
+            finish();
+            if (data.type === 'error') reject(new Error(data.payload.error));
+            else resolve(data.payload.resultBuffer);
+          };
+          worker.postMessage(
+            {
+              type: 'task',
+              payload: {
+                id: format,
+                pixelBuffer: pixels.buffer,
+                width,
+                height,
+                originalSize: pixels.byteLength,
+                settings: { outputFormat: format, quality: 75 },
+              },
+            },
+            [pixels.buffer],
+          );
+        });
+        const bitmap = await createImageBitmap(new Blob([buffer], { type: mime }));
+        const dimensions = [bitmap.width, bitmap.height];
+        bitmap.close();
+        const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))]
+          .map((x) => x.toString(16).padStart(2, '0'))
+          .join('');
+        results.push({ format, dimensions, bytes: buffer.byteLength, digest });
+      }
+      return results;
+    });
+  const encoded = await checkEncoders();
+  for (const result of encoded) {
+    assert(result.bytes > 0);
+    assert.deepEqual(result.dimensions, [32, 24]);
+  }
+  await writeFile(resolve(output, 'static-codecs.json'), JSON.stringify(encoded, null, 2));
   const compressStatic = async () => {
     await openTool('Image compression');
     await panel.getByTestId('add-file-input').setInputFiles(staticFile);
@@ -274,6 +394,11 @@ try {
       'brand assets remain available offline',
     );
     await compressStatic();
+    assert.deepEqual(
+      await checkEncoders(),
+      encoded,
+      'All four encoders preserve their bytes offline',
+    );
     await context.setOffline(false);
     console.log(
       'PASS: production static compression, download dimensions, mobile width, offline reload/re-encode',

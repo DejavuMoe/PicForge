@@ -19,6 +19,9 @@
     "build": "pnpm --filter @pic-forge/app build",
     "preview": "pnpm --filter @pic-forge/app preview",
     "assets:brand": "python3 packages/app/scripts/generate-brand-assets.py",
+    "codecs:heif": "python scripts/build-heif.py",
+    "test:heif": "node --test scripts/verify-heif.test.mjs",
+    "test:build": "node --test scripts/static-codecs.test.mjs scripts/performance/validate.test.mjs",
     "lint": "eslint packages/*/src/**/*.{ts,tsx}",
     "format": "prettier --write packages/*/src/**/*.{ts,tsx}",
     "test": "vitest run",
@@ -38,16 +41,16 @@
     "@types/node": "^22.20.1",
     "@typescript-eslint/eslint-plugin": "^8.70.0",
     "@typescript-eslint/parser": "^8.70.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.11.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",
     "playwright": "1.58.2",
     "prettier": "^3.9.6",
     "typescript": "~6.0.3",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.1"
   },
   "engines": {
-    "node": ">=22.12.0",
+    "node": "^22.13.0 || >=24.0.0",
     "pnpm": "^11.8.0"
   },
   "type": "module"

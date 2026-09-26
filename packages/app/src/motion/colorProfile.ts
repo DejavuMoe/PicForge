@@ -4,7 +4,7 @@
  * libheif returns RGB in the image's own colour space (iPhone photos: Display
  * P3) and does no colour management. MozJPEG writes no ICC profile, so viewers
  * would interpret those values as sRGB and show desaturated colours. Like the
- * Canvas and Vips compression paths, the export is converted to sRGB
+ * Canvas compression path, the export is converted to sRGB
  * (relative colorimetric, out-of-gamut values clipped).
  *
  * Supported: ICC matrix/TRC RGB profiles (curv/para curves) and nclx with BT.709,
@@ -224,6 +224,20 @@ function planNclx(nclx: NclxColor): ColorPlan {
   if (!primaries || !curve) return { kind: 'none' };
   const matrix = multiply(invert(rgbToXyz(NCLX_PRIMARIES[1])), rgbToXyz(primaries));
   return { kind: 'convert', matrix, curves: [curve, curve, curve] };
+}
+
+/**
+ * Whether a browser decode drawn into an sRGB canvas yields what this module
+ * would: matrix/TRC ICC, untagged, or nclx whose conversion is supported here.
+ * LUT/grey profiles, HDR transfers and other nclx keep the libheif path, whose
+ * handling (embed or leave unchanged) differs from a browser's conversion.
+ */
+export function browserDecodeMatches(color: HeifColor | undefined): boolean {
+  if (color?.icc) return parseMatrixProfile(color.icc) !== null;
+  if (!color?.nclx) return true;
+  const { primaries, transfer } = color.nclx;
+  if (primaries === 1 || primaries === 2) return nclxCurve(transfer) === srgbDecode;
+  return primaries in NCLX_PRIMARIES && nclxCurve(transfer) !== null;
 }
 
 function nclxCurve(transfer: number): Curve | null {

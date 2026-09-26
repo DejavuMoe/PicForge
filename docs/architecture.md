@@ -11,7 +11,7 @@ media-processing server, account system or upload pipeline.
 | `packages/app/src/App.tsx` | Tool navigation, shared shell, theme and update prompt |
 | `packages/app/src/CompressionWorkspace.tsx` | Compression workspace and active-tool import |
 | `packages/app/src/stores/` and `hooks/` | Settings/file state, scheduling, epochs and result publication |
-| `packages/worker/src/` | Image-engine policy, Compat Worker pool, decode/resize and experimental Vips |
+| `packages/worker/src/` | Image routing (Compat/animation), Compat Worker pool, decode/resize |
 | `packages/codecs/src/` | Pinned jSquash encoders, settings and format contracts |
 | `packages/app/src/animation/` | GIF/APNG to animated WebP with FFmpeg |
 | `packages/app/src/motion/` | Android extraction, Apple pairing, HEIC and video conversion |
@@ -86,7 +86,12 @@ fallback that remains unverified. Jobs run serially; within a job, still and vid
 conversion run concurrently subject to the shared budget. A failure cancels the
 other half and produces one terminal outcome.
 
-- HEIC uses the pinned libheif/libde265 Worker, then a separate MozJPEG encoder.
+- HEIC decodes in a Worker, then a separate MozJPEG encoder writes baseline JPEG
+  (about twice as fast as progressive on camera stills for ~3% more bytes at the
+  same measured quality). The Worker first tries the browser's decoder (Safari:
+  ImageIO) drawn into an sRGB canvas, but only for matrix/TRC ICC, untagged or
+  convertible SDR nclx sources, and accepts it only at the clap/irot display size
+  from `heif.ts`; otherwise, or on any failure, the pinned libheif/libde265 decodes.
   Matrix/TRC ICC and supported nclx descriptions convert to sRGB. LUT-only RGB ICC
   is embedded in the JPEG instead of claiming an unavailable conversion. JPEG
   input is retained. Exports are web derivatives, not HDR/metadata archives.
@@ -100,34 +105,20 @@ other half and produces one terminal outcome.
   failure use FFmpeg from the original File via WORKERFS. The clean-aperture adapter
   remains required for the pinned FFmpeg core.
 - WebCodecs uses one dedicated Worker per conversion. Two runtime failures disable
-  it for the page session; unsupported input does not. Cancellation rejects without
+  it for the page session; unsupported input does not. The Worker treats 5 s
+  without decoder/encoder output while waiting on it (including `flush()`) as a
+  stall; a stalled `quality`-mode encoder retries once in `realtime` mode, which
+  the session then keeps. This works around macOS 27 Safari, whose software H.264
+  encoder holds up to 16 frames while WebKit passes it only 4
+  ([WebKit PR 74602](https://github.com/WebKit/WebKit/pull/74602), bug 324827);
+  keep it until shipping Safari includes the fix and a device check passes without
+  it. The page watchdog fires after 30 s without Worker messages, excluding the
+  FFmpeg audio helper, which is aborted when the attempt ends. Cancellation rejects without
   fallback. The video paths must preserve frame count, PTS, geometry and colour
   semantics; their encoded pixels and output sizes need not be identical.
 
 The [validation guide](validation.md) describes camera, playback and real-device
 checks. A successful conversion alone does not establish native preview support.
-
-## Experimental Vips
-
-`packages/worker/src/vips/` contains an internal engine and separate probe.
-**The production processor does not register Vips**, and ordinary builds do not
-ship its JS/WASM. Test harnesses build temporary entries explicitly.
-
-The engine uses one shared serial Worker lane. Its exact wasm-vips patch fixes the
-pthread pool and `VIPS_MAX_THREADS` at six with growth disabled; do not multiply
-instances by the Compat pool size. Its 90-second watchdog is a qualification
-timeout, not a measured production limit. It handles bounded 8-bit JPEG/PNG/WebP input,
-orientation, ICC-to-sRGB, alpha-aware resize and JPEG/WebP output with metadata
-stripped. Unsupported formats/options route to Compat. In particular, automatic
-JPEG quality 80–89 needs Compat's 4:2:2 subsampling.
-
-Preferred-engine policy checks capability, initialization, supported settings and
-session failures. It makes at most one Compat fallback from the original Blob;
-two explicitly classified runtime faults open the session breaker. Cancellation
-never falls back or increments the breaker. Correct initialization and output do
-not detect successful-but-slow processing: production selection requires
-[equivalent same-host measurements](performance/README.md) and application validation.
-Keep 60 MP as a safety-rejection case.
 
 ## Assets, offline behavior and deployment
 
@@ -141,9 +132,9 @@ Heavy engines load lazily and work offline only after successful caching; each
 engine version has its own cache. A new worker waits for the update prompt, and
 one previous shell generation retains hashed modules for open tabs.
 
-Dev/preview bind to loopback and set COOP/COEP on normal and revalidated responses.
-Compat remains usable without isolation. Production HTTP headers belong to the
-host configuration, which is outside this repository. Built HTML constrains
+Dev/preview bind to loopback and, like production, are not cross-origin isolated:
+no path needs SharedArrayBuffer. Production HTTP headers belong to the host
+configuration, which is outside this repository. Built HTML constrains
 connections and resource destinations with CSP; `script-src` is deliberately
 unrestricted for WASM compatibility, so this is not a universal egress guarantee.
 

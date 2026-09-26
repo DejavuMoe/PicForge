@@ -26,7 +26,7 @@ export default function CompressionWorkspace({ active }: { active: boolean }) {
   );
   const [missingFeatures] = useState(() => getMissingBrowserFeatures());
 
-  const { abortAll } = useAutoCompress();
+  const { abortAll } = useAutoCompress(selectedId);
 
   const hasFiles = files.length > 0;
 
@@ -146,8 +146,8 @@ export default function CompressionWorkspace({ active }: { active: boolean }) {
             )
           }
           inspector={<Toolbar key={selectedFile?.id ?? 'empty'} file={selectedFile} />}
+          batch={<StatusBar onCancel={abortAll} />}
         />
-        <StatusBar onCancel={abortAll} />
       </div>
     </ErrorBoundary>
   );

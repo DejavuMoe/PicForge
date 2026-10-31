@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "project": {
+    "name": "PicForge",
+    "slug": "picforge",
+    "surfaceType": "operational"
+  },
+  "content": {
+    "defaultProfile": "operational-strict",
+    "inventory": "content-inventory.json",
+    "approvedCopySources": [
+      "packages/app/src/i18n/locales/en.json"
+    ]
+  },
+  "designSources": "design-sources.json",
+  "surfaces": [
+    {
+      "id": "picforge-app",
+      "contentProfile": "operational-strict",
+      "prototype": {
+        "entry": "index.html",
+        "assetPath": "index.html",
+        "files": [
+          "index.html",
+          "styles.css",
+          "app.js",
+          "fixtures.js",
+          "assets/fonts/hanken-grotesk-latin-wght-normal.woff2",
+          "assets/fonts/OFL-hanken-grotesk.txt"
+        ],
+        "states": [
+          "shell: light, dark, wide (list + detail side by side, >=1024), narrow (list then detail page, 820 and 390), update-ready, unsupported-browser",
+          "home: tool tiles with illustrative photos and queued counts; logo returns home; queues persist",
+          "compression: empty, processing, done, error-processing, error-animation-format, cancelled, per-image-custom, presets, format-jpeg, format-webp, format-png-lossless, format-avif, resize-pixels, resize-percentage, advanced, compare-original, compare-split, compare-side-by-side, compare-result, zoom, zip-packing, clear-dialog, reset-dialog",
+          "android: empty, ready, running, cancelled, done, error-invalid-motion, playback, zip",
+          "ios: empty, ready, settings-unlocked, settings-locked, running, cancelled, done, error-mismatch, still-only, pairing-help, playback, zip, new-batch-dialog"
+        ],
+        "stableIds": [
+          "home",
+          "compression",
+          "android",
+          "ios"
+        ]
+      },
+      "production": {
+        "routeOrWindow": "/, ?tool=compression, ?tool=android, ?tool=ios",
+        "files": [
+          "packages/app/src/App.tsx",
+          "packages/app/src/components/shell/Header.tsx",
+          "packages/app/src/components/shell/SiteFooter.tsx",
+          "packages/app/src/styles/tokens.css",
+          "packages/app/src/landing/Landing.tsx",
+          "packages/app/src/workspaces/compression/CompressionWorkspace.tsx",
+          "packages/app/src/workspaces/compression/preview/Preview.tsx",
+          "packages/app/src/workspaces/compression/inspector/CompressionInspector.tsx",
+          "packages/app/src/workspaces/compression/BatchSummary.tsx",
+          "packages/app/src/workspaces/motion/MotionWorkspace.tsx",
+          "packages/app/src/workspaces/motion/MotionInspector.tsx",
+          "packages/app/src/components/media/VideoPlayer.tsx"
+        ],
+        "interfaces": [
+          "ToolId",
+          "useFileStore",
+          "useSettingsStore",
+          "useAutoCompress",
+          "PRESETS",
+          "groupMedia",
+          "readLivePhotoIdentifier",
+          "processMedia",
+          "MotionSettings"
+        ],
+        "tests": [
+          "packages/app/src/stores/fileStore.test.ts",
+          "packages/app/src/stores/settingsStore.test.ts",
+          "packages/app/src/motion/media.test.ts",
+          "scripts/ui-check.mjs"
+        ]
+      },
+      "status": "approved"
+    }
+  ]
+}

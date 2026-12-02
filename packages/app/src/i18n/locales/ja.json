@@ -332,5 +332,66 @@
   "dock": {
     "working": "{{done}} / {{total}}",
     "ready": "変換待ち {{count}} 件"
+  },
+  "inbox": {
+    "local": "端末内で処理",
+    "count": "{{count}} 個のファイル",
+    "saved": "{{size}} 削減",
+    "working": "処理中 {{done}} / {{total}}",
+    "emptyTitle": "ファイルを追加",
+    "emptyBody": "画像、Live Photos、モーションフォトをドロップまたは貼り付けます。",
+    "choose": "ファイルを選択",
+    "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
+    "dropHere": "ドロップして追加",
+    "format": "形式",
+    "quality": "品質",
+    "add": "追加",
+    "downloadAll": "すべてダウンロード（{{count}}）",
+    "cancel": "処理をキャンセル",
+    "kind": {
+      "image": "画像",
+      "live": "Live Photos",
+      "motion": "モーションフォト"
+    },
+    "state": {
+      "queued": "待機中",
+      "running": "処理中",
+      "error": "要確認",
+      "cancelled": "キャンセル済み"
+    },
+    "unchanged": "再エンコードなし",
+    "original": "元画像",
+    "result": "結果",
+    "compare": "比較位置",
+    "itemFormat": "この画像の形式",
+    "followsBatch": "一括設定に従う",
+    "ownFormat": "個別設定",
+    "followBatch": "一括設定に戻す",
+    "useWebp": "WebP を使う",
+    "download": "ダウンロード",
+    "remove": "一覧から削除",
+    "done": "完了",
+    "retry": "再試行",
+    "rejected": "{{count}} 個のファイルは対応していません",
+    "formatHint": {
+      "mozjpeg": "互換性が最も高い",
+      "webp": "透明とアニメーションを保持",
+      "avif": "最小、エンコードは最も遅い",
+      "oxipng": "ロスレス"
+    },
+    "errors": {
+      "generic": "処理に失敗しました。再試行するか、別のファイルをお試しください。",
+      "unsupported": "このファイル形式には対応していません。",
+      "invalidMotion": "埋め込み動画が見つかりません。カメラの元ファイルを使用してください。",
+      "invalidHeic": "この HEIC 画像をデコードできません。",
+      "tooManyPixels": "画像が 5000 万画素の安全上限を超えています。",
+      "tooLarge": "元ファイルが 100 MB の上限を超えています。",
+      "imageLimit": "この端末には大きすぎる画像です。",
+      "colorProfile": "このカラープロファイルは JPEG 出力でのみ保持できます。",
+      "timeout": "処理がタイムアウトしました。小さいファイルをお試しください。",
+      "engineFailed": "ローカルエンジンが失敗しました。空きメモリを確認して再試行してください。",
+      "videoFailed": "動画の変換に失敗しました。小さいファイルをお試しください。",
+      "animation_format": "アニメーションを保持するには WebP を選択してください。"
+    }
   }
 }

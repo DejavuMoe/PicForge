@@ -25,8 +25,11 @@ code and the other documents describe its outcome.
 - **Interface model.** One inbox replaces the three tool tabs: each item offers
   the operations its file type supports, with a default per type.
 - **Visual design and brand.** Redesigned from scratch; the name and domain stay.
-  Logo, palette and type are open. Direction is chosen from clickable prototypes
-  of the real inbox flow.
+  The chosen direction is the board (variant 3 of `prototypes/inbox/index.html`): cards
+  on a warm canvas, batch settings in a floating dock, one item in a dialog, the brand
+  lime for the primary action, system fonts. It is being built in
+  `packages/app/src/inbox/` behind `?ui=next`; the prototype stays as the reference
+  until the new interface replaces the current one. The logo is still open.
 - **Cross-origin isolation.** Enable COOP/COEP (host headers) to allow threaded
   AVIF/OxiPNG/FFmpeg. Keep single-thread fallbacks; adopt a threaded path only
   after same-host measurement, including iOS memory behaviour.
@@ -70,7 +73,13 @@ code and the other documents describe its outcome.
    - design: directions → choice → design system;
    - platform: isolation and threading measurements, OPFS, slim FFmpeg, resize comparison;
    - features: built and tested in `core` without an interface.
-3. **Interface.** Unified inbox on `core`, WebMCP, PWA integration.
+3. **Interface.** In progress behind `?ui=next`: files are classified into images,
+   Live Photos and Motion Photos, run through the core session and shown on the
+   board with batch format and quality, a per-image format, comparison and
+   downloads. Still to do before it becomes the default: resize and advanced
+   options, target size, composing a Motion Photo from a Live Photo, video preview,
+   language and theme controls, the update prompt, offline checks and the UI check
+   scripts. Then WebMCP and PWA integration.
 4. **Qualification.** Real devices, regenerated brand assets, 1.0.
 
 ## Deferred

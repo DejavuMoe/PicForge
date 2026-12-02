@@ -332,5 +332,66 @@
   "dock": {
     "working": "{{done}} of {{total}}",
     "ready": "{{count}} ready to convert"
+  },
+  "inbox": {
+    "local": "Processed on this device",
+    "count": "Files: {{count}}",
+    "saved": "saved {{size}}",
+    "working": "processing {{done}} / {{total}}",
+    "emptyTitle": "Add files",
+    "emptyBody": "Drop or paste images, Live Photos or Motion Photos.",
+    "choose": "Choose files",
+    "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
+    "dropHere": "Drop to add",
+    "format": "Format",
+    "quality": "Quality",
+    "add": "Add",
+    "downloadAll": "Download all ({{count}})",
+    "cancel": "Cancel processing",
+    "kind": {
+      "image": "Image",
+      "live": "Live Photo",
+      "motion": "Motion Photo"
+    },
+    "state": {
+      "queued": "Waiting",
+      "running": "Processing",
+      "error": "Needs attention",
+      "cancelled": "Cancelled"
+    },
+    "unchanged": "Not re-encoded",
+    "original": "Original",
+    "result": "Result",
+    "compare": "Comparison position",
+    "itemFormat": "Format for this image",
+    "followsBatch": "follows the batch",
+    "ownFormat": "set separately",
+    "followBatch": "Use the batch format",
+    "useWebp": "Use WebP",
+    "download": "Download",
+    "remove": "Remove from list",
+    "done": "Done",
+    "retry": "Retry",
+    "rejected": "Unsupported files skipped: {{count}}",
+    "formatHint": {
+      "mozjpeg": "Most compatible",
+      "webp": "Keeps transparency and animation",
+      "avif": "Smallest, slowest to encode",
+      "oxipng": "Lossless"
+    },
+    "errors": {
+      "generic": "Processing failed. Retry, or try another file.",
+      "unsupported": "This file type is not supported.",
+      "invalidMotion": "No embedded video found. Use the original camera file.",
+      "invalidHeic": "Unable to decode this HEIC image.",
+      "tooManyPixels": "The image exceeds the 50 megapixel safety limit.",
+      "tooLarge": "A source file exceeds the 100 MB limit.",
+      "imageLimit": "The image is too large for this device.",
+      "colorProfile": "This colour profile can only be kept in JPEG output.",
+      "timeout": "Processing timed out. Try a smaller file.",
+      "engineFailed": "The local engine failed. Check available memory, then retry.",
+      "videoFailed": "Video conversion failed. Try a smaller file.",
+      "animation_format": "Choose WebP to keep the animation."
+    }
   }
 }

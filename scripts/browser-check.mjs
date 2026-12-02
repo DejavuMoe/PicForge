@@ -480,13 +480,14 @@ try {
     pngChunk('tIME', Buffer.alloc(7)),
   ]);
   await pngPage.goto('http://127.0.0.1:4187/?tool=compression');
+  // The settings panel exists only once the queue has a file.
   await pngPage
-    .getByRole('radiogroup', { name: 'Format', exact: true })
-    .getByRole('radio', { name: 'PNG', exact: true })
-    .click();
-  await pngPage
-    .getByTestId('file-input')
+    .getByTestId('add-file-input')
     .setInputFiles({ name: 'deep.png', mimeType: 'image/png', buffer: pngSource });
+  await pngPage
+    .locator('.pf-tool-panel:not([hidden]) .pf-panel [role=radio]')
+    .filter({ hasText: 'PNG' })
+    .click();
   await pngPage.getByText('1 / 1 completed', { exact: true }).waitFor();
   const pngDownload = pngPage.waitForEvent('download');
   await pngPage.locator('.pf-download-current').click();
@@ -508,7 +509,7 @@ try {
     buffer: apng({ width: 320, height: 240, frames: variableFrames }),
   };
   await animationPage.goto('http://127.0.0.1:4187/?tool=compression');
-  await animationPage.getByTestId('file-input').setInputFiles(animationFile);
+  await animationPage.getByTestId('add-file-input').setInputFiles(animationFile);
   await animationPage
     .getByText(
       'Select WebP to preserve this animation. Other output formats are not supported for animations.',
@@ -570,7 +571,7 @@ try {
     await context.setOffline(true);
     await animationPage.reload();
     await chooseWebp();
-    await animationPage.getByTestId('file-input').setInputFiles(animationFile);
+    await animationPage.getByTestId('add-file-input').setInputFiles(animationFile);
     assert.deepEqual(await downloadAnimation('animation-offline.webp'), animated);
     await context.setOffline(false);
   }

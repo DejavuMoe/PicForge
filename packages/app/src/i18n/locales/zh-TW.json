@@ -332,5 +332,66 @@
   "dock": {
     "working": "{{done}} / {{total}}",
     "ready": "{{count}} 項待轉換"
+  },
+  "inbox": {
+    "local": "本機處理",
+    "count": "{{count}} 個檔案",
+    "saved": "節省了 {{size}}",
+    "working": "處理中 {{done}} / {{total}}",
+    "emptyTitle": "加入檔案",
+    "emptyBody": "拖入或貼上圖片、原況照片或動態相片。",
+    "choose": "選擇檔案",
+    "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
+    "dropHere": "放開即可加入",
+    "format": "格式",
+    "quality": "品質",
+    "add": "加入",
+    "downloadAll": "下載全部（{{count}}）",
+    "cancel": "取消處理",
+    "kind": {
+      "image": "圖片",
+      "live": "原況照片",
+      "motion": "動態相片"
+    },
+    "state": {
+      "queued": "等待中",
+      "running": "處理中",
+      "error": "需要處理",
+      "cancelled": "已取消"
+    },
+    "unchanged": "不重新編碼",
+    "original": "原圖",
+    "result": "結果",
+    "compare": "對比位置",
+    "itemFormat": "這張圖片的格式",
+    "followsBatch": "跟隨批次",
+    "ownFormat": "單獨設定",
+    "followBatch": "恢復批次設定",
+    "useWebp": "改用 WebP",
+    "download": "下載",
+    "remove": "從清單移除",
+    "done": "完成",
+    "retry": "重試",
+    "rejected": "{{count}} 個檔案不受支援",
+    "formatHint": {
+      "mozjpeg": "相容性最好",
+      "webp": "保留透明與動畫",
+      "avif": "體積最小，編碼最慢",
+      "oxipng": "無損"
+    },
+    "errors": {
+      "generic": "處理失敗，請重試或換一個檔案。",
+      "unsupported": "不支援此檔案類型。",
+      "invalidMotion": "找不到動態影片，請使用相機原始檔。",
+      "invalidHeic": "無法解碼此 HEIC 圖片。",
+      "tooManyPixels": "圖片超過 5000 萬像素的安全上限。",
+      "tooLarge": "來源檔案超過 100 MB 上限。",
+      "imageLimit": "圖片對這台裝置來說太大。",
+      "colorProfile": "這個色彩描述檔只能在 JPEG 輸出中保留。",
+      "timeout": "處理逾時，請嘗試較小的檔案。",
+      "engineFailed": "本機引擎失敗，請檢查可用記憶體後重試。",
+      "videoFailed": "影片轉換失敗，請嘗試較小的檔案。",
+      "animation_format": "請選擇 WebP 以保留動畫。"
+    }
   }
 }

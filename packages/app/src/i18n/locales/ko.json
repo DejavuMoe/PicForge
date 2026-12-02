@@ -9,6 +9,7 @@
     "choose": "파일 선택",
     "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
     "dropHere": "놓아서 추가",
+    "dropCount": "놓아서 {{count}}개 추가",
     "format": "형식",
     "quality": "품질",
     "add": "추가",

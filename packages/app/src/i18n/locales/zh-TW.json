@@ -9,6 +9,7 @@
     "choose": "選擇檔案",
     "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
     "dropHere": "放開即可加入",
+    "dropCount": "放開加入 {{count}} 項",
     "format": "格式",
     "quality": "品質",
     "add": "加入",

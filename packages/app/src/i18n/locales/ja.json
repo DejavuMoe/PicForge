@@ -9,6 +9,7 @@
     "choose": "ファイルを選択",
     "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
     "dropHere": "ドロップして追加",
+    "dropCount": "ドロップして {{count}} 件を追加",
     "format": "形式",
     "quality": "品質",
     "add": "追加",

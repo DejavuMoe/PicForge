@@ -1279,11 +1279,16 @@
   color: var(--nx-ink);
   pointer-events: none;
 }
+/* Opaque from its first frame, so the source never flashes before the coarse blocks. */
 .nx-refine {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  background: var(--nx-sunk);
+}
+.nx-card[data-leaving] {
+  pointer-events: none;
 }
 .nx-brand {
   display: flex;

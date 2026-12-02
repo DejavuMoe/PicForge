@@ -728,6 +728,7 @@ try {
     await settled(2);
     await page.locator('.nx-card').first().hover();
     await page.getByRole('button', { name: 'Remove from list: offline.png', exact: true }).click();
+    await page.locator('.nx-card', { hasText: 'offline.png' }).waitFor({ state: 'detached' });
     assert.deepEqual(await page.locator('.nx-card .nx-cut').allTextContents(), ['second.png']);
     await page.getByRole('button', { name: 'Clear', exact: true }).click();
     await page.getByRole('button', { name: 'Remove all 1?', exact: true }).click();

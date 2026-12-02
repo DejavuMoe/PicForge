@@ -52,9 +52,8 @@ tests alongside benchmarks or interpret a retry as erasing an unexplained failur
 ## Browser and camera acceptance
 
 ```sh
-pnpm test:browser
+pnpm test:ui   # against a served build: PICFORGE_UI_URL, PICFORGE_UI_EXECUTABLE
 # Reuse the same current production build:
-node scripts/browser-check.mjs
 ```
 
 The harness starts its own preview server. `PICFORGE_BROWSER` selects `chromium`

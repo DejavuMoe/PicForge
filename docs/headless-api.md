@@ -93,7 +93,7 @@ The source and pixel limits of the interface apply unchanged.
 ## Agent tools (WebMCP)
 
 Where the browser offers `document.modelContext` (a draft API, in an origin trial
-at the time of writing), the inbox interface (`?ui=next`) registers tools for an
+at the time of writing), the interface registers tools for an
 agent running in that browser. A tool call carries JSON, not files, so the tools
 act on the files the user has put in the inbox; `picforge.run` above remains the
 way to process a `File` from script.
@@ -101,7 +101,7 @@ way to process a `File` from script.
 | Tool | Does |
 | --- | --- |
 | `picforge_list` | Items (id, name, kind, state, source size, outputs, error) and the image settings. |
-| `picforge_configure` | Changes `format` (`jpeg`, `webp`, `avif`, `png`), `quality`, `scalePercent`, `longestSide`, `maxBytes`, `metadata`, and re-processes. |
+| `picforge_configure` | Changes `format` (`jpeg`, `webp`, `avif`, `png`), `quality`, `scalePercent`, `longestSide`, `maxBytes`, `metadata` for images and `livePhoto` (`becomes`, `video`, `frameRate`, `sound`) for Live Photos, and re-processes what the change applies to. |
 | `picforge_set_item` | Gives one image its own `format` (or `null`), or sets what a Live Photo `becomes` (`files`, `motion`). |
 | `picforge_wait` | Resolves when nothing is waiting or running, with the same listing. |
 | `picforge_inspect` | What the camera recorded in an item's source. |

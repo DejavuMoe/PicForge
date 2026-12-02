@@ -3,6 +3,8 @@
  * and therefore which operation it gets by default.
  *
  * - A video, alone or with a still of the same Live Photo, is a Live Photo.
+ * - A JPEG with an MP4 of the same name is a pair to join into a Motion Photo:
+ *   both are already in the formats a Motion Photo holds, so nothing is re-encoded.
  * - A JPEG that declares an embedded video is a Motion Photo.
  * - Every other image, including a lone HEIC, is an image to compress.
  */
@@ -11,7 +13,7 @@ import { readLivePhotoIdentifier } from '@pic-forge/core/motion/appleIdentifier'
 import { groupMedia } from '@pic-forge/core/motion/media';
 import { hasMotionPhotoMarker } from '../utils/routeFiles';
 
-export type InboxKind = 'image' | 'live' | 'motion';
+export type InboxKind = 'image' | 'live' | 'motion' | 'pair';
 
 export interface InboxEntry {
   kind: InboxKind;
@@ -80,7 +82,10 @@ export async function classifyFiles(
     paired.add(item.video);
     if (item.image) paired.add(item.image);
     entries.push({
-      kind: 'live',
+      kind:
+        item.image && JPEG.test(item.image.name) && /\.mp4$/i.test(item.video.name)
+          ? 'pair'
+          : 'live',
       name: item.name,
       inputs: item.image ? [item.image, item.video] : [item.video],
     });

@@ -25,7 +25,19 @@ export interface Recipe {
   targetBytes: number | null;
   /** Exif carried into compressed images. */
   metadata: 'none' | 'withoutLocation' | 'all';
+  /** What a Live Photo with both halves becomes. */
+  liveBecomes: 'files' | 'motion';
+  liveVideo: 'balanced' | 'quality' | 'compact';
+  liveFps: 'source' | '30';
+  liveSound: boolean;
 }
+
+const LIVE_KEYS: ReadonlySet<string> = new Set([
+  'liveBecomes',
+  'liveVideo',
+  'liveFps',
+  'liveSound',
+]);
 
 export interface InboxItem extends SessionItem {
   kind: InboxKind;
@@ -38,6 +50,8 @@ export interface InboxItem extends SessionItem {
   custom?: OutputFormat;
   /** A Live Photo with both halves: what it becomes. */
   live?: 'files' | 'motion';
+  /** Set when that was chosen for this item rather than for the inbox. */
+  liveOwn?: 'files' | 'motion';
   /**
    * What to show: the result, or, while new settings are being applied, the
    * previous one, so the board does not blank out on every change.
@@ -53,7 +67,10 @@ interface Meta {
   bytes: number;
   preview?: string;
   custom?: OutputFormat;
-  live?: 'files' | 'motion';
+  /** A Live Photo with both halves, which can therefore become a Motion Photo. */
+  paired?: boolean;
+  /** Set when this Live Photo does not follow the inbox setting. */
+  liveOwn?: 'files' | 'motion';
   last?: JobResult;
 }
 
@@ -76,6 +93,10 @@ let recipe: Recipe = {
   maxSide: null,
   targetBytes: null,
   metadata: 'none',
+  liveBecomes: 'files',
+  liveVideo: 'balanced',
+  liveFps: 'source',
+  liveSound: true,
 };
 let rejected = 0;
 let state: InboxState = { items: [], recipe, rejected };
@@ -87,8 +108,16 @@ function publish(): void {
       if (!extra) return [];
       if (item.result) extra.last = item.result;
       else if (item.state === 'error' || item.state === 'cancelled') delete extra.last;
-      const { last, ...rest } = extra;
-      return [{ ...item, ...rest, shown: item.result ?? last, stale: !item.result && !!last }];
+      const { last, paired, liveOwn, ...rest } = extra;
+      return [
+        {
+          ...item,
+          ...rest,
+          ...(paired ? { live: liveOwn ?? recipe.liveBecomes, liveOwn } : {}),
+          shown: item.result ?? last,
+          stale: !item.result && !!last,
+        },
+      ];
     }),
     recipe,
     rejected,
@@ -97,8 +126,17 @@ function publish(): void {
 }
 session.subscribe(publish);
 
+function liveOperation(extra: Meta): Operation {
+  const becomes = extra.paired ? (extra.liveOwn ?? recipe.liveBecomes) : 'files';
+  return {
+    type: becomes === 'motion' ? 'live.motion' : 'live.convert',
+    settings: { preset: recipe.liveVideo, fps: recipe.liveFps, audio: recipe.liveSound },
+  };
+}
+
 function operationFor(kind: InboxKind, format: OutputFormat): Operation {
   if (kind === 'motion') return { type: 'motion.extract' };
+  if (kind === 'pair') return { type: 'motion.compose' };
   if (kind === 'live') return { type: 'live.convert' };
   return {
     type: 'compress',
@@ -130,24 +168,36 @@ export const inbox = {
     rejected = classified.rejected;
     for (const entry of classified.entries) {
       const shown = entry.inputs.find((file) => SHOWABLE.test(file.name));
-      const id = session.add(entry.inputs, operationFor(entry.kind, recipe.format));
-      meta.set(id, {
+      const extra: Meta = {
         kind: entry.kind,
         name: entry.name,
         bytes: entry.inputs.reduce((sum, file) => sum + file.size, 0),
         preview: shown && URL.createObjectURL(shown),
-        ...(entry.kind === 'live' && entry.inputs.length === 2 ? { live: 'files' as const } : {}),
-      });
+        ...(entry.kind === 'live' && entry.inputs.length === 2 ? { paired: true } : {}),
+      };
+      const id = session.add(
+        entry.inputs,
+        entry.kind === 'live' ? liveOperation(extra) : operationFor(entry.kind, recipe.format),
+      );
+      meta.set(id, extra);
     }
     publish();
   },
 
   setRecipe(patch: Partial<Recipe>): void {
     recipe = { ...recipe, ...patch };
+    const keys = Object.keys(patch);
+    const forLive = keys.some((key) => LIVE_KEYS.has(key));
+    const forImages = keys.some((key) => !LIVE_KEYS.has(key));
     for (const [id, extra] of meta) {
-      if (extra.kind !== 'image') continue;
+      // Each kind is redone only for a setting that applies to it.
+      if (extra.kind === 'live' && forLive) {
+        if (extra.liveOwn && keys.every((key) => key === 'liveBecomes')) continue;
+        session.setOperation(id, liveOperation(extra));
+      }
+      if (extra.kind !== 'image' || !forImages) continue;
       // A format-only change leaves images with their own format untouched.
-      if (extra.custom && Object.keys(patch).every((key) => key === 'format')) continue;
+      if (extra.custom && keys.every((key) => key === 'format')) continue;
       session.setOperation(id, operationFor('image', extra.custom ?? recipe.format));
     }
     publish();
@@ -170,12 +220,13 @@ export const inbox = {
     publish();
   },
 
-  /** Choose what a paired Live Photo becomes: two files, or one Motion Photo. */
-  setLive(id: string, live: 'files' | 'motion'): void {
+  /** Choose what one paired Live Photo becomes, or `null` to follow the inbox again. */
+  setLive(id: string, live: 'files' | 'motion' | null): void {
     const extra = meta.get(id);
-    if (!extra?.live || extra.live === live) return;
-    extra.live = live;
-    session.setOperation(id, { type: live === 'motion' ? 'live.motion' : 'live.convert' });
+    if (!extra?.paired) return;
+    if (live) extra.liveOwn = live;
+    else delete extra.liveOwn;
+    session.setOperation(id, liveOperation(extra));
     publish();
   },
 

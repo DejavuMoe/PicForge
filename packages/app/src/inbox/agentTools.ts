@@ -66,6 +66,12 @@ function settings(recipe: Recipe) {
     longestSide: recipe.maxSide,
     maxBytes: recipe.targetBytes,
     metadata: recipe.metadata,
+    livePhoto: {
+      becomes: recipe.liveBecomes,
+      video: recipe.liveVideo,
+      frameRate: recipe.liveFps,
+      sound: recipe.liveSound,
+    },
   };
 }
 
@@ -105,7 +111,7 @@ export const agentTools: readonly Tool[] = [
   {
     name: 'picforge_configure',
     description:
-      'Change how images in the inbox are compressed and re-process them. Give only the fields to change. Images that were given a format of their own keep it. Does not wait: call picforge_wait for the results.',
+      'Change how images are compressed or how Live Photos are converted, and re-process what the change applies to. Give only the fields to change. Images that were given a format of their own keep it. Does not wait: call picforge_wait for the results.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -133,6 +139,19 @@ export const agentTools: readonly Tool[] = [
           enum: ['none', 'withoutLocation', 'all'],
           description: 'Camera details (Exif) kept in the results. Default none.',
         },
+        livePhoto: {
+          type: 'object',
+          description: 'How Live Photos are converted; images are not re-processed for these.',
+          properties: {
+            becomes: {
+              enum: ['files', 'motion'],
+              description: 'JPG + MP4, or one Motion Photo (needs photo and video).',
+            },
+            video: { enum: ['balanced', 'quality', 'compact'] },
+            frameRate: { enum: ['source', '30'] },
+            sound: { type: 'boolean' },
+          },
+        },
       },
     },
     execute: async (input) => {
@@ -155,6 +174,25 @@ export const agentTools: readonly Tool[] = [
         if (!['none', 'withoutLocation', 'all'].includes(input.metadata as string))
           throw new Error('metadata must be none, withoutLocation or all.');
         patch.metadata = input.metadata as Recipe['metadata'];
+      }
+      if (input.livePhoto !== undefined) {
+        const live = input.livePhoto as Record<string, unknown>;
+        const one = <T extends string>(value: unknown, allowed: readonly T[], name: string): T => {
+          if (!allowed.includes(value as T))
+            throw new Error(`livePhoto.${name} must be one of ${allowed.join(', ')}.`);
+          return value as T;
+        };
+        if (live.becomes !== undefined)
+          patch.liveBecomes = one(live.becomes, ['files', 'motion'] as const, 'becomes');
+        if (live.video !== undefined)
+          patch.liveVideo = one(live.video, ['balanced', 'quality', 'compact'] as const, 'video');
+        if (live.frameRate !== undefined)
+          patch.liveFps = one(live.frameRate, ['source', '30'] as const, 'frameRate');
+        if (live.sound !== undefined) {
+          if (typeof live.sound !== 'boolean')
+            throw new Error('livePhoto.sound must be true or false.');
+          patch.liveSound = live.sound;
+        }
       }
       if (Object.keys(patch).length) inbox.setRecipe(patch);
       return { settings: settings(inbox.snapshot().recipe) };

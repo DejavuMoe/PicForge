@@ -1,4 +1,4 @@
-// Interface check for the inbox (?ui=next). Run against a served build or pnpm dev:
+// Interface check for the inbox. Run against a served build or pnpm dev:
 // PICFORGE_UI_URL, optional PICFORGE_UI_EXECUTABLE. Screenshots go to
 // PICFORGE_QA_OUTPUT or a temporary directory. Camera steps use the approved
 // fixtures under sample/ and are skipped when absent; the offline step runs only
@@ -94,7 +94,7 @@ try {
     await page.screenshot({ path: resolve(output, `${name}.png`) });
   };
   const open = async () => {
-    await page.goto(`${origin}/?ui=next`);
+    await page.goto(`${origin}/`);
     await page.locator('.nx-empty').waitFor();
   };
   // Every card has reached an outcome and nothing is waiting to start.
@@ -175,6 +175,43 @@ try {
   await open();
   assert.equal(await page.locator('.nx-foot a').count(), 2);
   await shot('empty-light');
+  // A file dragged over the page: the frame marches, a halo follows the pointer,
+  // the title says what letting go will do, and leaving puts everything back.
+  const dragged = (type, x, y) =>
+    page.evaluate(
+      ([type, x, y]) => {
+        const transfer = new DataTransfer();
+        transfer.items.add(new File(['x'], 'a.png', { type: 'image/png' }));
+        document
+          .querySelector('.nx')
+          .dispatchEvent(
+            new DragEvent(type, {
+              dataTransfer: transfer,
+              bubbles: true,
+              cancelable: true,
+              clientX: x,
+              clientY: y,
+            }),
+          );
+      },
+      [type, x, y],
+    );
+  await dragged('dragenter', 500, 300);
+  await dragged('dragover', 520, 320);
+  await page.locator('.nx-drop rect').waitFor();
+  await dragged('dragover', 520, 320);
+  assert.equal(await page.locator('.nx-empty h1').innerText(), 'Drop to add');
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.nx-halo');
+    const pixel = canvas
+      .getContext('2d')
+      .getImageData(520 * devicePixelRatio, 320 * devicePixelRatio, 4, 4).data;
+    return pixel.some((value) => value > 0);
+  });
+  await shot('drag-light');
+  await dragged('dragleave', 0, 0);
+  await page.locator('.nx-halo').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.nx-empty h1').innerText(), 'Add files');
   await pass('empty state with footer');
 
   await addDrawn([
@@ -182,8 +219,12 @@ try {
     { name: 'flat.png', kind: 'flat', width: 800, height: 600 },
     { name: 'notes.txt', kind: 'text' },
   ]);
+  // The first result arrives by refinement over the card's picture, then the overlay goes.
+  await page.locator('.nx-refine').first().waitFor();
+  await page.screenshot({ path: resolve(output, 'refine-light.png') });
   await page.locator('.nx-toast').waitFor();
   await settled(2);
+  await page.locator('.nx-refine').first().waitFor({ state: 'detached' });
   assert.deepEqual(await tones(), ['done', 'done']);
   await shot('board-light');
   await pass('drawn pictures compress; an unsupported file is reported and skipped');
@@ -243,8 +284,8 @@ try {
   await page.mouse.down();
   await page.mouse.move(area.x + 120, area.y + 160, { steps: 4 });
   await page.mouse.up();
-  const [, dragged] = await shownIn();
-  assert.notEqual(dragged, '50% 50%');
+  const [, panned] = await shownIn();
+  assert.notEqual(panned, '50% 50%');
   await shot('detail-actual-light');
   await page.getByRole('button', { name: 'Fit', exact: true }).click();
   await page.locator('.nx-cmp').waitFor();
@@ -465,6 +506,49 @@ try {
     await page.locator('.nx-file .nx-cut', { hasText: '.MP.jpg' }).waitFor({ timeout: 180000 });
     assert.equal((await outputs()).length, 1);
     await page.keyboard.press('Escape');
+    // The dock offers Live Photo settings beside the image ones; a change redoes
+    // the Live Photo and leaves the images alone.
+    const liveChip = page.locator('.nx-dock .nx-chip', { hasText: 'Live Photo' });
+    await liveChip.click();
+    await shot('menu-live-light');
+    await page.locator('.nx-dock .nx-seg button', { hasText: 'Smaller' }).click();
+    await page.locator('.nx-card[data-busy]').first().waitFor();
+    assert.equal(await page.locator('.nx-card[data-busy]').count(), 1);
+    await page.keyboard.press('Escape');
+    await settled(cards, 180000);
+    // A JPEG and an MP4 of one name are joined into a Motion Photo as they are.
+    await page.evaluate(async () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.multiple = true;
+      input.id = 'inbox-check-pair';
+      input.hidden = true;
+      document.body.append(input);
+    });
+    await page.locator('#inbox-check-pair').setInputFiles([fixtures[1], fixtures[2]]);
+    await page.evaluate(async () => {
+      const { outputs } = await window.picforge.run({
+        operation: { type: 'live.convert' },
+        inputs: [...document.querySelector('#inbox-check-pair').files],
+      });
+      const transfer = new DataTransfer();
+      for (const output of outputs)
+        transfer.items.add(
+          new File([output.blob], `joined.${output.role === 'video' ? 'mp4' : 'jpg'}`, {
+            type: output.blob.type,
+          }),
+        );
+      const input = document.querySelector('[data-testid="inbox-file-input"]');
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    cards = 5;
+    await settled(cards, 180000);
+    const joined = page.locator('.nx-open', { hasText: 'Photo + video' });
+    assert.match(await joined.innerText(), /Joined as is/);
+    await joined.click();
+    await page.locator('.nx-file .nx-cut', { hasText: 'joined.MP.jpg' }).waitFor();
+    await page.keyboard.press('Escape');
     await page.locator('.nx-open', { hasText: 'Motion Photo' }).last().click();
     await page.locator('.nx-view').waitFor();
     await page.locator('.nx-view button').nth(1).click();
@@ -497,7 +581,7 @@ try {
       input.files = transfer.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    cards = 5;
+    cards = 6;
     await settled(cards);
     const photo = page.locator('.nx-open', { hasText: 'photo.jpg' });
     const recorded = async (choice, fate) => {
@@ -562,6 +646,15 @@ try {
   // Phone width: nothing scrolls sideways, in any language.
   await page.setViewportSize({ width: 390, height: 780 });
   await fits('board');
+  // More cards than fit: the page scrolls.
+  const scroll = await page.evaluate(async () => {
+    window.scrollTo(0, 99999);
+    await new Promise((done) => requestAnimationFrame(done));
+    const moved = window.scrollY;
+    window.scrollTo(0, 0);
+    return [document.documentElement.scrollHeight > window.innerHeight, moved > 0];
+  });
+  assert.deepEqual(scroll, [true, true]);
   await shot('phone-board-dark');
   for (const language of ['zh-CN', 'zh-TW', 'ja', 'ko', 'en']) {
     await page.locator('.nx-lang > .nx-icon').click();
@@ -614,13 +707,13 @@ try {
     });
     await settled(1);
     assert.match(await page.locator('.nx-card').innerText(), /opened\.png/);
-    await page.goto(`${origin}/?ui=next&shared=1`);
+    await page.goto(`${origin}/?shared=1`);
     await settled(2);
     assert.deepEqual(await page.locator('.nx-card .nx-cut').allTextContents(), [
       'shared one.png',
       'shared-two.png',
     ]);
-    assert.equal(new URL(page.url()).search, '?ui=next');
+    assert.equal(new URL(page.url()).search, '');
     assert.equal(await page.evaluate(() => caches.has('picforge-share')), false);
     await pass('files opened with the app and files shared to it arrive in the inbox');
 

@@ -1,338 +1,4 @@
 {
-  "app": {
-    "title": "PicForge"
-  },
-  "dropzone": {
-    "dragActive": "松开以导入图片",
-    "dragDefault": "拖放图片到此处",
-    "clickHint": "或点击选择文件",
-    "pasteHint": "也可以直接粘贴 (Ctrl/Cmd+V)"
-  },
-  "actions": {
-    "download": "下载",
-    "downloadZip": "下载 ZIP ({{count}})",
-    "packing": "正在打包…",
-    "clearAll": "清空全部",
-    "resetDefaults": "重置",
-    "confirm": "确定",
-    "cancel": "取消",
-    "customizeImage": "自定义此图",
-    "useGlobalSettings": "恢复全局",
-    "close": "关闭"
-  },
-  "tooltips": {
-    "downloadCurrent": "下载当前预览的图片",
-    "downloadZip": "下载全部为 ZIP 压缩包",
-    "retryImage": "重试",
-    "cancelImage": "取消",
-    "removeImage": "移除",
-    "github": "GitHub",
-    "toggleColorMode": "切换明暗模式",
-    "formatHint": "JPEG：适合照片 | WebP：体积与质量兼顾 | PNG：无损压缩 | AVIF：最小体积",
-    "adv": {
-      "progressive": "分阶段显示 JPEG。",
-      "chromaSubsample": "4:4:4 保留更多色彩细节，4:2:0 通常体积更小。",
-      "trellis": "进一步优化 JPEG，耗时更长。",
-      "lossless": "保留解码后的像素，不进行有损编码。",
-      "method": "0 优先速度，6 优先体积。",
-      "alphaCompression": "压缩透明通道。",
-      "interlace": "分阶段显示 PNG。",
-      "speed": "0 优先压缩，10 优先速度。",
-      "subsample": "4:4:4 保留更多色彩细节，4:2:0 通常体积更小。"
-    }
-  },
-  "presets": {
-    "balanced": {
-      "label": "均衡",
-      "description": "WebP · 质量 75"
-    },
-    "web-photo": {
-      "label": "网页照片",
-      "description": "JPEG · 质量 80"
-    },
-    "lossless": {
-      "label": "无损",
-      "description": "PNG · 无损"
-    },
-    "high-compress": {
-      "label": "高压缩",
-      "description": "AVIF · 质量 50"
-    }
-  },
-  "fileQueue": {
-    "title_one": "已添加 {{count}} 个文件",
-    "title_other": "已添加 {{count}} 个文件"
-  },
-  "status": {
-    "pending": "等待中",
-    "processing": "{{progress}}%",
-    "done": "完成",
-    "error": "失败",
-    "cancelled": "已取消"
-  },
-  "progress": {
-    "processing": "{{count}} 个处理中",
-    "failed": "{{count}} 个失败",
-    "noChange": "无变化",
-    "loadingCodec": "正在加载编码器…"
-  },
-  "settings": {
-    "title": "预设",
-    "quality": "质量",
-    "resize": "调整尺寸",
-    "resizeOptions": "选项",
-    "resizeSettings": "尺寸设置",
-    "customImageSettings": "单图设置",
-    "width": "宽度",
-    "height": "高度",
-    "absoluteMode": "像素",
-    "percentageMode": "百分比",
-    "fitMethod": "缩放方式",
-    "fit": {
-      "contain": "适应尺寸",
-      "cover": "居中裁切",
-      "stretch": "拉伸"
-    },
-    "advancedTitle": "高级设置",
-    "mode": {
-      "global": "全局",
-      "custom": "自定义"
-    },
-    "adv": {
-      "progressive": "渐进式",
-      "chromaSubsample": "色彩采样",
-      "trellis": "Trellis",
-      "lossless": "无损",
-      "method": "压缩方法",
-      "alphaCompression": "透明通道压缩",
-      "interlace": "隔行扫描",
-      "speed": "编码速度",
-      "subsample": "色彩采样"
-    }
-  },
-  "dialog": {
-    "clearTitle": "清空所有文件？",
-    "clearBody": "移除列表中的文件与结果，原文件不受影响。",
-    "resetTitle": "重置为默认设置？",
-    "resetBody": "所有文件将使用默认设置重新压缩。"
-  },
-  "toast": {
-    "unsupported": "未发现支持的图片文件"
-  },
-  "compat": {
-    "unsupportedTitle": "当前浏览器不受支持",
-    "unsupportedBody": "当前浏览器缺少必要功能，请更新或更换浏览器。",
-    "missingFeatures": "缺少能力：{{features}}"
-  },
-  "pwa": {
-    "updateReady": "新版本已就绪，请先下载结果再刷新。",
-    "refresh": "刷新"
-  },
-  "errorBoundary": {
-    "title": "无法显示工具",
-    "copy": "请刷新后重新添加文件，刷新会清除当前列表。",
-    "reload": "重新加载页面"
-  },
-  "preview": {
-    "original": "原图",
-    "compressed": "结果",
-    "compressing": "正在处理…",
-    "selectHint": "选择图片即可预览",
-    "compareMode": "对比模式",
-    "backToList": "返回列表",
-    "zoomReset": "重置缩放",
-    "previous": "上一张",
-    "next": "下一张",
-    "modes": {
-      "slider": "滑块对比",
-      "sideBySide": "双图对比",
-      "single": "单图预览"
-    },
-    "zoom": {
-      "fit": "适应"
-    },
-    "zoomIn": "放大",
-    "zoomOut": "缩小",
-    "zoomLevel": "缩放比例",
-    "fullscreen": "切换全屏",
-    "photoControls": "照片预览",
-    "photoFullscreen": "切换照片全屏",
-    "videoControls": "视频播放",
-    "play": "播放",
-    "pause": "暂停",
-    "mute": "预览静音",
-    "unmute": "开启预览声音",
-    "seek": "播放进度",
-    "views": {
-      "split": "分屏",
-      "sideBySide": "并排"
-    }
-  },
-  "motion": {
-    "compression": "图片压缩",
-    "android": "Android 动态照片",
-    "ios": "iOS 实况照片",
-    "lossless": "原始 JPG + MP4 · 不重新编码",
-    "preset": "视频预设",
-    "balanced": "均衡 · 1920px",
-    "quality": "画质优先 · 1920px",
-    "compact": "体积优先 · 1280px",
-    "fps": "视频帧率",
-    "sourceFps": "保留原始时间戳",
-    "jpegQuality": "JPEG 质量",
-    "audio": "保留声音",
-    "androidNote": "保留原始 JPG 和 MP4。视频能否播放取决于原始编码。",
-    "iosNote": "输出转换为 sRGB，不保留 HEIC 元数据、HDR 和辅助图像。每个文件上限 100 MB，HEIC 上限 5000 万像素。",
-    "offline": "转换引擎加载并缓存后，才能离线使用。",
-    "drop": "添加原片",
-    "select": "选择文件",
-    "pairing": "两个文件都带有 Apple 实况照片标识时按标识配对，否则按文件名配对。可一起添加照片与视频，也可单独转换；请先处理重名文件。",
-    "count": "已完成 {{done}} / {{total}} 项",
-    "clear": "清空队列",
-    "newBatch": "新建批次",
-    "lockedHint": "添加新文件前，请先下载结果并清空列表。",
-    "cancel": "取消",
-    "start": "开始批量处理",
-    "exporting": "正在打包…",
-    "zip": "下载 ZIP",
-    "download": "下载",
-    "motionPhoto": "动态照片",
-    "pair": "实况照片配对",
-    "still": "静态图片",
-    "video": "独立视频",
-    "queued": "待处理",
-    "processing": "正在处理…",
-    "done": "已完成",
-    "error": "失败",
-    "loading": "正在加载工具…",
-    "errors": {
-      "unsupported": "不支持此文件类型。",
-      "ambiguous": "存在多个同名文件，请清空批次并选择唯一配对。",
-      "mismatch": "这张照片和视频属于不同的实况照片（Apple 标识不一致）。请移除其中一个文件，或选择匹配的一对。",
-      "invalidMotion": "未找到动态视频。请使用相机原片，转发或保存的副本可能已丢失视频。",
-      "invalidHeic": "无法解码此 HEIC 图片。",
-      "tooManyPixels": "HEIC 超过 5000 万像素的安全上限。",
-      "tooLarge": "源文件超过 100 MB 上限。",
-      "timeout": "转换超时，请尝试较小的源文件。",
-      "engineFailed": "本地转换引擎失败。请检查可用内存以及首次加载引擎的网络连接，然后重试。",
-      "videoFailed": "视频转换失败，请尝试较小的源文件。",
-      "cancelled": "已取消，可重新处理此项。",
-      "exportFailed": "ZIP 导出失败，请逐项下载或缩小批次。",
-      "batchLimit": "每批最多 100 个文件，源文件总计不超过 {{maxMB}} MB。"
-    },
-    "previewUnavailable": "无法预览视频，仍可下载文件。"
-  },
-  "workbench": {
-    "backToAll": "返回全部文件",
-    "cancelledCount": "{{count}} 个已取消",
-    "customSettings": "自定义",
-    "downloadAll": "下载结果 ({{count}})",
-    "filesRouted": "已添加至：{{tools}}",
-    "followsGlobal": "当前使用批量设置。开启后仅调整这张图片。",
-    "imageCount": "{{count}} 张图片",
-    "tools": "处理工具",
-    "language": "语言",
-    "sponsor": "Riven Cloud 赞助",
-    "outputSettings": "输出设置",
-    "settingsScope": "应用范围",
-    "allImages": "全部图片",
-    "thisImage": "仅此图片",
-    "globalHint": "已单独设置的图片不受影响。",
-    "customHint": "当前图片使用独立设置。",
-    "downloadCurrent": "下载此图",
-    "qualityValue": "质量数值",
-    "format": "格式",
-    "result": "结果",
-    "notReady": "暂无结果",
-    "maxWidth": "最大宽度",
-    "maxHeight": "最大高度",
-    "containHint": "保持比例，不放大。",
-    "resetBody": "重置批量设置，保留单图设置。",
-    "local": "本地处理",
-    "completedCount": "{{done}} / {{total}} 已完成",
-    "cancelProcessing": "取消处理",
-    "exportCompleted": "下载结果",
-    "batchProgress": "批次进度",
-    "files": "文件",
-    "pairs": "文件组",
-    "add": "添加",
-    "noFiles": "尚未添加文件",
-    "emptyTitle": "添加图片",
-    "dropHint": "拖入或粘贴图片。",
-    "original": "原图",
-    "compare": "对比",
-    "updating": "正在更新结果，暂时显示原图。",
-    "photo": "照片",
-    "video": "视频",
-    "downloadJpg": "下载 JPG",
-    "downloadMp4": "下载 MP4",
-    "pairingHelp": "格式与限制",
-    "androidImportHint": "请使用相机导出的原始 JPG 动态照片。",
-    "iosImportHint": "一起添加 HEIC 和 MOV，也可单独转换照片或视频。",
-    "retryUnfinished": "重试未完成文件",
-    "outputFiles": "输出文件",
-    "conversionSettings": "转换设置",
-    "originalBytes": "不重新编码",
-    "extractFiles": "提取待处理文件",
-    "processingFailed": "图片处理失败，请重试或换一个文件。",
-    "errorDetails": "详细信息",
-    "preferences": "偏好设置",
-    "skipToContent": "跳转到内容",
-    "formatHint": "JPEG · PNG / APNG · WebP · AVIF · GIF · BMP",
-    "qualityHint": "降低质量可缩小体积，下载前建议对比细节。",
-    "losslessHint": "PNG 为无损压缩，无需设置质量。",
-    "formatNotes": {
-      "mozjpeg": "适合照片。不支持透明，兼容性最好。",
-      "webp": "保留透明和动画。",
-      "oxipng": "无损压缩，保留透明。",
-      "avif": "保留透明，编码最慢。"
-    },
-    "smaller": "体积减小 {{percent}}%",
-    "larger": "体积增大 {{percent}}%",
-    "batchActions": "批量操作"
-  },
-  "entry": {
-    "compression": "批量压缩、转换格式与调整尺寸。",
-    "android": "从动态照片中拆出原始照片和视频。",
-    "ios": "将 HEIC 和 MOV 转为 JPG 和 MP4。",
-    "home": "PicForge 首页",
-    "privacy": "文件不上传，原文件不改动。",
-    "choose": "选择文件",
-    "dropRelease": "松开即可开始",
-    "title": "图片工具箱",
-    "dropHint": "将文件拖到这里。"
-  },
-  "nav": {
-    "compression": "图片压缩",
-    "android": "动态照片",
-    "ios": "实况照片"
-  },
-  "animationErrors": {
-    "format": "请选择 WebP 以保留动画，其他输出格式暂不支持动画。",
-    "unsupported": "暂不支持这种动画输入（包括动态 WebP），未导出静态替代文件。",
-    "limit": "动画超出限制：输入 50 MiB、单帧 800 万像素、2,000 帧、累计处理 5 亿像素、10 分钟或 65,535 次播放。",
-    "invalid": "动画文件不完整或格式无效。",
-    "timing": "该动画的时间信息无法在 WebP 中保留。",
-    "color": "暂不支持该动画的色彩配置或位深。",
-    "settings": "动画支持质量、无损和压缩方法设置；其他高级参数暂不支持非默认值。",
-    "decode": "动画解码或编码失败。",
-    "output": "输出动画未通过校验，未导出文件。",
-    "timeout": "动画处理超时，请缩小图片或减少帧数。",
-    "engine": "动画引擎加载失败。请检查网络连接后重试。"
-  },
-  "home": {
-    "title": "把照片放进来。",
-    "subtitle": "全部在这台设备上完成，不上传任何文件。",
-    "anywhere": "也可以把文件拖到页面任何位置，它们会自己找到对应的工具。",
-    "open": "打开 {{count}} 个文件"
-  },
-  "viewer": {
-    "ownSettings": "此图单独设置"
-  },
-  "dock": {
-    "working": "{{done}} / {{total}}",
-    "ready": "{{count}} 项待转换"
-  },
   "inbox": {
     "local": "本地处理",
     "count": "{{count}} 个文件",
@@ -351,7 +17,8 @@
     "kind": {
       "image": "图片",
       "live": "实况照片",
-      "motion": "动态照片"
+      "motion": "动态照片",
+      "pair": "照片 + 视频"
     },
     "state": {
       "queued": "等待中",
@@ -390,7 +57,11 @@
       "videoFailed": "视频转换失败，请尝试较小的文件。",
       "animation_format": "请选择 WebP 以保留动画。",
       "targetUnreachable": "这张图片无法压到体积上限以内，请缩小尺寸或放宽上限。",
-      "resizeTarget": "这张图片无法使用这个尺寸。"
+      "resizeTarget": "这张图片无法使用这个尺寸。",
+      "alreadyMotion": "这张照片已经是动态照片。",
+      "multiPicture": "这张照片带有第二幅图像（例如 HDR 数据），无法合成。",
+      "ambiguous": "有多个同名文件；请只添加一张照片和一段视频。",
+      "mismatch": "照片和视频不属于同一张实况照片。"
     },
     "size": "尺寸",
     "sizeOriginal": "原始",
@@ -437,6 +108,37 @@
     "qualityLow": "文件更小",
     "qualityHigh": "细节更好",
     "fit": "适应",
-    "holdOriginal": "按住看原图"
+    "holdOriginal": "按住看原图",
+    "joined": "原样合成",
+    "followInbox": "跟随整体设置",
+    "liveVideo": "视频",
+    "video": {
+      "balanced": "均衡",
+      "quality": "更清晰",
+      "compact": "更小"
+    },
+    "liveFps": "帧率",
+    "fpsSource": "按原始",
+    "liveSound": "声音",
+    "soundKeep": "保留",
+    "soundRemove": "移除",
+    "noSettings": "这些文件按原样拆分或合成，没有可调项。"
+  },
+  "pwa": {
+    "updateReady": "新版本已就绪，请先下载结果再刷新。",
+    "refresh": "刷新"
+  },
+  "tooltips": {
+    "toggleColorMode": "切换明暗模式"
+  },
+  "workbench": {
+    "language": "语言",
+    "photo": "照片",
+    "video": "视频",
+    "sponsor": "Riven Cloud 赞助"
+  },
+  "preview": {
+    "play": "播放",
+    "pause": "暂停"
   }
 }

@@ -1,338 +1,4 @@
 {
-  "app": {
-    "title": "PicForge"
-  },
-  "dropzone": {
-    "dragActive": "放開以匯入圖片",
-    "dragDefault": "拖放圖片到此處",
-    "clickHint": "或點擊選擇檔案",
-    "pasteHint": "也可以直接貼上 (Ctrl/Cmd+V)"
-  },
-  "actions": {
-    "download": "下載",
-    "downloadZip": "下載 ZIP ({{count}})",
-    "packing": "正在打包…",
-    "clearAll": "清空全部",
-    "resetDefaults": "重設",
-    "confirm": "確定",
-    "cancel": "取消",
-    "customizeImage": "自訂此圖",
-    "useGlobalSettings": "恢復全域",
-    "close": "關閉"
-  },
-  "tooltips": {
-    "downloadCurrent": "下載目前預覽的圖片",
-    "downloadZip": "下載全部為 ZIP 壓縮檔",
-    "retryImage": "重試",
-    "cancelImage": "取消",
-    "removeImage": "移除",
-    "github": "GitHub",
-    "toggleColorMode": "切換明暗模式",
-    "formatHint": "JPEG：適合照片 | WebP：體積與品質兼顧 | PNG：無損壓縮 | AVIF：最小體積",
-    "adv": {
-      "progressive": "分階段顯示 JPEG。",
-      "chromaSubsample": "4:4:4 保留更多色彩細節，4:2:0 通常體積更小。",
-      "trellis": "進一步最佳化 JPEG，耗時更長。",
-      "lossless": "保留解碼後的像素，不進行有損編碼。",
-      "method": "0 優先速度，6 優先體積。",
-      "alphaCompression": "壓縮透明通道。",
-      "interlace": "分階段顯示 PNG。",
-      "speed": "0 優先壓縮，10 優先速度。",
-      "subsample": "4:4:4 保留更多色彩細節，4:2:0 通常體積更小。"
-    }
-  },
-  "presets": {
-    "balanced": {
-      "label": "均衡",
-      "description": "WebP · 品質 75"
-    },
-    "web-photo": {
-      "label": "網頁照片",
-      "description": "JPEG · 品質 80"
-    },
-    "lossless": {
-      "label": "無損",
-      "description": "PNG · 無損"
-    },
-    "high-compress": {
-      "label": "高壓縮",
-      "description": "AVIF · 品質 50"
-    }
-  },
-  "fileQueue": {
-    "title_one": "已新增 {{count}} 個檔案",
-    "title_other": "已新增 {{count}} 個檔案"
-  },
-  "status": {
-    "pending": "等待中",
-    "processing": "{{progress}}%",
-    "done": "完成",
-    "error": "失敗",
-    "cancelled": "已取消"
-  },
-  "progress": {
-    "processing": "{{count}} 個處理中",
-    "failed": "{{count}} 個失敗",
-    "noChange": "無變化",
-    "loadingCodec": "正在載入編碼器…"
-  },
-  "settings": {
-    "title": "預設",
-    "quality": "品質",
-    "resize": "調整尺寸",
-    "resizeOptions": "選項",
-    "resizeSettings": "尺寸設定",
-    "customImageSettings": "單圖設定",
-    "width": "寬度",
-    "height": "高度",
-    "absoluteMode": "像素",
-    "percentageMode": "百分比",
-    "fitMethod": "縮放方式",
-    "fit": {
-      "contain": "適應尺寸",
-      "cover": "置中裁切",
-      "stretch": "拉伸"
-    },
-    "advancedTitle": "進階設定",
-    "mode": {
-      "global": "全域",
-      "custom": "自訂"
-    },
-    "adv": {
-      "progressive": "漸進式",
-      "chromaSubsample": "色彩取樣",
-      "trellis": "Trellis",
-      "lossless": "無損",
-      "method": "壓縮方法",
-      "alphaCompression": "透明通道壓縮",
-      "interlace": "交錯掃描",
-      "speed": "編碼速度",
-      "subsample": "色彩取樣"
-    }
-  },
-  "dialog": {
-    "clearTitle": "清空所有檔案？",
-    "clearBody": "移除清單中的檔案與結果，原始檔案不受影響。",
-    "resetTitle": "重設為預設設定？",
-    "resetBody": "所有檔案將使用預設設定重新壓縮。"
-  },
-  "toast": {
-    "unsupported": "未發現支援的圖片檔案"
-  },
-  "compat": {
-    "unsupportedTitle": "目前瀏覽器不受支援",
-    "unsupportedBody": "目前瀏覽器缺少必要功能，請更新或更換瀏覽器。",
-    "missingFeatures": "缺少能力：{{features}}"
-  },
-  "pwa": {
-    "updateReady": "新版本已就緒，請先下載結果再重新整理。",
-    "refresh": "重新整理"
-  },
-  "errorBoundary": {
-    "title": "無法顯示工具",
-    "copy": "請重新整理後再加入檔案，重新整理會清除目前清單。",
-    "reload": "重新載入頁面"
-  },
-  "preview": {
-    "original": "原圖",
-    "compressed": "結果",
-    "compressing": "正在處理…",
-    "selectHint": "選擇圖片即可預覽",
-    "compareMode": "對比模式",
-    "backToList": "返回列表",
-    "zoomReset": "重設縮放",
-    "previous": "上一張",
-    "next": "下一張",
-    "modes": {
-      "slider": "滑桿對比",
-      "sideBySide": "雙圖比較",
-      "single": "單圖預覽"
-    },
-    "zoom": {
-      "fit": "適應"
-    },
-    "zoomIn": "放大",
-    "zoomOut": "縮小",
-    "zoomLevel": "縮放比例",
-    "fullscreen": "切換全螢幕",
-    "photoControls": "照片預覽",
-    "photoFullscreen": "切換照片全螢幕",
-    "videoControls": "影片播放",
-    "play": "播放",
-    "pause": "暫停",
-    "mute": "預覽靜音",
-    "unmute": "開啟預覽聲音",
-    "seek": "播放進度",
-    "views": {
-      "split": "分屏",
-      "sideBySide": "並排"
-    }
-  },
-  "motion": {
-    "compression": "圖片壓縮",
-    "android": "Android 動態照片",
-    "ios": "iOS 實況照片",
-    "lossless": "原始 JPG + MP4 · 不重新編碼",
-    "preset": "影片預設",
-    "balanced": "均衡 · 1920px",
-    "quality": "畫質優先 · 1920px",
-    "compact": "體積優先 · 1280px",
-    "fps": "影片幀率",
-    "sourceFps": "保留原始時間戳記",
-    "jpegQuality": "JPEG 品質",
-    "audio": "保留聲音",
-    "androidNote": "保留原始 JPG 與 MP4。影片能否播放取決於原始編碼。",
-    "iosNote": "輸出轉換為 sRGB，不保留 HEIC 中繼資料、HDR 與輔助圖像。每個檔案上限 100 MB，HEIC 上限 5000 萬像素。",
-    "offline": "轉換引擎載入並快取後，才能離線使用。",
-    "drop": "加入原始檔案",
-    "select": "選擇檔案",
-    "pairing": "兩個檔案都含有 Apple 實況照片識別碼時依識別碼配對，否則依檔名配對。可一起加入照片與影片，也可單獨轉換；請先處理重名檔案。",
-    "count": "已完成 {{done}} / {{total}} 項",
-    "clear": "清空佇列",
-    "newBatch": "新增批次",
-    "lockedHint": "加入新檔案前，請先下載結果並清空清單。",
-    "cancel": "取消",
-    "start": "開始批次處理",
-    "exporting": "正在打包…",
-    "zip": "下載 ZIP",
-    "download": "下載",
-    "motionPhoto": "動態照片",
-    "pair": "實況照片配對",
-    "still": "靜態圖片",
-    "video": "獨立影片",
-    "queued": "待處理",
-    "processing": "正在處理…",
-    "done": "已完成",
-    "error": "失敗",
-    "loading": "正在載入工具…",
-    "errors": {
-      "unsupported": "不支援此檔案類型。",
-      "ambiguous": "存在多個同名檔案，請清空批次並選擇唯一配對。",
-      "mismatch": "這張照片與影片屬於不同的實況照片（Apple 識別碼不一致）。請移除其中一個檔案，或選擇相符的一對。",
-      "invalidMotion": "未找到動態影片。請使用相機原始檔案，轉傳或儲存的副本可能已遺失影片。",
-      "invalidHeic": "無法解碼此 HEIC 圖片。",
-      "tooManyPixels": "HEIC 超過 5000 萬像素上限。",
-      "tooLarge": "來源檔案超過 100 MB 上限。",
-      "timeout": "轉換逾時，請嘗試較小的來源檔案。",
-      "engineFailed": "本機轉換引擎失敗，請檢查記憶體與首次載入時的網路連線後重試。",
-      "videoFailed": "影片轉換失敗，請嘗試較小的來源檔案。",
-      "cancelled": "已取消，可重新處理此項。",
-      "exportFailed": "ZIP 匯出失敗，請逐項下載或縮小批次。",
-      "batchLimit": "每批最多 100 個檔案，來源檔案總計不超過 {{maxMB}} MB。"
-    },
-    "previewUnavailable": "無法預覽影片，仍可下載檔案。"
-  },
-  "workbench": {
-    "backToAll": "返回全部檔案",
-    "cancelledCount": "{{count}} 個已取消",
-    "customSettings": "自訂",
-    "downloadAll": "下載結果 ({{count}})",
-    "filesRouted": "已加入：{{tools}}",
-    "followsGlobal": "目前使用批次設定。啟用後僅調整這張圖片。",
-    "imageCount": "{{count}} 張圖片",
-    "tools": "處理工具",
-    "language": "語言",
-    "sponsor": "Riven Cloud 贊助",
-    "outputSettings": "輸出設定",
-    "settingsScope": "套用範圍",
-    "allImages": "全部圖片",
-    "thisImage": "僅此圖片",
-    "globalHint": "已單獨設定的圖片不受影響。",
-    "customHint": "目前圖片使用獨立設定。",
-    "downloadCurrent": "下載此圖",
-    "qualityValue": "品質數值",
-    "format": "格式",
-    "result": "結果",
-    "notReady": "尚無結果",
-    "maxWidth": "最大寬度",
-    "maxHeight": "最大高度",
-    "containHint": "保持比例，不放大。",
-    "resetBody": "重設批次設定，保留單圖設定。",
-    "local": "本機處理",
-    "completedCount": "{{done}} / {{total}} 已完成",
-    "cancelProcessing": "取消處理",
-    "exportCompleted": "下載結果",
-    "batchProgress": "批次進度",
-    "files": "檔案",
-    "pairs": "檔案組",
-    "add": "新增",
-    "noFiles": "尚未加入檔案",
-    "emptyTitle": "加入圖片",
-    "dropHint": "拖入或貼上圖片。",
-    "original": "原圖",
-    "compare": "比較",
-    "updating": "正在更新結果，暫時顯示原圖。",
-    "photo": "照片",
-    "video": "影片",
-    "downloadJpg": "下載 JPG",
-    "downloadMp4": "下載 MP4",
-    "pairingHelp": "格式與限制",
-    "androidImportHint": "請使用相機匯出的原始 JPG 動態相片。",
-    "iosImportHint": "一起加入 HEIC 與 MOV，也可單獨轉換照片或影片。",
-    "retryUnfinished": "重試未完成檔案",
-    "outputFiles": "輸出檔案",
-    "conversionSettings": "轉換設定",
-    "originalBytes": "不重新編碼",
-    "extractFiles": "擷取待處理檔案",
-    "processingFailed": "圖片處理失敗，請重試或換一個檔案。",
-    "errorDetails": "詳細資訊",
-    "preferences": "偏好設定",
-    "skipToContent": "跳至內容",
-    "formatHint": "JPEG · PNG / APNG · WebP · AVIF · GIF · BMP",
-    "qualityHint": "降低品質可縮小體積，下載前建議比較細節。",
-    "losslessHint": "PNG 為無損壓縮，無需設定品質。",
-    "formatNotes": {
-      "mozjpeg": "適合照片。不支援透明，相容性最好。",
-      "webp": "保留透明與動畫。",
-      "oxipng": "無損壓縮，保留透明。",
-      "avif": "保留透明，編碼最慢。"
-    },
-    "smaller": "體積減少 {{percent}}%",
-    "larger": "體積增加 {{percent}}%",
-    "batchActions": "批次操作"
-  },
-  "entry": {
-    "compression": "批次壓縮、轉換格式與調整尺寸。",
-    "android": "從動態相片中拆出原始相片與影片。",
-    "ios": "將 HEIC 和 MOV 轉為 JPG 與 MP4。",
-    "home": "PicForge 首頁",
-    "privacy": "檔案不上傳，原始檔案不變。",
-    "choose": "選擇檔案",
-    "dropRelease": "放開即可開始",
-    "title": "圖片工具箱",
-    "dropHint": "將檔案拖到這裡。"
-  },
-  "nav": {
-    "compression": "圖片壓縮",
-    "android": "動態相片",
-    "ios": "原況照片"
-  },
-  "animationErrors": {
-    "format": "請選擇 WebP 以保留動畫，其他輸出格式暫不支援動畫。",
-    "unsupported": "暫不支援這種動畫輸入（包括動態 WebP），未匯出靜態替代檔案。",
-    "limit": "動畫超出限制：輸入 50 MiB、單幀 800 萬像素、2,000 幀、累計處理 5 億像素、10 分鐘或 65,535 次播放。",
-    "invalid": "動畫檔案不完整或格式無效。",
-    "timing": "該動畫的時間資訊無法在 WebP 中保留。",
-    "color": "暫不支援該動畫的色彩描述或位元深度。",
-    "settings": "動畫支援品質、無損和壓縮方法設定；其他進階參數暫不支援非預設值。",
-    "decode": "動畫解碼或編碼失敗。",
-    "output": "輸出動畫未通過驗證，未匯出檔案。",
-    "timeout": "動畫處理逾時，請縮小圖片或減少幀數。",
-    "engine": "動畫引擎載入失敗，請檢查網路連線後重試。"
-  },
-  "home": {
-    "title": "把照片放進來。",
-    "subtitle": "全部在這台裝置上完成，不上傳任何檔案。",
-    "anywhere": "也可以把檔案拖到頁面任何位置，它們會自己找到對應的工具。",
-    "open": "開啟 {{count}} 個檔案"
-  },
-  "viewer": {
-    "ownSettings": "此圖單獨設定"
-  },
-  "dock": {
-    "working": "{{done}} / {{total}}",
-    "ready": "{{count}} 項待轉換"
-  },
   "inbox": {
     "local": "本機處理",
     "count": "{{count}} 個檔案",
@@ -351,7 +17,8 @@
     "kind": {
       "image": "圖片",
       "live": "原況照片",
-      "motion": "動態相片"
+      "motion": "動態相片",
+      "pair": "相片 + 影片"
     },
     "state": {
       "queued": "等待中",
@@ -390,7 +57,11 @@
       "videoFailed": "影片轉換失敗，請嘗試較小的檔案。",
       "animation_format": "請選擇 WebP 以保留動畫。",
       "targetUnreachable": "這張圖片無法壓到大小上限以內，請縮小尺寸或放寬上限。",
-      "resizeTarget": "這張圖片無法使用這個尺寸。"
+      "resizeTarget": "這張圖片無法使用這個尺寸。",
+      "alreadyMotion": "這張相片已經是動態相片。",
+      "multiPicture": "這張相片帶有第二幅影像（例如 HDR 資料），無法合成。",
+      "ambiguous": "有多個同名檔案；請只加入一張相片和一段影片。",
+      "mismatch": "相片和影片不屬於同一張原況相片。"
     },
     "size": "尺寸",
     "sizeOriginal": "原始",
@@ -437,6 +108,37 @@
     "qualityLow": "檔案更小",
     "qualityHigh": "細節更好",
     "fit": "適應",
-    "holdOriginal": "按住看原圖"
+    "holdOriginal": "按住看原圖",
+    "joined": "原樣合成",
+    "followInbox": "跟隨整體設定",
+    "liveVideo": "影片",
+    "video": {
+      "balanced": "均衡",
+      "quality": "更清晰",
+      "compact": "更小"
+    },
+    "liveFps": "影格率",
+    "fpsSource": "按原始",
+    "liveSound": "聲音",
+    "soundKeep": "保留",
+    "soundRemove": "移除",
+    "noSettings": "這些檔案按原樣拆分或合成，沒有可調項目。"
+  },
+  "pwa": {
+    "updateReady": "新版本已就緒，請先下載結果再重新整理。",
+    "refresh": "重新整理"
+  },
+  "tooltips": {
+    "toggleColorMode": "切換明暗模式"
+  },
+  "workbench": {
+    "language": "語言",
+    "photo": "照片",
+    "video": "影片",
+    "sponsor": "Riven Cloud 贊助"
+  },
+  "preview": {
+    "play": "播放",
+    "pause": "暫停"
   }
 }

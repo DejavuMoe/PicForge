@@ -1,338 +1,4 @@
 {
-  "app": {
-    "title": "PicForge"
-  },
-  "dropzone": {
-    "dragActive": "Drop images here",
-    "dragDefault": "Drag & drop images here",
-    "clickHint": "or click to browse",
-    "pasteHint": "You can also paste (Ctrl/Cmd+V)"
-  },
-  "actions": {
-    "download": "Download",
-    "downloadZip": "Download ZIP ({{count}})",
-    "packing": "Creating ZIP…",
-    "clearAll": "Clear all",
-    "resetDefaults": "Reset",
-    "confirm": "Confirm",
-    "cancel": "Cancel",
-    "customizeImage": "Customize",
-    "useGlobalSettings": "Use global",
-    "close": "Close"
-  },
-  "tooltips": {
-    "downloadCurrent": "Download the currently previewed image",
-    "downloadZip": "Download all as ZIP archive",
-    "retryImage": "Retry",
-    "cancelImage": "Cancel",
-    "removeImage": "Remove",
-    "github": "GitHub",
-    "toggleColorMode": "Toggle color mode",
-    "formatHint": "JPEG: best for photos | WebP: good balance | PNG: lossless | AVIF: smallest size",
-    "adv": {
-      "progressive": "Display JPEG in successive passes.",
-      "chromaSubsample": "4:4:4 retains more color detail; 4:2:0 usually produces smaller files.",
-      "trellis": "Additional JPEG optimization; takes longer.",
-      "lossless": "Preserve decoded pixels without lossy encoding.",
-      "method": "0 prioritizes speed; 6 prioritizes file size.",
-      "alphaCompression": "Compress the transparency channel.",
-      "interlace": "Display PNG in successive passes.",
-      "speed": "0 prioritizes compression; 10 prioritizes speed.",
-      "subsample": "4:4:4 retains more color detail; 4:2:0 usually produces smaller files."
-    }
-  },
-  "presets": {
-    "balanced": {
-      "label": "Balanced",
-      "description": "WebP · Quality 75"
-    },
-    "web-photo": {
-      "label": "Web Photo",
-      "description": "JPEG · Quality 80"
-    },
-    "lossless": {
-      "label": "Lossless",
-      "description": "PNG · Lossless"
-    },
-    "high-compress": {
-      "label": "High Compression",
-      "description": "AVIF · Quality 50"
-    }
-  },
-  "fileQueue": {
-    "title_one": "{{count}} file queued",
-    "title_other": "{{count}} files queued"
-  },
-  "status": {
-    "pending": "Pending",
-    "processing": "{{progress}}%",
-    "done": "Done",
-    "error": "Error",
-    "cancelled": "Cancelled"
-  },
-  "progress": {
-    "processing": "{{count}} processing",
-    "failed": "{{count}} failed",
-    "noChange": "No change",
-    "loadingCodec": "Loading encoder…"
-  },
-  "settings": {
-    "title": "Presets",
-    "quality": "Quality",
-    "resize": "Resize",
-    "resizeOptions": "Options",
-    "resizeSettings": "Resize settings",
-    "customImageSettings": "Image settings",
-    "width": "Width",
-    "height": "Height",
-    "absoluteMode": "Pixels",
-    "percentageMode": "Percentage",
-    "fitMethod": "Resize method",
-    "fit": {
-      "contain": "Fit within bounds",
-      "cover": "Center crop",
-      "stretch": "Stretch"
-    },
-    "advancedTitle": "Advanced settings",
-    "mode": {
-      "global": "Global",
-      "custom": "Custom"
-    },
-    "adv": {
-      "progressive": "Progressive",
-      "chromaSubsample": "Color sampling",
-      "trellis": "Trellis",
-      "lossless": "Lossless",
-      "method": "Method",
-      "alphaCompression": "Alpha compression",
-      "interlace": "Interlace",
-      "speed": "Encoding speed",
-      "subsample": "Color sampling"
-    }
-  },
-  "dialog": {
-    "clearTitle": "Clear all files?",
-    "clearBody": "Remove all files and results from this list. Original files are unchanged.",
-    "resetTitle": "Reset to defaults?",
-    "resetBody": "All files will be re-compressed with default settings."
-  },
-  "toast": {
-    "unsupported": "No supported image files found"
-  },
-  "compat": {
-    "unsupportedTitle": "Browser not supported",
-    "unsupportedBody": "This browser is missing required features. Update it or try another browser.",
-    "missingFeatures": "Missing: {{features}}"
-  },
-  "pwa": {
-    "updateReady": "An update is ready. Download your results before refreshing.",
-    "refresh": "Refresh"
-  },
-  "errorBoundary": {
-    "title": "Unable to display this tool",
-    "copy": "Reload and add the files again. Reloading clears this session.",
-    "reload": "Reload page"
-  },
-  "preview": {
-    "original": "Original",
-    "compressed": "Result",
-    "compressing": "Processing…",
-    "selectHint": "Select an image to preview",
-    "compareMode": "Compare mode",
-    "backToList": "Back to files",
-    "zoomReset": "Reset zoom",
-    "previous": "Previous",
-    "next": "Next",
-    "modes": {
-      "slider": "Slider compare",
-      "sideBySide": "Two-image compare",
-      "single": "Single image"
-    },
-    "zoom": {
-      "fit": "Fit"
-    },
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
-    "zoomLevel": "Zoom level",
-    "fullscreen": "Toggle fullscreen",
-    "photoControls": "Photo preview",
-    "photoFullscreen": "Toggle photo fullscreen",
-    "videoControls": "Video playback",
-    "play": "Play",
-    "pause": "Pause",
-    "mute": "Mute preview",
-    "unmute": "Unmute preview",
-    "seek": "Playback position",
-    "views": {
-      "split": "Split",
-      "sideBySide": "Side by side"
-    }
-  },
-  "motion": {
-    "compression": "Image compression",
-    "android": "Android Motion Photos",
-    "ios": "iOS Live Photos",
-    "lossless": "Original JPG + MP4 · no re-encoding",
-    "preset": "Video preset",
-    "balanced": "Balanced · 1920px",
-    "quality": "Higher quality · 1920px",
-    "compact": "Smaller files · 1280px",
-    "fps": "Video frame rate",
-    "sourceFps": "Preserve source timing",
-    "jpegQuality": "JPEG quality",
-    "audio": "Keep audio",
-    "androidNote": "Original JPG and MP4 bytes are preserved. Video playback depends on the source codec.",
-    "iosNote": "Output is converted to sRGB and does not preserve HEIC metadata, HDR or auxiliary images. Limit: 100 MB per file and 50 MP per HEIC.",
-    "offline": "Conversion engines must load and cache before offline use.",
-    "drop": "Add original files",
-    "select": "Choose files",
-    "pairing": "Pairs use Apple's Live Photo identifier when both files contain it, otherwise matching filenames. Add the photo and video together. Single files are supported; duplicate names must be resolved.",
-    "count": "{{done}} / {{total}} completed",
-    "clear": "Clear queue",
-    "newBatch": "New batch",
-    "lockedHint": "Download your results before clearing this batch to add more files.",
-    "cancel": "Cancel",
-    "start": "Process batch",
-    "exporting": "Packing…",
-    "zip": "Download ZIP",
-    "download": "Download",
-    "motionPhoto": "Motion Photo",
-    "pair": "Live Photo pair",
-    "still": "Still image",
-    "video": "Video only",
-    "queued": "Queued",
-    "processing": "Processing…",
-    "done": "Completed",
-    "error": "Failed",
-    "loading": "Loading tool…",
-    "errors": {
-      "unsupported": "Unsupported file type.",
-      "ambiguous": "Multiple files share this name. Clear the batch and choose one matching pair.",
-      "mismatch": "This photo and video belong to different Live Photos (their Apple identifiers differ). Remove one, or choose the matching pair.",
-      "invalidMotion": "No embedded video found. Use the original camera file; shared copies may have lost the video.",
-      "invalidHeic": "Unable to decode this HEIC image.",
-      "tooManyPixels": "HEIC exceeds the 50 megapixel safety limit.",
-      "tooLarge": "A source file exceeds the 100 MB limit.",
-      "timeout": "Conversion timed out. Retry with a smaller source.",
-      "engineFailed": "The local conversion engine failed. Check available memory and connection for the first engine load, then retry.",
-      "videoFailed": "Video conversion failed. Retry with a smaller source.",
-      "cancelled": "Cancelled. You can retry this item.",
-      "exportFailed": "ZIP export failed. Try individual downloads or a smaller batch.",
-      "batchLimit": "Use at most 100 files and {{maxMB}} MB of sources per batch."
-    },
-    "previewUnavailable": "Video preview is unavailable. You can still download the file."
-  },
-  "workbench": {
-    "backToAll": "Back to all files",
-    "cancelledCount": "{{count}} cancelled",
-    "customSettings": "Custom",
-    "downloadAll": "Download ({{count}})",
-    "filesRouted": "Added to {{tools}}",
-    "followsGlobal": "Uses batch settings. Enable to adjust this image only.",
-    "imageCount": "Images · {{count}}",
-    "tools": "Tools",
-    "language": "Language",
-    "sponsor": "Sponsored by Riven Cloud",
-    "outputSettings": "Output settings",
-    "settingsScope": "Apply to",
-    "allImages": "All images",
-    "thisImage": "This image",
-    "globalHint": "Images with separate settings are excluded.",
-    "customHint": "This image has separate settings.",
-    "downloadCurrent": "Download this image",
-    "qualityValue": "Quality value",
-    "format": "Format",
-    "result": "Result",
-    "notReady": "No result yet",
-    "maxWidth": "Max width",
-    "maxHeight": "Max height",
-    "containHint": "Keep proportions. Do not enlarge.",
-    "resetBody": "Reset batch settings. Separate image settings are kept.",
-    "local": "Local processing",
-    "completedCount": "{{done}} / {{total}} completed",
-    "cancelProcessing": "Cancel processing",
-    "exportCompleted": "Download results",
-    "batchProgress": "Batch progress",
-    "files": "Files",
-    "pairs": "File groups",
-    "add": "Add",
-    "noFiles": "No files added",
-    "emptyTitle": "Add images",
-    "dropHint": "Drop or paste images here.",
-    "original": "Original",
-    "compare": "Compare",
-    "updating": "Updating result. The original is shown until it is ready.",
-    "photo": "Photo",
-    "video": "Video",
-    "downloadJpg": "Download JPG",
-    "downloadMp4": "Download MP4",
-    "pairingHelp": "Formats and limits",
-    "androidImportHint": "Use the original JPG from your camera.",
-    "iosImportHint": "Add HEIC and MOV together, or convert a single photo or video.",
-    "retryUnfinished": "Retry remaining files",
-    "outputFiles": "Output files",
-    "conversionSettings": "Conversion settings",
-    "originalBytes": "No re-encoding",
-    "extractFiles": "Extract pending files",
-    "processingFailed": "Could not process this image. Retry or add another file.",
-    "errorDetails": "Details",
-    "preferences": "Preferences",
-    "skipToContent": "Skip to content",
-    "formatHint": "JPEG · PNG / APNG · WebP · AVIF · GIF · BMP",
-    "qualityHint": "Lower quality makes smaller files. Compare before downloading.",
-    "losslessHint": "PNG is lossless; quality does not apply.",
-    "formatNotes": {
-      "mozjpeg": "For photos. No transparency; opens everywhere.",
-      "webp": "Keeps transparency and animation.",
-      "oxipng": "Lossless. Keeps transparency.",
-      "avif": "Keeps transparency. Slowest to encode."
-    },
-    "smaller": "{{percent}}% smaller",
-    "larger": "{{percent}}% larger",
-    "batchActions": "Batch actions"
-  },
-  "entry": {
-    "compression": "Batch compression, format conversion and resizing.",
-    "android": "Separate the original photo and video.",
-    "ios": "Convert HEIC and MOV to JPG and MP4.",
-    "home": "PicForge home",
-    "privacy": "Files stay on this device. Originals are unchanged.",
-    "choose": "Choose files",
-    "dropRelease": "Release to start",
-    "title": "Image tools",
-    "dropHint": "Drop files here."
-  },
-  "nav": {
-    "compression": "Compress",
-    "android": "Motion Photo",
-    "ios": "Live Photo"
-  },
-  "animationErrors": {
-    "format": "Select WebP to preserve this animation. Other output formats are not supported for animations.",
-    "unsupported": "This animation input is not supported yet (including animated WebP). No static replacement was exported.",
-    "limit": "This animation exceeds the limits: 50 MiB input, 8 MP per frame, 2,000 frames, 500 million processed pixels, 10 minutes, or 65,535 plays.",
-    "invalid": "The animation file is incomplete or invalid.",
-    "timing": "This animation has timing that cannot be preserved in WebP.",
-    "color": "This animation uses color profiles or bit depths that are not supported yet.",
-    "settings": "For animations, use quality, lossless and method settings. Other non-default advanced settings are not supported.",
-    "decode": "The animation could not be decoded or encoded.",
-    "output": "The output animation could not be verified. No file was exported.",
-    "timeout": "Animation processing timed out. Try a smaller image or fewer frames.",
-    "engine": "The animation engine could not be loaded. Check your connection, then retry."
-  },
-  "home": {
-    "title": "Drop your photos in.",
-    "subtitle": "Everything happens on this device. Nothing is uploaded.",
-    "anywhere": "Or drop files anywhere on this page. Each one finds its tool.",
-    "open": "Open {{count}} files"
-  },
-  "viewer": {
-    "ownSettings": "Own settings for this image"
-  },
-  "dock": {
-    "working": "{{done}} of {{total}}",
-    "ready": "{{count}} ready to convert"
-  },
   "inbox": {
     "local": "Processed on this device",
     "count": "Files: {{count}}",
@@ -351,7 +17,8 @@
     "kind": {
       "image": "Image",
       "live": "Live Photo",
-      "motion": "Motion Photo"
+      "motion": "Motion Photo",
+      "pair": "Photo + video"
     },
     "state": {
       "queued": "Waiting",
@@ -390,7 +57,11 @@
       "videoFailed": "Video conversion failed. Try a smaller file.",
       "animation_format": "Choose WebP to keep the animation.",
       "targetUnreachable": "This image cannot fit the size limit. Choose smaller dimensions or a higher limit.",
-      "resizeTarget": "These dimensions are not possible for this image."
+      "resizeTarget": "These dimensions are not possible for this image.",
+      "alreadyMotion": "This photo already is a Motion Photo.",
+      "multiPicture": "This photo carries a second picture (for example HDR data) and cannot be joined.",
+      "ambiguous": "Several files share this name; add one photo and one video.",
+      "mismatch": "The photo and the video are not from the same Live Photo."
     },
     "size": "Size",
     "sizeOriginal": "Original",
@@ -437,6 +108,37 @@
     "qualityLow": "Smaller file",
     "qualityHigh": "Finer detail",
     "fit": "Fit",
-    "holdOriginal": "Hold for original"
+    "holdOriginal": "Hold for original",
+    "joined": "Joined as is",
+    "followInbox": "Use the inbox setting",
+    "liveVideo": "Video",
+    "video": {
+      "balanced": "Balanced",
+      "quality": "Finer",
+      "compact": "Smaller"
+    },
+    "liveFps": "Frame rate",
+    "fpsSource": "As recorded",
+    "liveSound": "Sound",
+    "soundKeep": "Keep",
+    "soundRemove": "Remove",
+    "noSettings": "These are split or joined as they are; nothing to set."
+  },
+  "pwa": {
+    "updateReady": "An update is ready. Download your results before refreshing.",
+    "refresh": "Refresh"
+  },
+  "tooltips": {
+    "toggleColorMode": "Toggle color mode"
+  },
+  "workbench": {
+    "language": "Language",
+    "photo": "Photo",
+    "video": "Video",
+    "sponsor": "Sponsored by Riven Cloud"
+  },
+  "preview": {
+    "play": "Play",
+    "pause": "Pause"
   }
 }

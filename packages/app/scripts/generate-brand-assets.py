@@ -21,13 +21,15 @@ ET.register_namespace('', NS)
 MARK = ET.parse(MASTER).getroot().find(f'{{{NS}}}g')
 EXPORTED = []
 # Foundry palette (mirrors packages/app/src/styles/tokens.css).
-# Keep these five values in step with tokens.css when the palette changes:
+# Keep these values in step with packages/app/src/inbox/inbox.css when the palette changes:
 # the tile, favicon, PWA icons and share cards are all derived from them.
-INK = '#17140f'
-PAPER = '#f5f2ec'
-SIGNAL = '#ffab2e'
-DARK = '#0d0b09'
-DARK_INK = '#f7f3ec'
+INK = '#1c1b19'
+PAPER = '#f2f1ed'
+SIGNAL = '#d2f94a'
+# The same lime is too pale on paper; marks on a light ground use this one.
+SIGNAL_ON_PAPER = '#a8d400'
+DARK = '#161614'
+DARK_INK = '#f1f0ec'
 
 
 def run(*args, **kwargs):
@@ -44,8 +46,8 @@ def svg(body, width, height, viewbox=None):
     return f'<svg xmlns="{NS}" width="{width}" height="{height}" viewBox="{viewbox or f"0 0 {width} {height}"}">{body}</svg>'
 
 
-def mark(body=INK, accent=SIGNAL):
-    """Folded P in `body`; the play triangle (third path) in `accent`, or `body` for one colour."""
+def mark(body=INK, accent=SIGNAL_ON_PAPER):
+    """The p (stem and ring) in `body`; the dot (third path) in `accent`, or `body` for one colour."""
     element = deepcopy(MARK)
     element.set('fill', body)
     paths = element.findall(f'{{{NS}}}path')
@@ -55,12 +57,12 @@ def mark(body=INK, accent=SIGNAL):
     return ET.tostring(element, encoding='unicode')
 
 
-def placed_mark(x, y, size, body=INK, accent=SIGNAL):
+def placed_mark(x, y, size, body=INK, accent=SIGNAL_ON_PAPER):
     return f'<g transform="translate({x} {y}) scale({size / 64})">{mark(body, accent)}</g>'
 
 
 def tile(size, scale, radius):
-    """Ink tile, paper P, signal triangle: the app icon and the in-app header mark."""
+    """Ink tile, paper p, lime dot: the favicon and the app icon."""
     return svg(
         f'<rect width="64" height="64" rx="{radius}" fill="{INK}"/>'
         f'<g transform="translate(32 32) scale({scale}) translate(-32 -32)">{mark(PAPER, SIGNAL)}</g>',
@@ -108,7 +110,7 @@ def text_at(text, size, x, y, color, temp, weight='Regular'):
 with TemporaryDirectory(prefix='picforge-brand-') as scratch:
     temp = Path(scratch)
     for filename, body, accent in [
-        ('logo.svg', INK, SIGNAL),
+        ('logo.svg', INK, SIGNAL_ON_PAPER),
         ('logo-black.svg', INK, None),
         ('logo-white.svg', '#fff', None),
         ('logo-on-dark.svg', DARK_INK, SIGNAL),
@@ -156,7 +158,7 @@ with TemporaryDirectory(prefix='picforge-brand-') as scratch:
         body += f'<rect x="{72 + title_width + 4}" y="{baseline - 15}" width="15" height="15" fill="{SIGNAL}"/>'
         body += text_at('Image tools.', 37, 76, int(height * .48), ink, temp)
         body += text_at('On your device.', 37, 76, int(height * .48) + 48, muted, temp)
-        body += placed_mark(744, (height - 432) / 2 - 15, 432, body_color)
+        body += placed_mark(744, (height - 432) / 2 - 15, 432, body_color, SIGNAL if dark else SIGNAL_ON_PAPER)
         body += f'<path d="M76 {height-88}H1124" stroke="{rule}"/>'
         for label, x in [('Compress images', 76), ('Extract Motion Photos', 404), ('Convert Live Photos', 794)]:
             body += text_at(label, 19, x, height - 57, ink, temp)

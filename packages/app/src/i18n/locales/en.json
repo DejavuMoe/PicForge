@@ -364,13 +364,10 @@
     "result": "Result",
     "compare": "Comparison position",
     "itemFormat": "Format for this image",
-    "followsBatch": "follows the batch",
-    "ownFormat": "set separately",
     "followBatch": "Use the batch format",
     "useWebp": "Use WebP",
     "download": "Download",
     "remove": "Remove from list",
-    "done": "Done",
     "retry": "Retry",
     "rejected": "Unsupported files skipped: {{count}}",
     "formatHint": {
@@ -391,7 +388,55 @@
       "timeout": "Processing timed out. Try a smaller file.",
       "engineFailed": "The local engine failed. Check available memory, then retry.",
       "videoFailed": "Video conversion failed. Try a smaller file.",
-      "animation_format": "Choose WebP to keep the animation."
-    }
+      "animation_format": "Choose WebP to keep the animation.",
+      "targetUnreachable": "This image cannot fit the size limit. Choose smaller dimensions or a higher limit.",
+      "resizeTarget": "These dimensions are not possible for this image."
+    },
+    "size": "Size",
+    "sizeOriginal": "Original",
+    "scale": "Dimensions",
+    "limit": "Largest file size",
+    "noLimit": "No limit",
+    "fitted": "Quality lowered to {{quality}} to fit the size limit.",
+    "liveOutput": "Turn into",
+    "live": {
+      "files": "JPG + MP4",
+      "motion": "Motion Photo"
+    },
+    "maxSide": "Longest side",
+    "maxSideAny": "Any",
+    "retryAll": "Retry ({{count}})",
+    "metadata": "Camera details",
+    "keep": {
+      "none": "Remove",
+      "withoutLocation": "No location",
+      "all": "Keep all"
+    },
+    "exif": {
+      "title": "Recorded by the camera",
+      "camera": "Camera",
+      "lens": "Lens",
+      "exposure": "Exposure",
+      "taken": "Taken",
+      "location": "Location",
+      "fate": {
+        "none": "Removed from the result.",
+        "withoutLocation": "Kept in the result, without the location.",
+        "all": "Kept in the result.",
+        "unsupported": "Not kept: an animated result cannot carry it."
+      }
+    },
+    "saveToFolder": "Save to a folder",
+    "savedToFolder": "Files saved to the folder: {{count}}",
+    "saveFailed": "Could not write to that folder.",
+    "clear": "Clear",
+    "clearConfirm": "Remove all {{count}}?",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "qualityLow": "Smaller file",
+    "qualityHigh": "Finer detail",
+    "fit": "Fit",
+    "holdOriginal": "Hold for original"
   }
 }

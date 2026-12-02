@@ -364,13 +364,10 @@
     "result": "結果",
     "compare": "比較位置",
     "itemFormat": "この画像の形式",
-    "followsBatch": "一括設定に従う",
-    "ownFormat": "個別設定",
     "followBatch": "一括設定に戻す",
     "useWebp": "WebP を使う",
     "download": "ダウンロード",
     "remove": "一覧から削除",
-    "done": "完了",
     "retry": "再試行",
     "rejected": "{{count}} 個のファイルは対応していません",
     "formatHint": {
@@ -391,7 +388,55 @@
       "timeout": "処理がタイムアウトしました。小さいファイルをお試しください。",
       "engineFailed": "ローカルエンジンが失敗しました。空きメモリを確認して再試行してください。",
       "videoFailed": "動画の変換に失敗しました。小さいファイルをお試しください。",
-      "animation_format": "アニメーションを保持するには WebP を選択してください。"
-    }
+      "animation_format": "アニメーションを保持するには WebP を選択してください。",
+      "targetUnreachable": "この画像は上限に収まりません。サイズを小さくするか、上限を上げてください。",
+      "resizeTarget": "この画像ではこのサイズを使用できません。"
+    },
+    "size": "サイズ",
+    "sizeOriginal": "元のまま",
+    "scale": "画像サイズ",
+    "limit": "1 ファイルの上限",
+    "noLimit": "制限なし",
+    "fitted": "上限に収めるため、品質を {{quality}} に下げました。",
+    "liveOutput": "変換先",
+    "live": {
+      "files": "JPG + MP4",
+      "motion": "モーションフォト"
+    },
+    "maxSide": "長辺",
+    "maxSideAny": "制限なし",
+    "retryAll": "再試行（{{count}}）",
+    "metadata": "撮影情報",
+    "keep": {
+      "none": "削除",
+      "withoutLocation": "位置を除く",
+      "all": "すべて保持"
+    },
+    "exif": {
+      "title": "カメラが記録した情報",
+      "camera": "カメラ",
+      "lens": "レンズ",
+      "exposure": "露出",
+      "taken": "撮影日時",
+      "location": "位置",
+      "fate": {
+        "none": "結果からは削除されます。",
+        "withoutLocation": "位置情報を除いて結果に保持されます。",
+        "all": "結果に保持されます。",
+        "unsupported": "保持されません：アニメーションには埋め込めません。"
+      }
+    },
+    "saveToFolder": "フォルダに保存",
+    "savedToFolder": "{{count}} 個のファイルをフォルダに保存しました",
+    "saveFailed": "そのフォルダには書き込めませんでした。",
+    "clear": "クリア",
+    "clearConfirm": "{{count}} 件すべて削除しますか？",
+    "previous": "前へ",
+    "next": "次へ",
+    "close": "閉じる",
+    "qualityLow": "小さいサイズ",
+    "qualityHigh": "高画質",
+    "fit": "全体",
+    "holdOriginal": "押して元画像"
   }
 }

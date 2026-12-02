@@ -16,6 +16,7 @@
  */
 
 import type { Job, JobResult, RunOptions } from '@pic-forge/core/job';
+import type { ExifSummary } from '@pic-forge/core/metadata';
 
 export interface OperationInfo {
   type: Job['operation']['type'];
@@ -32,12 +33,15 @@ export interface PicForgeApi {
   /** What `run` accepts, for callers discovering the API at runtime. */
   readonly operations: readonly OperationInfo[];
   run(job: Job, options?: RunOptions): Promise<JobResult>;
+  /** What the camera recorded in an image file; an empty object when there is nothing. */
+  inspect(file: Blob): Promise<ExifSummary>;
 }
 
 const operations: readonly OperationInfo[] = [
   {
     type: 'compress',
-    summary: 'Re-encode one image, optionally resized. Metadata is stripped.',
+    summary:
+      'Re-encode one image, optionally resized. Metadata is stripped unless keepMetadata is set.',
     inputs:
       'One image file (JPEG, PNG, WebP, AVIF, HEIC, GIF, BMP, SVG). Animated GIF/APNG need WebP output.',
     settings: {
@@ -51,6 +55,8 @@ const operations: readonly OperationInfo[] = [
       targetBytes:
         'Largest output in bytes: the highest quality that fits is used, never above settings.quality',
       minQuality: 'Lowest quality the size search may use, default 10',
+      keepMetadata:
+        "'none' (default) | 'withoutLocation' | 'all': Exif carried into the output (not into an animation); diagnostics.metadata is 'kept', 'absent' or 'unsupported'",
     },
   },
   {
@@ -65,6 +71,15 @@ const operations: readonly OperationInfo[] = [
     inputs:
       'One JPEG still and one MP4 video. A JPEG that is already a Motion Photo or has an MPF index is refused.',
     options: {
+      presentationTimestampUs: 'Video time of the still in microseconds; -1 (default) is unset',
+    },
+  },
+  {
+    type: 'live.motion',
+    summary: 'Turn an iOS Live Photo into one Google Motion Photo: convert, then join.',
+    inputs: 'Exactly one HEIC/HEIF/JPEG still and one MOV/MP4 video.',
+    options: {
+      settings: 'The settings of live.convert',
       presentationTimestampUs: 'Video time of the still in microseconds; -1 (default) is unset',
     },
   },
@@ -94,5 +109,10 @@ export function installHeadlessApi(): void {
     // Loaded on demand so the engines stay out of the first paint.
     run: async (job: Job, options?: RunOptions) =>
       (await import('@pic-forge/core/job')).runJob(job, options),
+    inspect: async (file: Blob) => {
+      const { describeExif, readExif } = await import('@pic-forge/core/metadata');
+      const exif = await readExif(file);
+      return exif ? describeExif(exif) : {};
+    },
   });
 }

@@ -239,6 +239,39 @@ describe('runJob', () => {
       ).toMatchObject({ code, class: 'input' });
   });
 
+  it('turns a Live Photo into one Motion Photo', async () => {
+    const jpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2, 1, 0xff, 0xd9])]);
+    const mp4 = new Blob([new Uint8Array([0, 0, 0, 16]), 'ftypmp42', new Uint8Array(4)]);
+    processMedia.mockResolvedValue({ image: jpeg, video: mp4, videoEngine: 'webcodecs' });
+    readLivePhotoIdentifier.mockResolvedValue('A');
+    const progress: number[] = [];
+    const result = await runJob(
+      { operation: { type: 'live.motion' }, inputs: [file('IMG_9.HEIC'), file('IMG_9.MOV')] },
+      { onProgress: (ratio) => progress.push(ratio) },
+    );
+    expect(result.outputs).toHaveLength(1);
+    expect(result.outputs[0]).toMatchObject({ role: 'motion', name: 'IMG_9.MP.jpg' });
+    expect(result.outputs[0].blob.size).toBeGreaterThan(jpeg.size + mp4.size);
+    expect(result.diagnostics).toMatchObject({
+      pairing: 'verified',
+      videoEngine: 'webcodecs',
+      videoBytes: String(mp4.size),
+    });
+    expect(progress.at(-1)).toBe(1);
+
+    processMedia.mockClear();
+    for (const inputs of [
+      [file('IMG_9.HEIC')],
+      [file('IMG_9.MOV')],
+      [file('a.heic'), file('b.heic')],
+    ])
+      expect(await failure(runJob({ operation: { type: 'live.motion' }, inputs }))).toMatchObject({
+        code: 'unsupported',
+        class: 'input',
+      });
+    expect(processMedia).not.toHaveBeenCalled();
+  });
+
   it('reports cancellation as an AbortError, never as a failure', async () => {
     const job = { operation: { type: 'live.convert' }, inputs: [file('a.mov')] } as const;
     const aborted = new AbortController();
@@ -257,5 +290,86 @@ describe('runJob', () => {
     const error = await failure(runJob(job, { signal: controller.signal }));
     expect(error).not.toBeInstanceOf(JobError);
     expect(error).toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('compress with keepMetadata', () => {
+  // A JPEG whose Exif says: made by "Acme", turned sideways.
+  const tiff = [
+    ...[0x49, 0x49, 42, 0, 8, 0, 0, 0, 2, 0],
+    ...[0x0f, 0x01, 2, 0, 5, 0, 0, 0, 38, 0, 0, 0],
+    ...[0x12, 0x01, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0],
+    ...[0, 0, 0, 0],
+    ...[0x41, 0x63, 0x6d, 0x65, 0, 0],
+  ];
+  const source = () =>
+    new File(
+      [
+        Uint8Array.from([
+          ...[0xff, 0xd8, 0xff, 0xe1, 0, tiff.length + 8, 0x45, 0x78, 0x69, 0x66, 0, 0],
+          ...tiff,
+          ...[0xff, 0xd9],
+        ]),
+      ],
+      'a.jpg',
+    );
+  const encoded = () => ({
+    blob: new Blob([Uint8Array.from([0xff, 0xd8, 0xff, 0xda, 0, 2, 1, 0xff, 0xd9])], {
+      type: 'image/jpeg',
+    }),
+    width: 4,
+    height: 3,
+    originalWidth: 4,
+    originalHeight: 3,
+    engine: 'compat',
+  });
+
+  it('adds the rebuilt block to the output and counts it against a size limit', async () => {
+    const { describeExif, readExif } = await import('./metadata');
+    compressImage.mockResolvedValue(encoded());
+    const plain = await runJob({ operation: { type: 'compress' }, inputs: [source()] });
+    expect(plain.outputs[0].blob.size).toBe(9);
+    expect(plain.diagnostics.metadata).toBeUndefined();
+
+    const kept = await runJob({
+      operation: { type: 'compress', keepMetadata: 'all' },
+      inputs: [source()],
+    });
+    expect(kept.diagnostics.metadata).toBe('kept');
+    expect(kept.outputs[0].blob.type).toBe('image/jpeg');
+    expect(describeExif((await readExif(kept.outputs[0].blob))!)).toEqual({ make: 'Acme' });
+
+    compressToSize.mockResolvedValue({ ...encoded(), quality: 60, attempts: 2 });
+    await runJob({
+      operation: { type: 'compress', keepMetadata: 'all', targetBytes: 1000 },
+      inputs: [source()],
+    });
+    const budget = compressToSize.mock.calls[0][1].targetBytes as number;
+    expect(budget).toBeLessThan(1000);
+    expect(budget + kept.outputs[0].blob.size - 9).toBeLessThanOrEqual(1000);
+  });
+
+  it('reports a source without Exif, an output it cannot be placed in, and a bad value', async () => {
+    compressImage.mockResolvedValue(encoded());
+    const none = await runJob({
+      operation: { type: 'compress', keepMetadata: 'all' },
+      inputs: [file('a.png')],
+    });
+    expect(none.diagnostics.metadata).toBe('absent');
+    expect(none.outputs[0].blob.size).toBe(9);
+    const avif = await runJob({
+      operation: { type: 'compress', keepMetadata: 'all', settings: { outputFormat: 'avif' } },
+      inputs: [source()],
+    });
+    expect(avif.diagnostics.metadata).toBe('unsupported');
+    expect(avif.outputs[0].blob.size).toBe(9);
+    expect(
+      await failure(
+        runJob({
+          operation: { type: 'compress', keepMetadata: 'yes' as never },
+          inputs: [source()],
+        }),
+      ),
+    ).toMatchObject({ code: 'invalidSettings', class: 'settings' });
   });
 });

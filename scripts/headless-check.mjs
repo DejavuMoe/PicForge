@@ -81,9 +81,15 @@ try {
     frozen: Object.isFrozen(window.picforge),
   }));
   assert.match(api.version, /^\d+\.\d+\.\d+/);
-  assert.deepEqual(api.types, ['compress', 'motion.extract', 'motion.compose', 'live.convert']);
+  assert.deepEqual(api.types, [
+    'compress',
+    'motion.extract',
+    'motion.compose',
+    'live.motion',
+    'live.convert',
+  ]);
   assert(api.frozen);
-  checks.push('discovery: version and four operations');
+  checks.push('discovery: version and five operations');
 
   // A generated 640x400 PNG keeps this step independent of any fixture.
   await page.evaluate(async () => {
@@ -288,7 +294,18 @@ try {
     assert(chain.stillGrowth > 500 && chain.stillGrowth < 2000, String(chain.stillGrowth));
     assert.equal(chain.size, chain.parts + chain.stillGrowth);
     assert.equal(chain.again, 'alreadyMotion');
-    checks.push('motion.compose: Live Photo → Motion Photo → identical video on extraction');
+    // The combined operation gives the same kind of file in one job.
+    const direct = await run({ type: 'live.motion' });
+    assert.equal(direct.error, undefined, JSON.stringify(direct.error));
+    assert.deepEqual(
+      direct.outputs.map((output) => [output.role, output.name, output.type]),
+      [['motion', 'IMG_1539.MP.jpg', 'image/jpeg']],
+    );
+    assert.deepEqual(direct.outputs[0].head.slice(0, 2), [0xff, 0xd8]);
+    assert.equal(direct.diagnostics.pairing, 'verified');
+    checks.push(
+      'motion.compose and live.motion: Live Photo → Motion Photo → identical video on extraction',
+    );
   }
 
   if (await present(fixtures.android)) {
@@ -342,6 +359,53 @@ try {
     });
     assert.deepEqual([square.outputs[0].width, square.outputs[0].height], [256, 256]);
     checks.push(`compress HEIC: ${image.width}x${image.height} → WebP, 50% JPEG and 256px cover`);
+
+    // What the camera recorded: read it, carry it into each format that can
+    // hold it, and check that the result still decodes.
+    const kept = await page.evaluate(async () => {
+      const [source] = document.querySelector('#headless-check-input').files;
+      const out = { source: await window.picforge.inspect(source), results: {} };
+      const small = { enabled: true, mode: 'percentage', percentage: 10 };
+      for (const [name, outputFormat, keepMetadata] of [
+        ['jpeg', 'mozjpeg', 'all'],
+        ['png', 'oxipng', 'all'],
+        ['webp', 'webp', 'all'],
+        ['avif', 'avif', 'all'],
+        ['bare', 'mozjpeg', 'withoutLocation'],
+        ['none', 'mozjpeg', undefined],
+      ]) {
+        const result = await window.picforge.run({
+          operation: {
+            type: 'compress',
+            settings: { outputFormat, resize: small },
+            ...(keepMetadata ? { keepMetadata } : {}),
+          },
+          inputs: [source],
+        });
+        const bitmap = await createImageBitmap(result.outputs[0].blob);
+        out.results[name] = {
+          summary: await window.picforge.inspect(result.outputs[0].blob),
+          metadata: result.diagnostics.metadata,
+          size: [bitmap.width, bitmap.height, result.outputs[0].width, result.outputs[0].height],
+        };
+      }
+      return out;
+    });
+    assert.ok(kept.source.model, 'the fixture carries a camera model');
+    for (const name of ['jpeg', 'png', 'webp', 'avif']) {
+      assert.deepEqual(kept.results[name].summary, kept.source, name);
+      assert.equal(kept.results[name].metadata, 'kept');
+    }
+    const { location, ...withoutLocation } = kept.source;
+    assert.deepEqual(kept.results.bare.summary, withoutLocation);
+    assert.deepEqual(kept.results.none.summary, {});
+    assert.equal(kept.results.none.metadata, undefined);
+    // Upright pixels and an upright orientation tag: decoding gives the encoded size.
+    for (const { size } of Object.values(kept.results))
+      assert.deepEqual(size.slice(0, 2), size.slice(2));
+    checks.push(
+      `metadata: ${kept.source.model}${location ? ' with location' : ''} kept in JPEG, PNG, WebP and AVIF, removable, absent by default`,
+    );
   }
 
   // The interface queue is untouched by headless jobs.

@@ -53,7 +53,8 @@ interface Entry {
 }
 
 /** Conversions that load FFmpeg or a video pipeline; byte-level operations are light. */
-const isHeavy = (operation: Operation) => operation.type === 'live.convert';
+const isHeavy = (operation: Operation) =>
+  operation.type === 'live.convert' || operation.type === 'live.motion';
 
 export function createSession(options: SessionOptions = {}) {
   const run = options.run ?? runJob;

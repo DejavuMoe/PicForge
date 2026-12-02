@@ -83,5 +83,57 @@
         }
       ]
     }
-  ]
+  ],
+  "file_handlers": [
+    {
+      "action": "/?ui=next",
+      "accept": {
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/png": [".png"],
+        "image/webp": [".webp"],
+        "image/avif": [".avif"],
+        "image/heic": [".heic"],
+        "image/heif": [".heif"],
+        "image/gif": [".gif"],
+        "image/bmp": [".bmp"],
+        "video/quicktime": [".mov"],
+        "video/mp4": [".mp4"]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/avif",
+            "image/heic",
+            "image/heif",
+            "image/gif",
+            "image/bmp",
+            "video/quicktime",
+            "video/mp4",
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp",
+            ".avif",
+            ".heic",
+            ".heif",
+            ".gif",
+            ".bmp",
+            ".mov",
+            ".mp4"
+          ]
+        }
+      ]
+    }
+  }
 }

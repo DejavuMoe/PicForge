@@ -56,11 +56,11 @@ code and the other documents describe its outcome.
 
 | Feature | Notes |
 | --- | --- |
-| Motion Photo synthesis | `motion.compose` in `core` and the headless API joins a JPEG and an MP4; iOS Live Photo → Motion Photo is `live.convert` then `motion.compose`. Open: acceptance in a phone gallery on a real device, a single combined operation and the interface. One direction only: a web page cannot save a paired Live Photo into the iOS library. |
-| Target-size compression | In `core` and the headless API (`targetBytes`); the interface follows with the inbox. |
-| HEIC input for compression | In `core` and the headless API; the interface follows with the inbox. AVIF input already decodes in the browser. |
-| Metadata | View EXIF/GPS/ICC; selective retention instead of stripping everything. |
-| PWA integration | Share target, file handling, directory output. |
+| Motion Photo synthesis | `motion.compose` in `core` and the headless API joins a JPEG and an MP4; iOS Live Photo → Motion Photo is `live.convert` then `motion.compose`. `live.motion` does both in one job. Open: acceptance in a phone gallery on a real device. One direction only: a web page cannot save a paired Live Photo into the iOS library. |
+| Target-size compression | In `core` and the headless API (`targetBytes`), and in the inbox as the size limit. |
+| HEIC input for compression | In `core`, the headless API and the inbox. AVIF input already decodes in the browser. |
+| Metadata | `core/metadata.ts`: Exif is shown in the inbox and through `picforge.inspect`; `keepMetadata` keeps it, with or without the location, in every output format. Open: ICC description, Live and Motion Photo items. |
+| PWA integration | In the inbox: the manifest registers file handlers and a share target (the service worker parks shared files in the `picforge-share` cache and the page takes them out), and results can be written into a chosen folder without overwriting. Checked with stand-ins for the system triggers; open: an installed app on Android and desktop, and `launch_handler` once the inbox is the default. |
 
 ## Phases
 
@@ -75,11 +75,12 @@ code and the other documents describe its outcome.
    - features: built and tested in `core` without an interface.
 3. **Interface.** In progress behind `?ui=next`: files are classified into images,
    Live Photos and Motion Photos, run through the core session and shown on the
-   board with batch format and quality, a per-image format, comparison and
-   downloads. Still to do before it becomes the default: resize and advanced
-   options, target size, composing a Motion Photo from a Live Photo, video preview,
-   language and theme controls, the update prompt, offline checks and the UI check
-   scripts. Then WebMCP and PWA integration.
+   board with batch format, quality, dimensions (a percentage or a longest side)
+   and a size limit, a per-image format, Live Photo to Motion Photo, comparison (a sliding divider, or actual size with the original held), per-card download and remove,
+   batch retry and downloads, plus language, theme, the update prompt and the
+   footer. `scripts/ui-inbox-check.mjs` covers it, offline use included. Still
+   open before it becomes the default: whether advanced encoder options return,
+   and the removal of the old interface. WebMCP tools are registered where the browser offers `document.modelContext` (an origin trial at the time of writing); they are checked through a stand-in host, not yet with a real agent.
 4. **Qualification.** Real devices, regenerated brand assets, 1.0.
 
 ## Deferred

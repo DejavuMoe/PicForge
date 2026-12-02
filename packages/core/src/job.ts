@@ -13,6 +13,7 @@
 
 import type { CompressSettings, OutputFormat } from '@pic-forge/codecs';
 import { CompressError, TARGET_UNREACHABLE, compressImage, compressToSize } from './compress';
+import { embedExif, exifOverhead, filterExif, readExif } from './metadata';
 import { readLivePhotoIdentifier } from './motion/appleIdentifier';
 import { composeMotionPhoto } from './motion/compose';
 import { defaultMotionSettings, type MediaItem, type MotionSettings } from './motion/media';
@@ -30,6 +31,12 @@ export type Operation =
        */
       targetBytes?: number;
       minQuality?: number;
+      /**
+       * Exif carried into the output: nothing (default), everything that still
+       * describes the picture, or the same without its location. An animated
+       * output cannot carry it; `diagnostics.metadata` says what happened.
+       */
+      keepMetadata?: 'none' | 'withoutLocation' | 'all';
     }
   /** Android Motion Photo → the original JPEG and MP4 bytes, without re-encoding. */
   | { type: 'motion.extract' }
@@ -39,7 +46,16 @@ export type Operation =
    */
   | { type: 'motion.compose'; presentationTimestampUs?: number }
   /** iOS Live Photo (HEIC/JPEG still and/or MOV/MP4 video) → sRGB JPEG and H.264 MP4. */
-  | { type: 'live.convert'; settings?: Partial<MotionSettings> };
+  | { type: 'live.convert'; settings?: Partial<MotionSettings> }
+  /**
+   * iOS Live Photo (one still and one video) → one Google Motion Photo: the
+   * conversion of `live.convert`, then the join of `motion.compose`.
+   */
+  | {
+      type: 'live.motion';
+      settings?: Partial<MotionSettings>;
+      presentationTimestampUs?: number;
+    };
 
 export interface Job {
   operation: Operation;
@@ -47,6 +63,7 @@ export interface Job {
    * `compress`: one image. `motion.extract`: one JPEG.
    * `motion.compose`: one JPEG and one MP4.
    * `live.convert`: at most one still and one video.
+   * `live.motion`: exactly one still and one video.
    */
   inputs: readonly File[];
 }
@@ -156,16 +173,21 @@ async function compress(
   progress: (percent: number) => void,
 ): Promise<JobResult> {
   if (inputs.length !== 1) throw new JobError(inputs.length ? 'ambiguous' : 'unsupported');
-  const { targetBytes, minQuality } = operation;
+  const { targetBytes, minQuality, keepMetadata = 'none' } = operation;
   const settings = mergeSettings(defaultCompressSettings, operation.settings ?? {});
   const positive = (value: unknown) => typeof value === 'number' && value > 0 && isFinite(value);
   if (
     !(settings.outputFormat in EXTENSION) ||
     !Number.isFinite(settings.quality) ||
     (targetBytes !== undefined && !positive(targetBytes)) ||
-    (minQuality !== undefined && !(typeof minQuality === 'number' && minQuality >= 0))
+    (minQuality !== undefined && !(typeof minQuality === 'number' && minQuality >= 0)) ||
+    !['none', 'withoutLocation', 'all'].includes(keepMetadata)
   )
     throw new JobError('invalidSettings');
+  // Read before encoding, so a size limit leaves room for what will be added.
+  const source = keepMetadata === 'none' ? undefined : await readExif(inputs[0]);
+  const exif = source && filterExif(source, { location: keepMetadata === 'all' });
+  signal.throwIfAborted();
   const request = {
     id: `job-${(compressions += 1)}`,
     file: inputs[0],
@@ -176,14 +198,26 @@ async function compress(
   const sized =
     targetBytes === undefined
       ? undefined
-      : await compressToSize(request, { targetBytes, minQuality });
+      : await compressToSize(request, {
+          targetBytes: Math.max(1, targetBytes - (exif ? exifOverhead(exif) : 0)),
+          minQuality,
+        });
   const image = sized ?? (await compressImage(request));
+  let blob = image.blob;
+  let metadata: string | undefined;
+  if (keepMetadata !== 'none') {
+    const merged = exif
+      ? embedExif(new Uint8Array(await blob.arrayBuffer()), settings.outputFormat, exif)
+      : undefined;
+    if (merged) blob = new Blob([merged as BlobPart], { type: blob.type });
+    metadata = merged ? 'kept' : exif ? 'unsupported' : 'absent';
+  }
   return {
     outputs: [
       {
         role: 'image',
         name: `${baseName(inputs[0])}.${EXTENSION[settings.outputFormat]}`,
-        blob: image.blob,
+        blob,
         width: image.width,
         height: image.height,
       },
@@ -192,6 +226,7 @@ async function compress(
       engine: image.engine,
       sourceSize: `${image.originalWidth}x${image.originalHeight}`,
       ...(sized ? { quality: String(sized.quality), attempts: String(sized.attempts) } : {}),
+      ...(metadata ? { metadata } : {}),
     },
   };
 }
@@ -282,6 +317,38 @@ async function media(
   return { outputs, diagnostics };
 }
 
+async function liveMotion(
+  inputs: readonly File[],
+  operation: Extract<Operation, { type: 'live.motion' }>,
+  signal: AbortSignal,
+  progress: (percent: number) => void,
+): Promise<JobResult> {
+  // Both halves are required: refuse before any conversion starts.
+  if (
+    inputs.filter((file) => STILL.test(file.name)).length !== 1 ||
+    inputs.filter((file) => VIDEO.test(file.name)).length !== 1 ||
+    inputs.length !== 2
+  )
+    throw new JobError('unsupported');
+  const converted = await media(
+    { type: 'live.convert', settings: operation.settings },
+    inputs,
+    signal,
+    (percent) => progress(percent * 0.96),
+  );
+  signal.throwIfAborted();
+  const still = converted.outputs.find((output) => output.role === 'still');
+  const video = converted.outputs.find((output) => output.role === 'video');
+  if (!still || !video) throw new JobError('engineFailed');
+  const blob = await composeMotionPhoto(still.blob, video.blob, {
+    presentationTimestampUs: operation.presentationTimestampUs,
+  });
+  return {
+    outputs: [{ role: 'motion', name: still.name.replace(/\.jpg$/, '.MP.jpg'), blob }],
+    diagnostics: { ...converted.diagnostics, videoBytes: String(video.blob.size) },
+  };
+}
+
 export async function runJob(job: Job, options: RunOptions = {}): Promise<JobResult> {
   const { operation, inputs } = job;
   const signal = options.signal ?? new AbortController().signal;
@@ -302,6 +369,9 @@ export async function runJob(job: Job, options: RunOptions = {}): Promise<JobRes
       case 'motion.extract':
       case 'live.convert':
         result = await media(operation, inputs, signal, progress);
+        break;
+      case 'live.motion':
+        result = await liveMotion(inputs, operation, signal, progress);
         break;
       default:
         throw new JobError('invalidSettings');

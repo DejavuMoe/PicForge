@@ -364,13 +364,10 @@
     "result": "結果",
     "compare": "對比位置",
     "itemFormat": "這張圖片的格式",
-    "followsBatch": "跟隨批次",
-    "ownFormat": "單獨設定",
     "followBatch": "恢復批次設定",
     "useWebp": "改用 WebP",
     "download": "下載",
     "remove": "從清單移除",
-    "done": "完成",
     "retry": "重試",
     "rejected": "{{count}} 個檔案不受支援",
     "formatHint": {
@@ -391,7 +388,55 @@
       "timeout": "處理逾時，請嘗試較小的檔案。",
       "engineFailed": "本機引擎失敗，請檢查可用記憶體後重試。",
       "videoFailed": "影片轉換失敗，請嘗試較小的檔案。",
-      "animation_format": "請選擇 WebP 以保留動畫。"
-    }
+      "animation_format": "請選擇 WebP 以保留動畫。",
+      "targetUnreachable": "這張圖片無法壓到大小上限以內，請縮小尺寸或放寬上限。",
+      "resizeTarget": "這張圖片無法使用這個尺寸。"
+    },
+    "size": "尺寸",
+    "sizeOriginal": "原始",
+    "scale": "圖片尺寸",
+    "limit": "單一檔案大小上限",
+    "noLimit": "不限",
+    "fitted": "為符合大小上限，品質降到了 {{quality}}。",
+    "liveOutput": "轉換為",
+    "live": {
+      "files": "JPG + MP4",
+      "motion": "動態相片"
+    },
+    "maxSide": "最長邊",
+    "maxSideAny": "不限",
+    "retryAll": "重試（{{count}}）",
+    "metadata": "拍攝資訊",
+    "keep": {
+      "none": "移除",
+      "withoutLocation": "去掉位置",
+      "all": "全部保留"
+    },
+    "exif": {
+      "title": "相機記錄的資訊",
+      "camera": "相機",
+      "lens": "鏡頭",
+      "exposure": "曝光",
+      "taken": "拍攝時間",
+      "location": "位置",
+      "fate": {
+        "none": "結果中已移除。",
+        "withoutLocation": "結果中保留，但不含位置。",
+        "all": "結果中保留。",
+        "unsupported": "未保留：動畫結果無法攜帶。"
+      }
+    },
+    "saveToFolder": "儲存到資料夾",
+    "savedToFolder": "已儲存 {{count}} 個檔案到資料夾",
+    "saveFailed": "無法寫入該資料夾。",
+    "clear": "清空",
+    "clearConfirm": "移除全部 {{count}} 項？",
+    "previous": "上一個",
+    "next": "下一個",
+    "close": "關閉",
+    "qualityLow": "檔案更小",
+    "qualityHigh": "細節更好",
+    "fit": "適應",
+    "holdOriginal": "按住看原圖"
   }
 }

@@ -12,7 +12,7 @@ import { useBlobUrl } from './useBlobUrl';
 import { registerAgentTools } from './agentTools';
 import { Footer, Mark, Preferences, UpdateNotice } from './Chrome';
 import { save, saveAll } from './download';
-import { Halo, Refining } from './Motion';
+import { Halo, Leaving, markDrop, Refining, still, useReveal } from './Motion';
 import { inbox, retryable, useInbox, type InboxItem, type Recipe } from './store';
 import { canSaveToFolder, onFilesOpened, saveToFolder, takeSharedFiles } from './system';
 import './inbox.css';
@@ -128,11 +128,19 @@ function Card({ item, onOpen }: { item: InboxItem; onOpen: () => void }) {
   const picture = item.preview ?? result;
   const busy = item.state === 'queued' || item.state === 'running';
   // Only an item's first result arrives by refinement; a redo keeps the old one in view.
+  // Items without a preview arrive from their first result, and only that one.
   const arriving = useRef(!item.shown);
+  const first = useRef<string | undefined>(undefined);
+  if (arriving.current && picture && !first.current) first.current = picture;
+  const card = useRef<HTMLDivElement>(null);
+  useReveal(card);
+  const [leaving, setLeaving] = useState(false);
   return (
     <div
+      ref={card}
       className="nx-card"
       data-item={item.id}
+      data-leaving={leaving || undefined}
       data-busy={busy || undefined}
       data-stale={item.stale || undefined}
     >
@@ -140,9 +148,10 @@ function Card({ item, onOpen }: { item: InboxItem; onOpen: () => void }) {
         <span className="nx-pic">
           {picture && <img src={picture} alt="" loading="lazy" decoding="async" />}
           {item.kind !== 'image' && <span className="nx-kind">{t(`inbox.kind.${item.kind}`)}</span>}
-          {item.preview && arriving.current && (
-            <Refining src={item.preview} progress={item.progress} done={!busy} />
+          {picture && picture === first.current && !leaving && (
+            <Refining src={picture} progress={item.progress} done={!busy} />
           )}
+          {picture && leaving && <Leaving src={picture} onDone={() => inbox.remove(item.id)} />}
           <span className="nx-bar" data-on={item.state === 'running' || undefined}>
             <i style={{ transform: `scaleX(${item.state === 'running' ? item.progress : 0})` }} />
           </span>
@@ -172,7 +181,11 @@ function Card({ item, onOpen }: { item: InboxItem; onOpen: () => void }) {
           className="nx-act"
           aria-label={`${t('inbox.remove')}: ${item.name}`}
           title={t('inbox.remove')}
-          onClick={() => inbox.remove(item.id)}
+          onClick={(event) => {
+            // A key press removes at once; a click sees the card leave.
+            if (event.detail === 0 || !picture || still()) inbox.remove(item.id);
+            else setLeaving(true);
+          }}
         >
           <Icon name="close" />
         </button>
@@ -725,7 +738,8 @@ export default function Inbox() {
   const [open, setOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState<'format' | 'quality' | 'size' | 'live' | null>(null);
   const [quality, setQuality] = useState(recipe.quality);
-  const [dragging, setDragging] = useState(false);
+  // While files are dragged over the page: how many (0 if the browser does not say); else false.
+  const [dragging, setDragging] = useState<number | false>(false);
   const [notice, setNotice] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const latest = useRef(items);
@@ -796,8 +810,14 @@ export default function Inbox() {
   const over = (event: DragEvent) => {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
-    setDragging(true);
+    setDragging([...event.dataTransfer.items].filter((entry) => entry.kind === 'file').length);
   };
+  const dropLabel =
+    dragging === false
+      ? undefined
+      : dragging > 1
+        ? t('inbox.dropCount', { count: dragging })
+        : t('inbox.dropHere');
   const toggle = (name: NonNullable<typeof menu>) => setMenu(menu === name ? null : name);
 
   return (
@@ -813,6 +833,7 @@ export default function Inbox() {
         if (!event.dataTransfer.types.includes('Files')) return;
         event.preventDefault();
         setDragging(false);
+        markDrop(event.clientX, event.clientY);
         void collectDroppedFiles(event.dataTransfer).then(add);
       }}
       onPointerDown={(event) => {
@@ -859,13 +880,13 @@ export default function Inbox() {
         <main className="nx-empty">
           <div
             className="nx-zone"
-            data-over={dragging || undefined}
+            data-over={dropLabel ? true : undefined}
             onClick={() => picker.current?.click()}
           >
             <span className="nx-zone-icon">
               <Icon name="add" />
             </span>
-            <h1>{t(dragging ? 'inbox.dropHere' : 'inbox.emptyTitle')}</h1>
+            <h1>{dropLabel ?? t('inbox.emptyTitle')}</h1>
             <p>{t('inbox.emptyBody')}</p>
             <button type="button" className="nx-go">
               {t('inbox.choose')}
@@ -1142,14 +1163,14 @@ export default function Inbox() {
         />
       )}
       <UpdateNotice />
-      {dragging && (
+      {dropLabel && (
         <>
           <Halo />
           <div className="nx-drop">
             <svg aria-hidden="true">
               <rect x="1" y="1" rx="21" />
             </svg>
-            {items.length > 0 && <span>{t('inbox.dropHere')}</span>}
+            {items.length > 0 && <span>{dropLabel}</span>}
           </div>
         </>
       )}

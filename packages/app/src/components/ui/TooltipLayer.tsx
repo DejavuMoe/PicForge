@@ -79,7 +79,7 @@ export function TooltipLayer() {
         <div ref={tooltip} className="pf-tooltip" role="tooltip" style={position}>
           {target.dataset.tooltip}
         </div>,
-        document.fullscreenElement ?? document.body,
+        target.closest('dialog') ?? document.fullscreenElement ?? document.body,
       )
     : null;
 }

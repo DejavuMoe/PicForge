@@ -1,60 +1,94 @@
 /**
- * Compression stage: the selected image judged against its result.
+ * Compression detail: the selected image judged against its result.
  *
- * Same-size outputs default to a split slider for quick quality checks. Resized desktop
- * outputs default to two-up; phones keep a full-size slider. Both comparison layouts
- * share zoom and pan.
+ * One `StageView` decides what the stage shows; until the visitor picks one, the
+ * default follows the result (split for same-size, side by side when resized, the
+ * slider on phones). Both comparisons share zoom and pan. View controls sit above the
+ * stage and never on the image.
  */
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { FiAlertTriangle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { TextButton } from '../../../components/ui/Button';
-import { cx } from '../../../components/ui/cx';
 import { PHONE_QUERY, toggleFullscreen, useMediaQuery } from '../../../components/ui/media';
-import { StatusGlyph } from '../../../components/ui/StatusGlyph';
-import { StageHeader } from '../../../components/workbench/StageHeader';
 import { useFileStore } from '../../../stores/fileStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
-import { FORMAT_OPTIONS, type ImageFile } from '../../../types';
+import type { ImageFile } from '../../../types';
 import { isResultExportable } from '../../../utils/exportManifest';
 import { compressionRatio, formatFileSize } from '../../../utils/fileUtils';
 import { PREVIEW_TEST_IDS } from '../../../utils/previewLayers';
-import {
-  getDefaultCompareMode,
-  isCompareModeAvailable,
-  type CompareMode,
-} from '../../../utils/previewUtils';
-import { getEffectiveSettings } from '../../../utils/settingsUtils';
+import { resolveStageView, type StageView } from '../../../utils/previewUtils';
 import {
   SideBySideCompareView,
   SingleImageView,
   SliderCompareView,
   type ImageMeta,
 } from './CompareViews';
+import { errorMessage } from './errorMessage';
 import { usePreviewViewport } from './usePreviewViewport';
-import { ViewBar, type StageView } from './ViewBar';
+import { ViewBar } from './ViewBar';
 
-export function Preview({
-  file,
-  index,
-  total,
-  onPrev,
-  onNext,
-  onBackToList,
-}: {
-  file: ImageFile | null;
-  index: number;
-  total: number;
-  onPrev: () => void;
-  onNext: () => void;
-  onBackToList: () => void;
-}) {
+/** The processing state, shown above the stage rather than over the image. */
+function StageNotice({ file, hasResult }: { file: ImageFile; hasResult: boolean }) {
+  const { t } = useTranslation();
+  switch (file.status) {
+    case 'error':
+      return (
+        <div className="pf-notice is-error" role="alert">
+          <FiAlertTriangle aria-hidden />
+          <p>{errorMessage(file, t)}</p>
+          <TextButton onClick={() => useFileStore.getState().retryFile(file.id)}>
+            {t('tooltips.retryImage')}
+          </TextButton>
+          {file.error && !file.error.startsWith('Animation: ') && (
+            <details>
+              <summary>{t('workbench.errorDetails')}</summary>
+              <p>{file.error}</p>
+            </details>
+          )}
+        </div>
+      );
+    case 'cancelled':
+      return (
+        <div className="pf-notice" role="status">
+          <p>{t('status.cancelled')}</p>
+          <TextButton onClick={() => useFileStore.getState().retryFile(file.id)}>
+            {t('tooltips.retryImage')}
+          </TextButton>
+        </div>
+      );
+    case 'pending':
+    case 'processing':
+      if (hasResult) return null;
+      return (
+        <div className="pf-notice" role="status">
+          <span className="pf-spinner" aria-hidden />
+          <p>
+            {file.result
+              ? t('workbench.updating')
+              : file.status === 'processing'
+                ? `${t('preview.compressing')} ${file.progress}%`
+                : t('status.pending')}
+          </p>
+        </div>
+      );
+    case 'done':
+      return null;
+    default: {
+      const unreachable: never = file.status;
+      return unreachable;
+    }
+  }
+}
+
+export function Preview({ file }: { file: ImageFile }) {
   const { t } = useTranslation();
   const globalSettings = useSettingsStore((s) => s.settings);
   const isMobile = useMediaQuery(PHONE_QUERY);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const [compareMode, setCompareMode] = useState<CompareMode>('single');
-  const [view, setView] = useState<StageView>('compare');
+  const stageRef = useRef<HTMLDivElement>(null);
+  // The visitor's explicit view; it carries across files while they review a batch.
+  const [chosenView, setChosenView] = useState<StageView | null>(null);
   const {
     containerRef,
     viewport,
@@ -66,244 +100,108 @@ export function Preview({
     handleInspectPointerDown,
     handleSliderComparePointerDown,
   } = usePreviewViewport({
-    fileId: file?.id,
-    outputWidth: file?.outputMeta?.outputWidth,
-    outputHeight: file?.outputMeta?.outputHeight,
+    fileId: file.id,
+    outputWidth: file.outputMeta?.outputWidth,
+    outputHeight: file.outputMeta?.outputHeight,
   });
 
-  const hasPrev = index > 0;
-  const hasNext = index < total - 1;
-  const ratio = file?.result ? compressionRatio(file.originalSize, file.result.size) : 0;
-  const hasResult = !!file && isResultExportable(file, globalSettings);
-  const hasDimensionChange =
-    !!file?.outputMeta &&
-    (file.outputMeta.originalWidth !== file.outputMeta.outputWidth ||
-      file.outputMeta.originalHeight !== file.outputMeta.outputHeight);
-  const defaultCompareMode = getDefaultCompareMode({ hasResult, hasDimensionChange, isMobile });
-  const activeCompareMode = isCompareModeAvailable(compareMode, hasResult)
-    ? compareMode
-    : defaultCompareMode;
+  const hasResult = isResultExportable(file, globalSettings);
+  const meta = file.outputMeta;
+  const view = resolveStageView(chosenView, {
+    hasResult,
+    hasDimensionChange:
+      !!meta &&
+      (meta.originalWidth !== meta.outputWidth || meta.originalHeight !== meta.outputHeight),
+    isMobile,
+  });
 
-  const previewViewportStyle = useMemo(
-    () =>
-      ({
-        '--preview-pan-x': `${viewport.panX}px`,
-        '--preview-pan-y': `${viewport.panY}px`,
-        '--preview-zoom': `${viewport.zoom}`,
-      }) as CSSProperties,
-    [viewport],
-  );
-
-  const originalMeta = useMemo<ImageMeta | null>(() => {
-    if (!file) return null;
-    return {
+  const originalMeta = useMemo<ImageMeta>(
+    () => ({
       label: t('preview.original'),
       src: file.previewUrl,
       size: formatFileSize(file.originalSize),
-      dimensions: file.outputMeta
-        ? `${file.outputMeta.originalWidth}×${file.outputMeta.originalHeight}`
-        : undefined,
-    };
-  }, [file, t]);
-
+      dimensions: meta ? `${meta.originalWidth} × ${meta.originalHeight}` : undefined,
+    }),
+    [file.previewUrl, file.originalSize, meta, t],
+  );
   const outputMeta = useMemo<ImageMeta | null>(() => {
-    if (!file?.result || !hasResult) return null;
+    if (!file.result || !hasResult) return null;
     return {
       label: t('preview.compressed'),
       src: file.result.previewUrl,
       size: formatFileSize(file.result.size),
-      dimensions: file.outputMeta
-        ? `${file.outputMeta.outputWidth}×${file.outputMeta.outputHeight}`
-        : undefined,
-      ratio,
+      dimensions: meta ? `${meta.outputWidth} × ${meta.outputHeight}` : undefined,
+      ratio: compressionRatio(file.originalSize, file.result.size),
     };
-  }, [file, hasResult, ratio, t]);
+  }, [file.result, file.originalSize, hasResult, meta, t]);
 
-  useEffect(() => {
-    setCompareMode(defaultCompareMode);
-  }, [file?.id, defaultCompareMode]);
-
-  useEffect(() => {
-    if (!file) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || containerRef.current?.closest('[hidden]')) return;
-      if (
-        event.target instanceof Element &&
-        event.target.closest(
-          'input, textarea, button, select, [role=combobox], [role=slider], [contenteditable]',
-        )
-      )
-        return;
-      if (event.key === 'ArrowLeft' && hasPrev) {
-        event.preventDefault();
-        onPrev();
-      } else if (event.key === 'ArrowRight' && hasNext) {
-        event.preventDefault();
-        onNext();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [containerRef, file, hasPrev, hasNext, onPrev, onNext]);
-
-  if (!file || !originalMeta) {
-    return (
-      <div className="pf-preview-empty">
-        <span>{t('preview.selectHint')}</span>
-      </div>
-    );
-  }
-
-  const shownView = hasResult ? view : 'original';
-  const working = file.status === 'processing' || file.status === 'pending';
-  const outputFormat = FORMAT_OPTIONS.find(
-    (option) => option.value === getEffectiveSettings(file, globalSettings).outputFormat,
-  )?.label;
-  const status =
-    working && !hasResult ? (
-      <span className="pf-stage-status">
-        <StatusGlyph status={file.status} progress={file.progress} />
-        {file.status === 'processing' ? (
-          <>
-            {t('preview.compressing')}
-            <span className="pf-mono">{file.progress}%</span>
-          </>
-        ) : (
-          t('status.pending')
-        )}
-      </span>
-    ) : undefined;
+  // The fitted-image geometry the mat labels use; the result view reads the output size.
+  const shown = view === 'result' && meta ? 'output' : 'original';
+  const aspect = (width?: number, height?: number) =>
+    width && height ? width / Math.max(1, height) : 1.5;
+  const stageStyle = {
+    '--preview-pan-x': `${viewport.panX}px`,
+    '--preview-pan-y': `${viewport.panY}px`,
+    '--preview-zoom': `${viewport.zoom}`,
+    '--pf-source-width': `${(shown === 'output' ? meta?.outputWidth : meta?.originalWidth) ?? 100000}px`,
+    '--pf-source-aspect':
+      shown === 'output'
+        ? aspect(meta?.outputWidth, meta?.outputHeight)
+        : aspect(meta?.originalWidth, meta?.originalHeight),
+    '--pf-result-width': `${meta?.outputWidth ?? meta?.originalWidth ?? 100000}px`,
+    '--pf-result-aspect': aspect(meta?.outputWidth, meta?.outputHeight),
+    // Phones size the stage to the source, so switching views never moves the page.
+    '--pf-stage-aspect': aspect(meta?.originalWidth, meta?.originalHeight),
+    cursor: viewport.zoom > 1 ? 'grab' : view === 'slider' ? 'col-resize' : 'zoom-in',
+    touchAction: viewport.zoom > 1 ? 'none' : 'pan-y',
+  } as CSSProperties;
 
   return (
-    <div
-      ref={previewRef}
-      className={cx(
-        'pf-preview',
-        shownView === 'compare' && activeCompareMode === 'sideBySide' && 'is-two-up',
-      )}
-    >
-      <StageHeader
-        title={file.file.name}
-        facts={
-          <>
-            <span>
-              {originalMeta.dimensions}
-              {hasResult && outputMeta?.dimensions !== originalMeta.dimensions && (
-                <> → {outputMeta?.dimensions}</>
-              )}
-            </span>
-            <span>
-              {originalMeta.size}
-              {hasResult && outputMeta && <> → {outputMeta.size}</>}
-            </span>
-            {hasResult && <span>{outputFormat}</span>}
-          </>
-        }
-        progress={file.status === 'processing' ? file.progress : undefined}
-        index={index}
-        total={total}
-        onBack={onBackToList}
-        onPrev={onPrev}
-        onNext={onNext}
-      />
-      {!hasResult && file.result && working && (
-        <p className="pf-preview-notice" role="status">
-          {t('workbench.updating')}
-        </p>
-      )}
-      {(file.status === 'error' || file.status === 'cancelled') && (
-        <div className={cx('pf-preview-feedback', file.status === 'error' && 'is-error')}>
-          <p role={file.status === 'error' ? 'alert' : 'status'}>
-            {file.status === 'error' && file.error?.startsWith('Animation: ')
-              ? t(`animationErrors.${file.error.slice(11)}`, {
-                  defaultValue: t('workbench.processingFailed'),
-                })
-              : t(file.status === 'error' ? 'workbench.processingFailed' : 'status.cancelled')}
-          </p>
-          <TextButton onClick={() => useFileStore.getState().retryFile(file.id)}>
-            {t('tooltips.retryImage')}
-          </TextButton>
-          {file.status === 'error' && file.error && !file.error.startsWith('Animation: ') && (
-            <details>
-              <summary>{t('workbench.errorDetails')}</summary>
-              <p>{file.error}</p>
-            </details>
+    <div className="pf-preview" data-view={view}>
+      <StageNotice file={file} hasResult={hasResult} />
+      <div ref={stageRef} className="pf-viewer">
+        <ViewBar
+          view={view}
+          hasResult={hasResult}
+          zoom={viewport.zoom}
+          showFullscreen
+          onView={setChosenView}
+          onSetZoom={setZoomLevel}
+          onResetZoom={resetViewport}
+          onFullscreen={() => toggleFullscreen(stageRef.current)}
+        />
+        <div
+          ref={containerRef}
+          data-testid={PREVIEW_TEST_IDS.viewport}
+          className="pf-preview-viewport pf-stage-scope"
+          data-zoomed={viewport.zoom > 1}
+          style={stageStyle}
+        >
+          {view === 'sideBySide' && outputMeta ? (
+            <SideBySideCompareView
+              original={originalMeta}
+              output={outputMeta}
+              isPanning={isInteracting}
+              onPointerDown={handleInspectPointerDown}
+            />
+          ) : view === 'slider' && outputMeta ? (
+            <SliderCompareView
+              original={originalMeta}
+              output={outputMeta}
+              sliderPos={sliderPos}
+              onSliderChange={setSliderPos}
+              isPanning={isInteracting}
+              onPointerDown={handleSliderComparePointerDown}
+            />
+          ) : (
+            <SingleImageView
+              image={view === 'result' && outputMeta ? outputMeta : originalMeta}
+              isPanning={isInteracting}
+              onPointerDown={handleInspectPointerDown}
+            />
           )}
         </div>
-      )}
-      <div
-        ref={containerRef}
-        data-testid={PREVIEW_TEST_IDS.viewport}
-        className="pf-preview-viewport"
-        data-zoomed={viewport.zoom > 1}
-        style={
-          {
-            ...previewViewportStyle,
-            '--pf-source-width': `${(hasResult && view === 'result' ? file.outputMeta?.outputWidth : file.outputMeta?.originalWidth) ?? 100000}px`,
-            '--pf-source-aspect': file.outputMeta
-              ? hasResult && view === 'result'
-                ? file.outputMeta.outputWidth / Math.max(1, file.outputMeta.outputHeight)
-                : file.outputMeta.originalWidth / Math.max(1, file.outputMeta.originalHeight)
-              : 1.5,
-            '--pf-result-width': `${file.outputMeta?.outputWidth ?? file.outputMeta?.originalWidth ?? 100000}px`,
-            '--pf-result-aspect': file.outputMeta
-              ? file.outputMeta.outputWidth / Math.max(1, file.outputMeta.outputHeight)
-              : 1.5,
-            // Phones size the stage to the source, so switching views never moves the page.
-            '--pf-stage-aspect': file.outputMeta
-              ? file.outputMeta.originalWidth / Math.max(1, file.outputMeta.originalHeight)
-              : 1.5,
-            cursor: getPreviewCursor(activeCompareMode, viewport.zoom, hasResult),
-            touchAction: viewport.zoom > 1 ? 'none' : 'pan-y',
-          } as CSSProperties
-        }
-      >
-        {view === 'compare' && activeCompareMode === 'sideBySide' && outputMeta ? (
-          <SideBySideCompareView
-            original={originalMeta}
-            output={outputMeta}
-            isPanning={isInteracting}
-            onPointerDown={handleInspectPointerDown}
-          />
-        ) : view === 'compare' && outputMeta ? (
-          <SliderCompareView
-            original={originalMeta}
-            output={outputMeta}
-            sliderPos={sliderPos}
-            onSliderChange={setSliderPos}
-            isPanning={isInteracting}
-            onPointerDown={handleSliderComparePointerDown}
-          />
-        ) : (
-          <SingleImageView
-            image={view === 'original' ? originalMeta : (outputMeta ?? originalMeta)}
-            status={status}
-            isPanning={isInteracting}
-            onPointerDown={handleInspectPointerDown}
-          />
-        )}
       </div>
-      <ViewBar
-        view={shownView}
-        mode={activeCompareMode}
-        hasResult={hasResult}
-        zoom={viewport.zoom}
-        showFullscreen={!isMobile}
-        onView={setView}
-        onCompare={(mode) => {
-          setView('compare');
-          setCompareMode(mode);
-        }}
-        onSetZoom={setZoomLevel}
-        onResetZoom={resetViewport}
-        onFullscreen={() => toggleFullscreen(previewRef.current)}
-      />
     </div>
   );
-}
-
-function getPreviewCursor(mode: CompareMode, zoom: number, hasResult: boolean): string {
-  if (!hasResult) return zoom > 1 ? 'grab' : 'zoom-in';
-  if (mode === 'slider' && zoom <= 1) return 'col-resize';
-  return zoom > 1 ? 'grab' : 'zoom-in';
 }

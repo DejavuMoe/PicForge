@@ -1,145 +1,125 @@
-/* Shared controls. Every state is explicit; hover exists only for fine pointers. */
+/*
+ * Shared controls. Each primitive owns its height through a control token so that
+ * neighbours in a row always match: sm 32, md 36, lg 40 (taller on touch).
+ */
 
-/* Buttons */
+/* ---------------------------------------------------------------- Buttons */
+
 .pf-button {
-  position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: var(--pf-control);
-  padding: 0 14px;
+  gap: var(--pf-space-2);
+  height: var(--pf-control);
+  min-width: var(--pf-target);
+  padding: 0 var(--pf-space-4);
   border: 1px solid var(--pf-line);
-  border-radius: var(--pf-radius);
-  background: var(--pf-raised);
+  border-radius: var(--pf-radius-lg);
+  background: var(--pf-surface);
   color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: var(--pf-text-m);
+  font-weight: var(--pf-weight-medium);
+  line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 1px 1px rgb(23 23 20 / 4%);
   transition:
     background-color var(--pf-fast) var(--pf-ease),
     border-color var(--pf-fast) var(--pf-ease),
-    color var(--pf-fast) var(--pf-ease),
-    box-shadow var(--pf-fast) var(--pf-ease);
+    color var(--pf-fast) var(--pf-ease);
 }
 .pf-button > svg {
-  width: 15px;
-  height: 15px;
+  width: var(--pf-icon-sm);
+  height: var(--pf-icon-sm);
+  /* Feather glyphs sit on a 24 px grid with optical weight slightly low. */
+  margin-block: -1px 0;
 }
-.pf-button-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pf-button.is-sm {
-  min-height: 28px;
-  padding: 0 10px;
-  font-size: 12px;
-}
-.pf-button.is-lg {
-  min-height: 40px;
-  padding: 0 18px;
-  font-size: 13.5px;
-}
-.pf-button.is-block {
-  width: 100%;
+.pf-button:hover:not(:disabled) {
+  border-color: var(--pf-line-hover);
 }
 .pf-button:active:not(:disabled) {
   background: var(--pf-sunk);
-  box-shadow: none;
+}
+.pf-button:disabled {
+  opacity: 0.42;
 }
 .pf-button.is-primary {
-  border-color: transparent;
-  background: var(--pf-signal);
-  color: var(--pf-on-signal);
-  font-weight: 600;
-  box-shadow:
-    var(--pf-signal-bevel),
-    0 1px 2px rgb(122 82 0 / 22%);
+  border-color: var(--pf-accent);
+  background: var(--pf-accent);
+  color: var(--pf-on-accent);
+}
+.pf-button.is-primary:hover:not(:disabled) {
+  border-color: var(--pf-accent);
+  background: color-mix(in srgb, var(--pf-accent) 88%, var(--pf-on-accent));
 }
 .pf-button.is-primary:active:not(:disabled) {
-  background: var(--pf-signal-press);
-  box-shadow: inset 0 1px 2px rgb(122 82 0 / 30%);
+  background: color-mix(in srgb, var(--pf-accent) 78%, var(--pf-on-accent));
 }
 .pf-button.is-quiet {
+  padding: 0 var(--pf-space-3);
   border-color: transparent;
   background: transparent;
   color: var(--pf-ink-2);
-  box-shadow: none;
+}
+.pf-button.is-quiet:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--pf-hover);
+  color: var(--pf-ink);
 }
 .pf-button.is-quiet:active:not(:disabled) {
   background: var(--pf-press);
 }
 .pf-button.is-danger {
-  border-color: transparent;
+  border-color: var(--pf-alert);
   background: var(--pf-alert);
   color: var(--pf-on-alert);
-  font-weight: 600;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%);
 }
-.pf-button:disabled,
-fieldset:disabled .pf-button {
-  border-color: var(--pf-rule-strong);
-  background: transparent;
-  color: var(--pf-ink-4);
-  box-shadow: none;
+.pf-button.is-danger:hover:not(:disabled) {
+  border-color: var(--pf-alert);
+  background: color-mix(in srgb, var(--pf-alert) 88%, var(--pf-ink));
 }
-.pf-button.is-primary:disabled {
-  border-color: transparent;
-  background: var(--pf-track);
-  color: var(--pf-ink-4);
+.pf-button.is-sm {
+  height: var(--pf-control-sm);
+  min-width: var(--pf-control-sm);
+  padding: 0 var(--pf-space-3);
+  border-radius: var(--pf-radius);
+  font-size: var(--pf-text-s);
 }
-.pf-button.is-quiet:disabled {
-  border-color: transparent;
+.pf-button.is-lg {
+  height: var(--pf-control-lg);
+  padding: 0 var(--pf-space-5);
+}
+.pf-button.is-block {
+  width: 100%;
 }
 
+/* Inline action inside running text or beside a status. */
 .pf-text-button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 28px;
+  min-height: var(--pf-control);
   padding: 0;
   border: 0;
   background: none;
   color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-  text-align: left;
-  text-decoration: underline 1px transparent;
-  text-underline-offset: 5px;
-  transition:
-    text-decoration-color var(--pf-fast) var(--pf-ease),
-    color var(--pf-fast) var(--pf-ease);
+  font-size: var(--pf-text-s);
+  font-weight: var(--pf-weight-medium);
+  text-decoration: underline 1px var(--pf-line-hover);
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
-.pf-text-button > svg {
-  width: 15px;
-  height: 15px;
+.pf-text-button:hover:not(:disabled) {
+  text-decoration-color: currentColor;
 }
 .pf-text-button:disabled {
-  color: var(--pf-ink-4);
-}
-/* Touch keeps compact text actions but widens what a finger can hit. */
-@media (pointer: coarse) {
-  .pf-text-button {
-    position: relative;
-  }
-  .pf-text-button::after {
-    content: '';
-    position: absolute;
-    inset: -8px -6px;
-  }
+  opacity: 0.42;
 }
 
 .pf-icon-button {
   display: inline-grid;
-  place-items: center;
   flex: none;
-  width: var(--pf-target);
-  height: var(--pf-target);
+  place-items: center;
+  width: var(--pf-control);
+  height: var(--pf-control);
   padding: 0;
   border: 0;
   border-radius: var(--pf-radius);
@@ -151,81 +131,278 @@ fieldset:disabled .pf-button {
     color var(--pf-fast) var(--pf-ease);
 }
 .pf-icon-button > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pf-icon);
+  height: var(--pf-icon);
 }
-.pf-icon-button.is-sm {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--pf-radius-sm);
-}
-.pf-icon-button.is-sm > svg {
-  width: 15px;
-  height: 15px;
+.pf-icon-button:hover:not(:disabled) {
+  background: var(--pf-hover);
+  color: var(--pf-ink);
 }
 .pf-icon-button:active:not(:disabled) {
   background: var(--pf-press);
 }
 .pf-icon-button:disabled {
-  color: var(--pf-ink-4);
+  opacity: 0.38;
+}
+.pf-icon-button.is-sm {
+  width: var(--pf-control-sm);
+  height: var(--pf-control-sm);
+  border-radius: var(--pf-radius-sm);
+}
+.pf-icon-button.is-sm > svg {
+  width: var(--pf-icon-sm);
+  height: var(--pf-icon-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pf-button:hover:not(:disabled) {
-    border-color: var(--pf-line-hover);
-    background: var(--pf-raised-hover);
-  }
-  .pf-button.is-primary:hover:not(:disabled) {
-    border-color: transparent;
-    background: var(--pf-signal-hover);
-  }
-  .pf-button.is-quiet:hover:not(:disabled) {
-    border-color: transparent;
-    background: var(--pf-hover);
-    color: var(--pf-ink);
-  }
-  .pf-button.is-danger:hover:not(:disabled) {
-    border-color: transparent;
-    background: color-mix(in srgb, var(--pf-alert), #000 8%);
-  }
-  .pf-text-button:hover:not(:disabled) {
-    text-decoration-color: var(--pf-signal);
-  }
-  .pf-icon-button:hover:not(:disabled) {
-    background: var(--pf-hover);
-    color: var(--pf-ink);
-  }
-}
-@media (max-width: 767px) {
-  .pf-button.is-sm,
-  .pf-button.is-lg {
-    min-height: 44px;
-  }
-  .pf-icon-button.is-sm {
-    width: 44px;
-    height: 44px;
-  }
+.pf-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--pf-radius-full);
+  opacity: 0.7;
+  animation: pf-spin 0.8s linear infinite;
 }
 
-/* Themed select-only combobox and its portal popup */
-.pf-select {
-  display: flex;
+/* -------------------------------------------------- Segmented / radio rail */
+
+/* Track 10 px radius, 3 px inset, so each key is concentric at 7 px. */
+.pf-segmented {
+  display: inline-flex;
+  gap: 2px;
+  height: var(--pf-control);
+  padding: 0;
+  border-radius: var(--pf-radius-lg);
+  background: var(--pf-sunk);
+}
+.pf-segmented > button {
+  display: inline-flex;
+  flex: 1 0 auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 var(--pf-space-3);
+  border: 0;
+  border-radius: var(--pf-radius-key);
+  background: transparent;
+  color: var(--pf-ink-2);
+  font-size: var(--pf-text-m);
+  font-weight: var(--pf-weight-medium);
+  white-space: nowrap;
+  transition:
+    background-color var(--pf-fast) var(--pf-ease),
+    color var(--pf-fast) var(--pf-ease);
+}
+.pf-segmented > button:hover:not(:disabled) {
+  color: var(--pf-ink);
+}
+.pf-segmented > button[aria-pressed='true'],
+.pf-segmented > button[aria-checked='true'] {
+  background: var(--pf-surface);
+  box-shadow:
+    var(--pf-shadow-key),
+    inset 0 0 0 1px var(--pf-edge-highlight);
+  color: var(--pf-ink);
+}
+html[data-pf-theme='dark'] .pf-segmented > button[aria-pressed='true'],
+html[data-pf-theme='dark'] .pf-segmented > button[aria-checked='true'] {
+  background: var(--pf-raised);
+}
+.pf-segmented > button:disabled {
+  opacity: 0.42;
+}
+.pf-segmented.is-fill {
+  display: flex;
+  width: 100%;
+}
+.pf-segmented.is-fill > button {
+  flex: 1 1 0;
+}
+.pf-segmented.is-sm {
+  height: var(--pf-control-sm);
+}
+.pf-segmented.is-sm > button {
+  padding: 0 10px;
+  font-size: var(--pf-text-s);
+}
+
+/* ------------------------------------------------------------------ Switch */
+
+.pf-switch {
+  position: relative;
+  flex: none;
+  width: var(--pf-control-lg);
+  height: var(--pf-control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pf-radius);
+  background: transparent;
+}
+.pf-switch::before {
+  content: '';
+  position: absolute;
+  width: 36px;
+  height: 20px;
+  top: calc(50% - 10px);
+  left: 4px;
+  border-radius: var(--pf-radius-full);
+  background: var(--pf-line);
+}
+.pf-switch-thumb {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--pf-radius-full);
+  background: var(--pf-surface);
+}
+.pf-switch.is-checked::before {
+  background: var(--pf-ink);
+}
+.pf-switch.is-checked .pf-switch-thumb {
+  background: var(--pf-on-ink);
+  transform: translateX(16px);
+}
+.pf-switch:hover:not(:disabled) {
+  background: var(--pf-hover);
+}
+.pf-switch:disabled {
+  opacity: 0.42;
+}
+/* ------------------------------------------------- Range and number fields */
+
+.pf-range-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: var(--pf-space-3);
+}
+input[type='range'] {
+  --pf-range-fill: var(--pf-ink);
+  --pf-range-rest: var(--pf-line);
+  width: 100%;
+  height: var(--pf-control-sm);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: var(--pf-radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--pf-range-fill) calc(var(--pf-range-fraction, 0.5) * 100%),
+    var(--pf-range-rest) 0
+  );
+}
+input[type='range']::-moz-range-track {
+  height: 3px;
+  border-radius: var(--pf-radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--pf-range-fill) calc(var(--pf-range-fraction, 0.5) * 100%),
+    var(--pf-range-rest) 0
+  );
+}
+input[type='range']::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border: 2px solid var(--pf-surface);
+  border-radius: var(--pf-radius-full);
+  background: var(--pf-range-fill);
+  box-shadow: 0 0 0 1px var(--pf-range-fill);
+  appearance: none;
+  -webkit-appearance: none;
+}
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--pf-surface);
+  border-radius: var(--pf-radius-full);
+  background: var(--pf-range-fill);
+  box-shadow: 0 0 0 1px var(--pf-range-fill);
+}
+input[type='range']:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.pf-range-field input[type='number'],
+.pf-unit-input input[type='number'] {
   width: 100%;
   min-width: 0;
-  min-height: var(--pf-control);
-  padding: 0 9px 0 12px;
+  height: var(--pf-control-sm);
+  padding: 0 var(--pf-space-2);
   border: 1px solid var(--pf-line);
   border-radius: var(--pf-radius);
-  background: var(--pf-raised);
+  background: var(--pf-surface);
   color: var(--pf-ink);
-  font-size: 13px;
-  line-height: 1.2;
-  text-align: left;
+  font-size: var(--pf-text-m);
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition: border-color var(--pf-fast) var(--pf-ease);
+}
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  margin: 0;
   appearance: none;
-  box-shadow: 0 1px 1px rgb(23 23 20 / 4%);
+  -webkit-appearance: none;
+}
+.pf-range-field input[type='number']:hover:not(:disabled),
+.pf-unit-input input[type='number']:hover:not(:disabled) {
+  border-color: var(--pf-line-hover);
+}
+.pf-range-field input[type='number']:focus,
+.pf-unit-input input[type='number']:focus {
+  border-color: var(--pf-focus);
+}
+.pf-range-field input[type='number']:disabled,
+.pf-unit-input input[type='number']:disabled {
+  opacity: 0.42;
+}
+/* A number with its unit drawn inside the field's right edge. */
+.pf-unit-input {
+  position: relative;
+  display: block;
+}
+.pf-unit-input input[type='number'] {
+  height: var(--pf-control);
+  padding-right: 32px;
+  text-align: left;
+}
+.pf-unit-input > span {
+  position: absolute;
+  top: 50%;
+  right: var(--pf-space-3);
+  color: var(--pf-ink-3);
+  font-size: var(--pf-text-s);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ Select */
+
+.pf-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pf-space-2);
+  width: 100%;
+  height: var(--pf-control);
+  padding: 0 10px 0 var(--pf-space-3);
+  border: 1px solid var(--pf-line);
+  border-radius: var(--pf-radius);
+  background: var(--pf-surface);
+  color: var(--pf-ink);
+  font-size: var(--pf-text-m);
+  text-align: left;
+  white-space: nowrap;
   transition:
     background-color var(--pf-fast) var(--pf-ease),
     border-color var(--pf-fast) var(--pf-ease);
@@ -234,470 +411,261 @@ fieldset:disabled .pf-button {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pf-select > svg {
   width: 14px;
   height: 14px;
   color: var(--pf-ink-3);
-  transition: transform var(--pf-base) var(--pf-ease);
 }
-.pf-select[aria-expanded='true'] {
+.pf-select:hover:not(:disabled) {
   border-color: var(--pf-line-hover);
 }
-.pf-select[aria-expanded='true'] > svg {
-  transform: rotate(180deg);
+.pf-select[aria-expanded='true'] {
+  border-color: var(--pf-focus);
 }
-.pf-select:disabled,
-fieldset:disabled .pf-select {
-  border-style: dashed;
-  border-color: var(--pf-rule-strong);
-  background: transparent;
-  color: var(--pf-ink-3);
-  box-shadow: none;
+.pf-select:disabled {
+  opacity: 0.42;
 }
-.pf-select:disabled > svg,
-fieldset:disabled .pf-select > svg {
-  color: var(--pf-ink-4);
-}
-/* Quiet selects sit in the header and the stage dock: no field chrome until pointed at. */
 .pf-select.is-quiet {
+  width: auto;
+  height: var(--pf-control);
+  padding: 0 var(--pf-space-2) 0 10px;
   border-color: transparent;
   background: transparent;
-  box-shadow: none;
+  color: var(--pf-ink-2);
 }
+.pf-select.is-quiet:hover:not(:disabled),
 .pf-select.is-quiet[aria-expanded='true'] {
-  background: var(--pf-press);
+  border-color: transparent;
+  background: var(--pf-hover);
+  color: var(--pf-ink);
 }
-@media (hover: hover) and (pointer: fine) {
-  .pf-select:hover:not(:disabled) {
-    border-color: var(--pf-line-hover);
-    background: var(--pf-raised-hover);
-  }
-  .pf-select.is-quiet:hover:not(:disabled) {
-    border-color: transparent;
-    background: var(--pf-hover);
-  }
-}
+
+/* Menu 10 px radius with a 4 px inset: options are concentric at 6 px. */
 .pf-select-menu {
   position: fixed;
-  z-index: 1000;
+  z-index: 90;
   display: grid;
   align-content: start;
   gap: 1px;
-  overflow-y: auto;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--pf-raised);
-  color: var(--pf-ink);
-  box-shadow: var(--pf-shadow-pop);
-  overscroll-behavior: contain;
-  animation: pf-pop 140ms var(--pf-ease);
+  padding: 6px;
+  overflow: auto;
+  border-radius: var(--pf-radius-xl);
+  background: var(--pf-surface);
+  box-shadow: var(--pf-shadow-overlay);
+  animation: pf-fade var(--pf-fast) var(--pf-ease);
 }
 .pf-select-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 32px;
+  gap: var(--pf-space-3);
+  min-height: var(--pf-control-sm);
   padding: 0 10px;
   border: 0;
   border-radius: var(--pf-radius-sm);
   background: transparent;
   color: var(--pf-ink);
-  font-size: 13px;
+  font-size: var(--pf-text-m);
   text-align: left;
-}
-.pf-select-option > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pf-select-option > svg {
   width: 14px;
   height: 14px;
-  color: var(--pf-signal-ink);
 }
-.pf-select-option[aria-selected='true'] {
-  font-weight: 600;
-}
+.pf-select-option:hover:not(:disabled),
 .pf-select-option[data-active='true'] {
   background: var(--pf-hover);
 }
+.pf-select-option[aria-selected='true'] {
+  font-weight: var(--pf-weight-medium);
+}
 .pf-select-option:disabled {
   color: var(--pf-ink-4);
-}
-@media (hover: hover) and (pointer: fine) {
-  .pf-select-option:hover:not(:disabled) {
-    background: var(--pf-hover);
-  }
 }
 @media (pointer: coarse), (max-width: 767px) {
   .pf-select-option {
     min-height: 44px;
   }
+  .pf-range-field input[type='number'],
+  .pf-unit-input input[type='number'] {
+    font-size: var(--pf-text-b);
+  }
 }
 
-/* Numbers */
-input[type='number'] {
-  width: 100%;
-  min-width: 0;
-  height: var(--pf-control);
-  padding: 0 10px;
-  border: 1px solid var(--pf-line);
-  border-radius: var(--pf-radius);
-  background: var(--pf-raised);
+/* ------------------------------------------------------------------ Dialog */
+
+.pf-dialog {
+  width: min(400px, calc(100vw - 32px));
+  max-width: none;
+  padding: var(--pf-space-6);
+  border: 0;
+  border-radius: var(--pf-radius-xl);
+  background: var(--pf-surface);
+  box-shadow: var(--pf-shadow-overlay);
   color: var(--pf-ink);
-  font-family: var(--pf-font-mono);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 1px 1px rgb(23 23 20 / 4%);
-  appearance: textfield;
-  -moz-appearance: textfield;
-  transition: border-color var(--pf-fast) var(--pf-ease);
 }
-input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
+.pf-dialog[open] {
+  animation: pf-fade var(--pf-fast) var(--pf-ease);
 }
-input[type='number']:focus {
-  border-color: var(--pf-ink-3);
+.pf-dialog::backdrop {
+  background: var(--pf-scrim);
 }
-input[type='number']:disabled,
-fieldset:disabled input[type='number'] {
-  border-style: dashed;
-  border-color: var(--pf-rule-strong);
-  background: transparent;
-  color: var(--pf-ink-3);
-  box-shadow: none;
+.pf-dialog h2 {
+  font-size: var(--pf-text-l);
 }
-@media (hover: hover) and (pointer: fine) {
-  input[type='number']:hover:not(:disabled):not(:focus) {
-    border-color: var(--pf-line-hover);
-  }
-}
-:where(html[data-pf-input='keyboard']) input[type='number']:focus,
-:where(html[data-pf-input='keyboard']) .pf-select:focus {
-  outline-offset: 1px;
-}
-.pf-number-value {
-  text-align: center;
-}
-.pf-unit-input {
-  position: relative;
-  display: block;
-}
-.pf-unit-input input {
-  padding-right: 30px;
-}
-.pf-unit-input > span {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
-  color: var(--pf-ink-3);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  pointer-events: none;
-}
-
-/* Ranges: a fine track with a signal fill and a fader cap. */
-input[type='range'] {
-  --pf-range-fill: var(--pf-signal);
-  --pf-range-track: var(--pf-rule-strong);
-  --pf-thumb-w: 14px;
-  --pf-thumb-h: 22px;
-  --pf-range-at: calc(
-    var(--pf-thumb-w) / 2 + (100% - var(--pf-thumb-w)) * var(--pf-range-fraction, 0)
-  );
-  width: 100%;
-  min-width: 0;
-  height: var(--pf-control);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-}
-input[type='range']::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(
-    to right,
-    var(--pf-range-fill) var(--pf-range-at),
-    var(--pf-range-track) var(--pf-range-at)
-  );
-}
-input[type='range']::-webkit-slider-thumb {
-  width: var(--pf-thumb-w);
-  height: var(--pf-thumb-h);
-  margin-top: calc((4px - var(--pf-thumb-h)) / 2);
-  border: 0;
-  border-radius: 5px;
-  background:
-    linear-gradient(var(--pf-ink-4), var(--pf-ink-4)) center / 2px 8px no-repeat,
-    var(--pf-raised);
-  box-shadow:
-    0 0 0 1px var(--pf-line-hover),
-    0 1px 3px rgb(0 0 0 / 18%);
-  -webkit-appearance: none;
-  transition: transform var(--pf-fast) var(--pf-ease);
-}
-input[type='range']::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--pf-range-track);
-}
-input[type='range']::-moz-range-progress {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--pf-range-fill);
-}
-input[type='range']::-moz-range-thumb {
-  width: var(--pf-thumb-w);
-  height: var(--pf-thumb-h);
-  border: 0;
-  border-radius: 5px;
-  background:
-    linear-gradient(var(--pf-ink-4), var(--pf-ink-4)) center / 2px 8px no-repeat,
-    var(--pf-raised);
-  box-shadow:
-    0 0 0 1px var(--pf-line-hover),
-    0 1px 3px rgb(0 0 0 / 18%);
-}
-input[type='range']::-moz-focus-outer {
-  border: 0;
-}
-input[type='range']:disabled,
-fieldset:disabled input[type='range'] {
-  --pf-range-fill: var(--pf-ink-4);
-  --pf-range-track: var(--pf-rule);
-  cursor: default;
-}
-input[type='range']:disabled::-webkit-slider-thumb,
-fieldset:disabled input[type='range']::-webkit-slider-thumb {
-  background: var(--pf-sunk);
-  box-shadow: 0 0 0 1px var(--pf-rule-strong);
-}
-input[type='range']:disabled::-moz-range-thumb,
-fieldset:disabled input[type='range']::-moz-range-thumb {
-  background: var(--pf-sunk);
-  box-shadow: 0 0 0 1px var(--pf-rule-strong);
-}
-:where(html[data-pf-input='keyboard']) input[type='range']:focus {
-  outline-offset: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  input[type='range']:hover:not(:disabled)::-webkit-slider-thumb {
-    transform: scaleY(1.08);
-  }
-}
-@media (max-width: 767px), (pointer: coarse) {
-  input[type='range'] {
-    --pf-thumb-w: 18px;
-    --pf-thumb-h: 28px;
-  }
-}
-.pf-range-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px;
-  align-items: center;
-  gap: 14px;
-}
-
-/* Switch */
-.pf-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  width: 36px;
-  height: 20px;
-  padding: 2px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pf-ink) 16%, transparent);
-  transition: background-color var(--pf-base) var(--pf-ease);
-}
-.pf-switch::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--pf-target) - 20px) / -2) -6px;
-}
-.pf-switch-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 22%),
-    0 0 0 0.5px rgb(0 0 0 / 8%);
-  transition: transform var(--pf-base) var(--pf-ease-spring);
-}
-.pf-switch.is-checked {
-  background: var(--pf-signal);
-}
-.pf-switch.is-checked .pf-switch-thumb {
-  transform: translateX(16px);
-}
-.pf-switch:disabled,
-fieldset:disabled .pf-switch {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--pf-rule-strong);
-  outline: 1px dashed var(--pf-rule-strong);
-  outline-offset: -1px;
-}
-.pf-switch:disabled .pf-switch-thumb,
-fieldset:disabled .pf-switch .pf-switch-thumb {
-  background: var(--pf-ink-4);
-  box-shadow: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .pf-switch:hover:not(:disabled):not(.is-checked) {
-    background: color-mix(in srgb, var(--pf-ink) 24%, transparent);
-  }
-}
-
-/* Segmented controls: equal keys on a recessed track; a raised key follows the choice. */
-.pf-segmented {
-  --pf-seg-pad: 2px;
-  position: relative;
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  min-width: 0;
-  padding: var(--pf-seg-pad);
-  border-radius: calc(var(--pf-radius) + 1px);
-  background: var(--pf-track);
-  box-shadow: inset 0 0 0 1px var(--pf-rule);
-}
-.pf-segmented-indicator {
-  position: absolute;
-  top: var(--pf-seg-pad);
-  bottom: var(--pf-seg-pad);
-  left: var(--pf-seg-pad);
-  width: calc((100% - 2 * var(--pf-seg-pad)) / var(--pf-seg-count, 1));
-  border-radius: calc(var(--pf-radius) - 1px);
-  background: var(--pf-raised);
-  box-shadow: var(--pf-shadow-key);
-  transform: translateX(calc(var(--pf-seg-index, 0) * 100%));
-  transition:
-    transform 240ms var(--pf-ease),
-    opacity var(--pf-fast);
-  pointer-events: none;
-}
-.pf-segmented[data-empty] .pf-segmented-indicator {
-  opacity: 0;
-}
-.pf-segmented > button {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: calc(var(--pf-control) - 2 * var(--pf-seg-pad));
-  padding: 0 10px;
-  border: 0;
-  border-radius: calc(var(--pf-radius) - 1px);
-  background: transparent;
+.pf-dialog p {
+  margin-top: var(--pf-space-2);
   color: var(--pf-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  transition:
-    color var(--pf-fast) var(--pf-ease),
-    background-color var(--pf-fast) var(--pf-ease);
+  font-size: var(--pf-text-m);
 }
-.pf-segmented > button > svg {
-  width: 15px;
-  height: 15px;
-}
-.pf-segmented > button[aria-pressed='true'],
-.pf-segmented > button[aria-checked='true'] {
-  color: var(--pf-ink);
-  font-weight: 600;
-}
-.pf-segmented > button:disabled {
-  color: var(--pf-ink-4);
-}
-fieldset:disabled .pf-segmented {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--pf-rule-strong);
-}
-fieldset:disabled .pf-segmented > button {
-  color: var(--pf-ink-4);
-}
-fieldset:disabled .pf-segmented > button[aria-pressed='true'] {
-  color: var(--pf-ink-3);
-}
-fieldset:disabled .pf-segmented-indicator {
-  background: var(--pf-track);
-  box-shadow: none;
-}
-:where(html[data-pf-input='keyboard']) .pf-segmented > button:focus {
-  z-index: 2;
-  outline-offset: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .pf-segmented > button:hover:not(:disabled):not([aria-pressed='true']):not(
-      [aria-checked='true']
-    ) {
-    color: var(--pf-ink);
-  }
+.pf-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--pf-space-2);
+  margin-top: var(--pf-space-6);
 }
 
-/* Fields */
+/* ----------------------------------------------------------------- Tooltip */
+
+.pf-tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: 280px;
+  padding: 5px var(--pf-space-2);
+  border-radius: var(--pf-radius-sm);
+  background: var(--pf-ink);
+  color: var(--pf-on-ink);
+  font-size: var(--pf-text-xs);
+  font-weight: var(--pf-weight-medium);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- Status glyph */
+
+/* 12 px marks that read without colour; accent only for live work and success. */
+.pf-status-glyph {
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+}
+.pf-glyph-ring,
+.pf-glyph-track,
+.pf-glyph-arc {
+  fill: none;
+  stroke-width: 1.5;
+}
+.pf-glyph-ring {
+  stroke: var(--pf-ink-3);
+  stroke-dasharray: 2 2;
+}
+.pf-glyph-track {
+  stroke: var(--pf-line);
+}
+.pf-glyph-arc {
+  stroke: var(--pf-ink);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--pf-base) var(--pf-ease);
+}
+.pf-status-glyph.is-busy {
+  animation: pf-spin 1s linear infinite;
+}
+.pf-glyph-fill {
+  fill: var(--pf-ink-3);
+}
+.pf-status-glyph.is-done .pf-glyph-fill {
+  fill: var(--pf-accent);
+}
+.pf-status-glyph.is-error .pf-glyph-fill {
+  fill: var(--pf-alert);
+}
+.pf-glyph-mark {
+  fill: none;
+  stroke: var(--pf-surface);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+.pf-status-glyph.is-cancelled .pf-glyph-mark {
+  stroke: var(--pf-ink-3);
+}
+
+/* ------------------------------------------------------------ Form fields */
+
+/* Fields stack inside a form and are separated by rules, never boxes. */
+.pf-form {
+  display: grid;
+}
 .pf-field {
   display: grid;
-  gap: 8px;
-  min-width: 0;
+  gap: var(--pf-space-2);
+  padding: 14px 0;
+  border-top: 1px solid var(--pf-rule);
 }
-.pf-field-label,
-.pf-field > span:first-child,
-.pf-field > label:first-child {
-  color: var(--pf-ink-2);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.35;
+.pf-field:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
-.pf-field-heading {
+.pf-field-label {
+  color: var(--pf-ink);
+  font-size: var(--pf-text-m);
+  font-weight: var(--pf-weight-medium);
+}
+/* A label with its control on one line: switch, number value, small select. */
+.pf-field-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 28px;
+  gap: var(--pf-space-3);
+  min-height: var(--pf-control-sm);
 }
-.pf-field-heading > span:first-child {
-  color: var(--pf-ink);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-fieldset:disabled .pf-field > span:first-child,
-fieldset:disabled .pf-field > label:first-child,
-fieldset:disabled .pf-field-heading > span:first-child {
+.pf-field-hint {
+  max-width: var(--pf-measure);
   color: var(--pf-ink-3);
-}
-.pf-field-hint,
-.pf-quality-hint,
-.pf-motion-note {
-  color: var(--pf-ink-3);
-  font-size: 12px;
-  line-height: 1.55;
-  text-wrap: pretty;
+  font-size: var(--pf-text-s);
+  line-height: 1.45;
 }
 .pf-field-error {
   color: var(--pf-alert);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--pf-text-s);
+  line-height: 1.45;
+}
+.pf-field.is-off .pf-field-label {
+  color: var(--pf-ink-3);
+}
+.pf-mini-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--pf-ink-2);
+  font-size: var(--pf-text-s);
+  font-weight: var(--pf-weight-medium);
+}
+.pf-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+/* An option with its own hint and a trailing control (advanced settings). */
+.pf-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pf-space-4);
+  padding: 10px 0;
+}
+.pf-option-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pf-option .pf-select {
+  width: 96px;
 }
 
-/* Disclosures */
+/* Disclosure: a full-width row with a chevron that turns when open. */
 .pf-disclosure {
   border-top: 1px solid var(--pf-rule);
 }
@@ -705,237 +673,148 @@ fieldset:disabled .pf-field-heading > span:first-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
+  min-height: var(--pf-target);
+  padding: 10px 0;
   color: var(--pf-ink);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: var(--pf-text-m);
+  font-weight: var(--pf-weight-medium);
   cursor: pointer;
-  user-select: none;
 }
 .pf-disclosure > summary::after {
   content: '';
   width: 7px;
   height: 7px;
-  margin-right: 5px;
+  margin: 0 5px 3px;
   border-right: 1.5px solid var(--pf-ink-3);
   border-bottom: 1.5px solid var(--pf-ink-3);
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform var(--pf-base) var(--pf-ease);
+  transform: rotate(45deg);
+  transition: transform var(--pf-fast) var(--pf-ease);
 }
 .pf-disclosure[open] > summary::after {
-  transform: translateY(2px) rotate(-135deg);
+  margin-bottom: -3px;
+  transform: rotate(225deg);
 }
-.pf-disclosure[open] {
-  padding-bottom: 8px;
-}
-.pf-disclosure[open] > :not(summary) {
-  animation: pf-rise 180ms var(--pf-ease);
-}
-:where(html[data-pf-input='keyboard']) .pf-disclosure > summary:focus {
-  outline-offset: -2px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .pf-disclosure > summary:hover::after {
-    border-color: var(--pf-ink);
-  }
+.pf-disclosure > :not(summary) {
+  padding-bottom: var(--pf-space-3);
 }
 
-/* Option rows (advanced codec settings): label left, control right. */
-.pf-option-rows {
+/* Presets: visible recipes, two per row. */
+.pf-preset-list {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pf-space-2);
 }
-.pf-option-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 52px;
-  padding: 10px 0;
-  border-top: 1px solid var(--pf-rule);
-}
-.pf-option-row:first-child {
-  border-top: 0;
-}
-.pf-option-row > :last-child {
-  flex: none;
-}
-.pf-option-row-text {
+.pf-preset {
   display: grid;
+  align-content: start;
   gap: 2px;
-  min-width: 0;
-}
-.pf-option-row-label {
+  padding: 10px var(--pf-space-3);
+  border: 1px solid var(--pf-rule);
+  border-radius: var(--pf-radius-lg);
+  background: var(--pf-surface);
   color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 500;
+  text-align: left;
+  transition: border-color var(--pf-fast) var(--pf-ease);
+}
+.pf-preset > strong {
+  font-size: var(--pf-text-m);
+  font-weight: var(--pf-weight-medium);
+}
+.pf-preset > span {
+  color: var(--pf-ink-3);
+  font-size: var(--pf-text-s);
   line-height: 1.35;
 }
-.pf-option-row-hint {
-  color: var(--pf-ink-3);
-  font-size: 12px;
-  line-height: 1.45;
-  text-wrap: pretty;
+.pf-preset:hover {
+  border-color: var(--pf-line-hover);
 }
-.pf-option-select {
-  width: 88px;
+.pf-preset[aria-pressed='true'] {
+  border-color: var(--pf-accent);
+  box-shadow: inset 0 0 0 1px var(--pf-ink);
 }
 
-/* Status glyphs */
-.pf-status-glyph {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  overflow: visible;
-}
-.pf-glyph-ring {
-  fill: none;
-  stroke: var(--pf-ink-4);
-  stroke-width: 1.4;
-  stroke-dasharray: 2.2 2;
-}
-.pf-glyph-track {
-  fill: none;
-  stroke: var(--pf-rule-strong);
-  stroke-width: 2;
-}
-.pf-glyph-arc {
-  fill: none;
-  stroke: var(--pf-signal);
-  stroke-width: 2;
-  stroke-linecap: round;
-  transition: stroke-dashoffset var(--pf-base) linear;
-}
-.pf-status-glyph.is-done .pf-glyph-fill {
-  fill: var(--pf-signal);
-}
-.pf-status-glyph.is-error .pf-glyph-fill {
-  fill: var(--pf-alert);
-}
-.pf-glyph-mark {
-  fill: none;
-  stroke: var(--pf-on-signal);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pf-status-glyph.is-error .pf-glyph-mark {
-  stroke: var(--pf-on-alert);
-}
-.pf-status-glyph.is-cancelled .pf-glyph-mark {
-  stroke: var(--pf-ink-3);
-}
-.pf-status-glyph.is-busy {
-  animation: pf-spin 1s linear infinite;
-}
+/* --------------------------------------------------------- Notices, states */
 
-/* Tooltip */
-.pf-tooltip {
-  position: fixed;
-  z-index: 1100;
-  max-width: min(280px, calc(100vw - 24px));
-  padding: 5px 9px;
-  border-radius: var(--pf-radius-sm);
-  background: var(--pf-ink);
-  color: var(--pf-sheet);
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 35%);
-  pointer-events: none;
-  animation: pf-fade var(--pf-fast) var(--pf-ease);
-}
-
-/* Dialog */
-.pf-dialog {
-  width: min(420px, calc(100vw - 32px));
-  padding: 24px;
-  border: 0;
-  border-radius: var(--pf-radius-xl);
-  background: var(--pf-raised);
-  color: var(--pf-ink);
-  box-shadow: var(--pf-shadow-pop);
-}
-.pf-dialog[open] {
-  animation: pf-pop 180ms var(--pf-ease);
-}
-.pf-dialog::backdrop {
-  background: var(--pf-scrim);
-  backdrop-filter: blur(2px);
-}
-.pf-dialog h2 {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.pf-dialog p {
-  margin-top: 8px;
-  color: var(--pf-ink-2);
-  font-size: 13.5px;
-  line-height: 1.6;
-}
-.pf-dialog-actions {
+/* An inline message in the flow of a pane: progress, a failure, a limit. */
+.pf-notice {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 24px;
-}
-.pf-dialog-actions .pf-button {
-  min-width: 92px;
-}
-
-/* Skip link and update toast */
-.pf-skip-link {
-  position: fixed;
-  top: 8px;
-  left: 8px;
-  z-index: 1200;
-  padding: 8px 12px;
-  border-radius: var(--pf-radius);
-  background: var(--pf-ink);
-  color: var(--pf-sheet);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transform: translateY(-160%);
-}
-.pf-skip-link:focus {
-  transform: none;
-}
-.pf-update-toast {
-  position: fixed;
-  right: 20px;
-  bottom: calc(var(--pf-footer) + 20px);
-  z-index: 900;
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  max-width: min(440px, calc(100vw - 32px));
-  padding: 12px 12px 12px 16px;
+  gap: var(--pf-space-2) var(--pf-space-3);
+  padding: 10px 14px;
   border-radius: var(--pf-radius-lg);
-  background: var(--pf-raised);
-  color: var(--pf-ink);
-  font-size: 13px;
+  background: var(--pf-sunk);
+  color: var(--pf-ink-2);
+  font-size: var(--pf-text-m);
   line-height: 1.45;
-  box-shadow: var(--pf-shadow-pop);
-  animation: pf-rise var(--pf-base) var(--pf-ease);
 }
-.pf-update-toast .pf-button {
-  flex: none;
+.pf-notice > svg {
+  width: 16px;
+  height: 16px;
+}
+.pf-notice > p {
+  flex: 1 1 16ch;
+  min-width: 0;
+}
+.pf-notice.is-error {
+  background: var(--pf-alert-wash);
+  color: var(--pf-alert);
+}
+.pf-notice.is-error .pf-text-button {
+  color: var(--pf-alert);
+  text-decoration-color: currentColor;
+}
+.pf-notice details {
+  flex-basis: 100%;
+  color: var(--pf-ink-2);
+  font-size: var(--pf-text-s);
+  overflow-wrap: anywhere;
+}
+.pf-notice summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline 1px var(--pf-line-hover);
+  text-underline-offset: 3px;
+}
+.pf-notice details p {
+  margin-top: var(--pf-space-1);
 }
 
-@media (forced-colors: active) {
-  .pf-segmented-indicator,
-  .pf-switch.is-checked {
-    background: Highlight;
-    forced-color-adjust: none;
-  }
-  .pf-segmented > button[aria-pressed='true'],
-  .pf-segmented > button[aria-checked='true'] {
-    color: HighlightText;
-    forced-color-adjust: none;
-  }
-  .pf-switch-thumb {
-    background: ButtonText;
-  }
+/* A centred state that replaces a pane: unsupported browser, crash. */
+.pf-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--pf-space-2);
+  max-width: 420px;
+  margin: auto;
+  padding: var(--pf-space-8) var(--pf-space-6);
+  text-align: center;
+}
+.pf-state-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--pf-space-2);
+  border-radius: var(--pf-radius-xl);
+  background: var(--pf-alert-wash);
+  color: var(--pf-alert);
+}
+.pf-state-icon > svg {
+  width: 22px;
+  height: 22px;
+}
+.pf-state h2 {
+  font-size: var(--pf-text-xl);
+}
+.pf-state p {
+  color: var(--pf-ink-2);
+}
+.pf-state .pf-state-detail {
+  color: var(--pf-ink-3);
+  font-size: var(--pf-text-s);
+  overflow-wrap: anywhere;
+}
+.pf-state .pf-button {
+  margin-top: var(--pf-space-3);
 }

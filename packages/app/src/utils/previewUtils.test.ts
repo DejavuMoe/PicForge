@@ -1,50 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { getDefaultCompareMode, isCompareModeAvailable } from './previewUtils';
+import { defaultStageView, resolveStageView } from './previewUtils';
 
-describe('previewUtils', () => {
-  it('uses single view before a result exists', () => {
-    expect(
-      getDefaultCompareMode({
-        hasResult: false,
-        hasDimensionChange: false,
-        isMobile: false,
-      }),
-    ).toBe('single');
+const desktop = { hasResult: true, hasDimensionChange: false, isMobile: false };
+
+describe('defaultStageView', () => {
+  it('shows the original before a result exists', () => {
+    expect(defaultStageView({ ...desktop, hasResult: false })).toBe('original');
   });
 
-  it('uses slider for same-size desktop comparisons', () => {
-    expect(
-      getDefaultCompareMode({
-        hasResult: true,
-        hasDimensionChange: false,
-        isMobile: false,
-      }),
-    ).toBe('slider');
+  it('splits same-size results and puts resized results side by side', () => {
+    expect(defaultStageView(desktop)).toBe('slider');
+    expect(defaultStageView({ ...desktop, hasDimensionChange: true })).toBe('sideBySide');
   });
 
-  it('uses side-by-side for resized desktop comparisons', () => {
-    expect(
-      getDefaultCompareMode({
-        hasResult: true,
-        hasDimensionChange: true,
-        isMobile: false,
-      }),
-    ).toBe('sideBySide');
+  it('keeps the full-size slider on phones', () => {
+    expect(defaultStageView({ ...desktop, hasDimensionChange: true, isMobile: true })).toBe(
+      'slider',
+    );
+  });
+});
+
+describe('resolveStageView', () => {
+  it('follows the default until the visitor chooses', () => {
+    expect(resolveStageView(null, desktop)).toBe('slider');
+    expect(resolveStageView('result', desktop)).toBe('result');
   });
 
-  it('uses a full-size slider comparison by default on mobile', () => {
-    expect(
-      getDefaultCompareMode({
-        hasResult: true,
-        hasDimensionChange: false,
-        isMobile: true,
-      }),
-    ).toBe('slider');
-  });
-
-  it('only allows compare modes after a result exists', () => {
-    expect(isCompareModeAvailable('single', false)).toBe(true);
-    expect(isCompareModeAvailable('slider', false)).toBe(false);
-    expect(isCompareModeAvailable('sideBySide', true)).toBe(true);
+  it('never offers a comparison without a result, whatever was chosen', () => {
+    for (const chosen of ['slider', 'sideBySide', 'result', 'original', null] as const)
+      expect(resolveStageView(chosen, { ...desktop, hasResult: false })).toBe('original');
   });
 });

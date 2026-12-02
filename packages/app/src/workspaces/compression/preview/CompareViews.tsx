@@ -3,9 +3,9 @@
  * space and only draw in the mat around the fitted image, never over its pixels.
  */
 
-import type { CSSProperties, PointerEvent, ReactNode } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { cx } from '../../../components/ui/cx';
-import { formatSizeChange } from '../../../utils/fileUtils';
+import { SizeDelta } from '../../../components/ui/SizeDelta';
 import { PREVIEW_TEST_IDS } from '../../../utils/previewLayers';
 import { getSliderClipPath } from '../../../utils/sliderCompare';
 
@@ -100,7 +100,6 @@ export function SliderCompareView({
         >
           <span className="pf-slider-grip" aria-hidden />
         </button>
-        <span className="pf-plate" aria-hidden />
         <PreviewLabel image={original} side="left" isInteracting={isPanning} />
         <PreviewLabel image={output} side="right" isInteracting={isPanning} />
       </div>
@@ -110,37 +109,27 @@ export function SliderCompareView({
 
 export function SingleImageView({
   image,
-  status,
   isPanning,
   onPointerDown,
 }: {
   image: ImageMeta;
-  /** Processing state drawn in the mat under the image. */
-  status?: ReactNode;
   isPanning: boolean;
   onPointerDown: PointerHandler;
 }) {
   return (
     <div data-testid={PREVIEW_TEST_IDS.singleRoot} className="pf-preview-single">
-      <PreviewPane
-        image={image}
-        status={status}
-        isPanning={isPanning}
-        onPointerDown={onPointerDown}
-      />
+      <PreviewPane image={image} isPanning={isPanning} onPointerDown={onPointerDown} />
     </div>
   );
 }
 
 function PreviewPane({
   image,
-  status,
   isPanning,
   divider = false,
   onPointerDown,
 }: {
   image: ImageMeta;
-  status?: ReactNode;
   isPanning: boolean;
   divider?: boolean;
   onPointerDown: PointerHandler;
@@ -158,14 +147,12 @@ function PreviewPane({
         data-testid={PREVIEW_TEST_IDS.paneOverlayLayer}
         className="pf-preview-pane-overlay-layer"
       >
-        <span className="pf-plate" aria-hidden />
         <PreviewLabel image={image} side="left" isInteracting={isPanning} />
         <div
           data-testid={PREVIEW_TEST_IDS.previewInfoBadge}
           className={cx('pf-preview-info-badge', isPanning && 'is-interacting')}
         >
           {image.dimensions && <span className="pf-preview-dimensions">{image.dimensions}</span>}
-          {status}
         </div>
       </div>
     </div>
@@ -215,12 +202,8 @@ function PreviewLabel({
       className={cx('pf-preview-label', 'is-top', `is-${side}`, isInteracting && 'is-interacting')}
     >
       <span className="pf-preview-label-name">{image.label}</span>
-      <span className="pf-mono">{image.size}</span>
-      {image.ratio !== undefined && (
-        <span className={cx('pf-mono', 'pf-file-ratio', image.ratio < 0 && 'is-larger')}>
-          {formatSizeChange(image.ratio)}
-        </span>
-      )}
+      <span className="pf-preview-label-size">{image.size}</span>
+      {image.ratio !== undefined && <SizeDelta saving={image.ratio} />}
     </span>
   );
 }

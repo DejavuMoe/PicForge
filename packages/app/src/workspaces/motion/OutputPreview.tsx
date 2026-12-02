@@ -1,12 +1,35 @@
+import { saveAs } from 'file-saver';
 import { useEffect, useState } from 'react';
-import { FiImage } from 'react-icons/fi';
+import { FiDownload, FiImage } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { PhotoPreview, StillFallback } from '../../components/media/PhotoPreview';
 import { VideoPlayer } from '../../components/media/VideoPlayer';
-import type { MediaOutput } from '../../motion/media';
+import { Button } from '../../components/ui/Button';
+import type { MediaOutput } from '@pic-forge/core/motion/media';
+import { formatFileSize } from '../../utils/fileUtils';
 import { useBlobUrl } from './useBlobUrl';
 
-/** The converted pair as prints on the stage; downloads live in the inspector. */
+/** One converted file: its kind, format and real size, and its own download. */
+function OutputCaption({ blob, name, image }: { blob: Blob; name: string; image: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <figcaption className="pf-output-caption">
+      <span className="pf-output-kind">{t(image ? 'workbench.photo' : 'workbench.video')}</span>
+      <span className="pf-output-size">
+        {image ? 'JPG' : 'MP4'}, {formatFileSize(blob.size)}
+      </span>
+      <Button
+        size="sm"
+        icon={<FiDownload aria-hidden />}
+        onClick={() => saveAs(blob, `${name}.${image ? 'jpg' : 'mp4'}`)}
+      >
+        {t(image ? 'workbench.downloadJpg' : 'workbench.downloadMp4')}
+      </Button>
+    </figcaption>
+  );
+}
+
+/** The converted pair side by side (stacked on phones), each with its own download. */
 export function OutputPreview({
   output,
   name,
@@ -25,26 +48,21 @@ export function OutputPreview({
     <div className="pf-motion-output">
       {output.image && (
         <figure className="pf-motion-media-pane" data-kind="image">
-          <figcaption>
-            <span>{t('workbench.photo')}</span>
-            <span className="pf-mono">JPG</span>
-          </figcaption>
-          {image && (
+          {image ? (
             <PhotoPreview
               key={image}
               src={image}
               label={`${name} — ${t('workbench.photo')}`}
               active={active}
             />
+          ) : (
+            <div className="pf-motion-media-frame" />
           )}
+          <OutputCaption blob={output.image} name={name} image />
         </figure>
       )}
       {output.video && (
         <figure className="pf-motion-media-pane" data-kind="video">
-          <figcaption>
-            <span>{t('workbench.video')}</span>
-            <span className="pf-mono">MP4</span>
-          </figcaption>
           {previewFailed && image ? (
             <StillFallback
               key={image}
@@ -64,18 +82,17 @@ export function OutputPreview({
                   active={active}
                   onError={() => setPreviewFailed(true)}
                 />
-              ) : image ? (
-                <img src={image} alt={name} />
               ) : (
                 <FiImage className="pf-media-placeholder" aria-hidden />
               )}
+              {previewFailed && (
+                <p className="pf-motion-preview-note" role="status">
+                  {t('motion.previewUnavailable')}
+                </p>
+              )}
             </div>
           )}
-          {previewFailed && !image && (
-            <p className="pf-motion-preview-note" role="status">
-              {t('motion.previewUnavailable')}
-            </p>
-          )}
+          <OutputCaption blob={output.video} name={name} image={false} />
         </figure>
       )}
     </div>

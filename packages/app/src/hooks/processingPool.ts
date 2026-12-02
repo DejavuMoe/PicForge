@@ -1,4 +1,4 @@
-import { animationEngine } from '../animation/engine';
+import { animationEngine } from '@pic-forge/core/animation/engine';
 /**
  * Lazy singleton WorkerPool for the compression pipeline.
  *

@@ -26,6 +26,8 @@ interface SelectProps {
 }
 
 interface Popup {
+  /** Where the menu renders: inside a modal dialog the rest of the page is inert. */
+  container: Element;
   left: number;
   top?: number;
   bottom?: number;
@@ -64,7 +66,7 @@ export function Select({
     const element = trigger.current;
     if (!element || element.matches(':disabled') || element.closest('[hidden]')) return;
     const rect = element.getBoundingClientRect();
-    const row = matchMedia(COARSE_QUERY).matches ? 44 : 32;
+    const row = matchMedia(COARSE_QUERY).matches ? 44 : 36;
     const width = Math.min(Math.max(rect.width, 180), innerWidth - 24);
     const height = Math.min(options.length * (row + 1) + 8, 296);
     const below = innerHeight - rect.bottom - 12;
@@ -74,6 +76,8 @@ export function Select({
     setActive(selected);
     setKeyboard(fromKeyboard);
     setPopup({
+      container:
+        element.closest('dialog, [popover]') ?? document.fullscreenElement ?? document.body,
       left: Math.max(12, Math.min(rect.left, innerWidth - width - 12)),
       ...(down ? { top: rect.bottom + 4 } : { bottom: innerHeight - rect.top + 4 }),
       width,
@@ -215,7 +219,13 @@ export function Select({
             role="listbox"
             aria-label={label}
             className="pf-select-menu"
-            style={popup}
+            style={{
+              left: popup.left,
+              top: popup.top,
+              bottom: popup.bottom,
+              width: popup.width,
+              maxHeight: popup.maxHeight,
+            }}
             onPointerDown={(event) => event.preventDefault()}
             onPointerMove={(event) => {
               if (event.movementX || event.movementY) setKeyboard(false);
@@ -240,7 +250,7 @@ export function Select({
               </button>
             ))}
           </div>,
-          document.fullscreenElement ?? document.body,
+          popup.container,
         )}
     </>
   );

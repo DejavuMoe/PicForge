@@ -1,0 +1,84 @@
+# Rewrite roadmap
+
+PicForge is being rewritten towards 1.0 directly on `master`. Every push to
+`master` publishes through Woodpecker, so each commit must leave the site
+working: land the rewrite in steps that pass the CI gates, and keep the previous
+interface usable until its replacement is complete. The baseline is commit
+`3992046`.
+
+This file records decisions and deferred items only. Remove a section when the
+code and the other documents describe its outcome.
+
+## Decisions
+
+- **Approach.** Rewrite the interface completely. Extract a framework-free
+  `core`; carry the engines (`motion/`, Compat Worker pool, codecs) over rather
+  than rewriting them. Media semantics, fallback, cancellation and memory
+  ownership rules in `AGENTS.md` continue to apply.
+- **Layers.** `core` takes a JSON job description (inputs, operation, options)
+  and yields progress events and output files; it owns scheduling, the resource
+  budget, cancellation, epochs and fallback and has no DOM/React dependency.
+  `engines` are codec adapters. `app` is one client of `core`.
+- **Headless interface.** An in-page API (`window.picforge.run(job)`) and WebMCP
+  tool registration behind capability detection. Both are clients of the same job
+  description as the interface. A static site offers no HTTP API.
+- **Interface model.** One inbox replaces the three tool tabs: each item offers
+  the operations its file type supports, with a default per type.
+- **Visual design and brand.** Redesigned from scratch; the name and domain stay.
+  Logo, palette and type are open. Direction is chosen from clickable prototypes
+  of the real inbox flow.
+- **Cross-origin isolation.** Enable COOP/COEP (host headers) to allow threaded
+  AVIF/OxiPNG/FFmpeg. Keep single-thread fallbacks; adopt a threaded path only
+  after same-host measurement, including iOS memory behaviour.
+- **FFmpeg.** Replace the general 31 MB core with a self-built core limited to
+  the codecs in use, following the libheif source-build practice. Keep the
+  project's own MOV demuxer and MP4 muxer.
+- **Storage.** OPFS holds intermediates and outputs instead of in-memory Blobs;
+  ZIP export streams.
+- **Resize.** Compare a WASM linear-light resizer with the current stepped Canvas
+  downscale on the same host and inputs before deciding.
+- **Framework and floor.** React stays. Remove `react-icons`, `file-saver` and
+  `jszip`. The browser floor is capability-based: module Workers,
+  OffscreenCanvas and WASM SIMD; WebCodecs is an enhancement.
+- **Compatibility kept.** Five locales, migration of stored settings, redirects
+  for existing URLs.
+- **Delivery.** Continuous: pushes to `master` publish to production, which is
+  also where real-device checks run. Bump the version and `CACHE_VERSION` with
+  each user-visible step; 1.0 marks the completed interface.
+- **Host.** nginx on the publishing server serves the site behind Cloudflare.
+  Its `add_header` lines are repeated per `location` (nginx does not inherit
+  them once a location sets its own), so COOP/COEP must be added to every block.
+
+## Features in scope
+
+| Feature | Notes |
+| --- | --- |
+| Motion Photo synthesis | JPG + MP4 → Google Motion Photo; iOS Live Photo → Android Motion Photo. One direction only: a web page cannot save a paired Live Photo into the iOS library. |
+| Target-size compression | Search quality for a byte budget. |
+| HEIC/AVIF input for compression | Reuses the pinned libheif decoder. |
+| Metadata | View EXIF/GPS/ICC; selective retention instead of stripping everything. |
+| PWA integration | Share target, file handling, directory output. |
+
+## Phases
+
+0. **Baseline.** Baseline commit and this document.
+1. **Core.** Job description and event model; move scheduling, budget and
+   fallback out of React. The existing interface runs on the new `core` and the
+   existing tests keep passing. The in-page API follows from this step.
+2. **Parallel tracks**, once the contract is stable:
+   - design: directions → choice → design system;
+   - platform: isolation and threading measurements, OPFS, slim FFmpeg, resize comparison;
+   - features: built and tested in `core` without an interface.
+3. **Interface.** Unified inbox on `core`, WebMCP, PWA integration.
+4. **Qualification.** Real devices, regenerated brand assets, 1.0.
+
+## Deferred
+
+Recorded so they are not rediscovered; none is scheduled.
+
+- Node CLI / MCP server for the byte-only paths (Motion Photo split and
+  synthesis, pairing, WASM encoders). Paths needing WebCodecs or OffscreenCanvas
+  do not run in Node.
+- JPEG XL output, depending on browser decode support.
+- HDR / gain-map preservation; exports remain sRGB web derivatives.
+- Video compression, crop/rotate editing, AI upscaling and background removal.

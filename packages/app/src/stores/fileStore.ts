@@ -13,7 +13,7 @@ import {
   normalizeSettings,
 } from '../utils/settingsUtils';
 import { abortAllProcessing, abortFileProcessing } from '../hooks/processingPool';
-import { classifyImageError, isSettingsRecoverable } from '../utils/processingGuards';
+import { classifyImageError, isSettingsRecoverable } from '@pic-forge/core/processingGuards';
 
 interface FileStore {
   /** All image files in the queue */

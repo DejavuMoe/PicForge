@@ -25,7 +25,7 @@ export function AdvancedControls({ settings, updateSettings }: SettingsFieldsPro
     value === 0 ? AVIF_CHROMA_SUBSAMPLE.YUV444 : value;
 
   return (
-    <div className="pf-option-rows pf-advanced-controls">
+    <div className="pf-advanced-controls">
       {format === 'mozjpeg' && (
         <>
           <OptionRow label={t('settings.adv.progressive')} hint={t('tooltips.adv.progressive')}>
@@ -40,7 +40,6 @@ export function AdvancedControls({ settings, updateSettings }: SettingsFieldsPro
             hint={t('tooltips.adv.chromaSubsample')}
           >
             <Select
-              className="pf-option-select"
               aria-label={t('settings.adv.chromaSubsample')}
               value={numberValue('chroma_subsample', 2)}
               onValueChange={(value) => updateAdvanced('chroma_subsample', Number(value))}
@@ -70,7 +69,6 @@ export function AdvancedControls({ settings, updateSettings }: SettingsFieldsPro
           </OptionRow>
           <OptionRow label={t('settings.adv.method')} hint={t('tooltips.adv.method')}>
             <Select
-              className="pf-option-select"
               aria-label={t('settings.adv.method')}
               value={numberValue('method', 4)}
               onValueChange={(value) => updateAdvanced('method', Number(value))}
@@ -109,7 +107,6 @@ export function AdvancedControls({ settings, updateSettings }: SettingsFieldsPro
         <>
           <OptionRow label={t('settings.adv.speed')} hint={t('tooltips.adv.speed')}>
             <Select
-              className="pf-option-select"
               aria-label={t('settings.adv.speed')}
               value={numberValue('speed', 6)}
               onValueChange={(value) => updateAdvanced('speed', Number(value))}
@@ -123,7 +120,6 @@ export function AdvancedControls({ settings, updateSettings }: SettingsFieldsPro
           </OptionRow>
           <OptionRow label={t('settings.adv.subsample')} hint={t('tooltips.adv.subsample')}>
             <Select
-              className="pf-option-select"
               aria-label={t('settings.adv.subsample')}
               value={avifSubsampleValue(numberValue('subsample', AVIF_CHROMA_SUBSAMPLE.YUV420))}
               onValueChange={(value) => updateAdvanced('subsample', Number(value))}
@@ -149,10 +145,10 @@ function OptionRow({
   children: ReactNode;
 }) {
   return (
-    <div className="pf-option-row">
-      <span className="pf-option-row-text">
-        <span className="pf-option-row-label">{label}</span>
-        <span className="pf-option-row-hint">{hint}</span>
+    <div className="pf-option">
+      <span className="pf-option-text">
+        <span className="pf-field-label">{label}</span>
+        <span className="pf-field-hint">{hint}</span>
       </span>
       {children}
     </div>

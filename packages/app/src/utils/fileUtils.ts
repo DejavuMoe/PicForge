@@ -1,3 +1,4 @@
+import { getRelativePath, setRelativePath } from '@pic-forge/core/sourcePath';
 /**
  * File utility functions.
  */
@@ -92,13 +93,7 @@ export function revokePreviewUrl(url: string): void {
   URL.revokeObjectURL(url);
 }
 
-/** Relative paths of files read from dropped folders (File.webkitRelativePath stays empty). */
-const droppedPaths = new WeakMap<File, string>();
-
-/** Folder-relative path of a picked or dropped file, falling back to its name. */
-export function getRelativePath(file: File): string {
-  return file.webkitRelativePath || droppedPaths.get(file) || file.name;
-}
+export { getRelativePath };
 
 /** Upper bound on files collected from one drop, so a huge folder cannot stall the page. */
 const MAX_DROPPED_FILES = 10_000;
@@ -142,7 +137,7 @@ async function readEntry(entry: FileSystemEntry, limit: number): Promise<File[]>
     const file = await readFileEntry(entry as FileSystemFileEntry);
     if (!file) return [];
     // fullPath is "/folder/name"; keep it relative like webkitRelativePath.
-    if (entry.fullPath.includes('/', 1)) droppedPaths.set(file, entry.fullPath.replace(/^\//, ''));
+    if (entry.fullPath.includes('/', 1)) setRelativePath(file, entry.fullPath.replace(/^\//, ''));
     return [file];
   }
 

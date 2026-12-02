@@ -5,47 +5,47 @@
     {
       "path": "docs/design/social-card.svg",
       "bytes": 112858,
-      "sha256": "292b4fa4451c2a1c3f432b50b1244bb4b97eb6a4fe0d5aabab3ff4729fa575c8"
+      "sha256": "fa015b47a0f5168b51290eaadac552d7b8b33d7bd116534ddc52bbe2a69e304d"
     },
     {
       "path": "docs/design/twitter-card.svg",
       "bytes": 112858,
-      "sha256": "07f766f03a54c73e8b65bb0e0a94f0d2fd7ff5d11417e83a2f37a26c61c30c17"
+      "sha256": "bff8755a5a4a7efaa4e790c1b7b3640f1bb5c4875db58e1bbb232da2aaac0308"
     },
     {
       "path": "packages/app/public/apple-touch-icon.png",
-      "bytes": 4612,
-      "sha256": "c93aed5e0f35f11edc6f2dda00113209ab43b00566b6e85a269f55ae0c72b708"
+      "bytes": 4598,
+      "sha256": "85e2c41d5e93c75635ad9d10333861d0c34be05ffc9af3ff5aebb01320582d15"
     },
     {
       "path": "packages/app/public/brand/logo-512.png",
-      "bytes": 15293,
-      "sha256": "49d4affde32990e34a81575a36d51a91dce0718435812693120e11ea1d46dd88"
+      "bytes": 15438,
+      "sha256": "12aa7784e6d889caddd9ad7309c3aa3f72f7bf7469e4adc9c46bea507a0b0fcc"
     },
     {
       "path": "packages/app/public/brand/logo-black.svg",
       "bytes": 607,
-      "sha256": "5410bcf0fb689579fe21997580ddc3d81a247c77d62ce5b82f7141fc45cf583f"
+      "sha256": "519a69587e11bfd55a2e70b9210bb2ae9661e67b309c62058df3394b1dfc4c17"
     },
     {
       "path": "packages/app/public/brand/logo-lockup-white.svg",
       "bytes": 10953,
-      "sha256": "2d99907c3692db81f38daca8d5cc1a4a3b49cb7a7325a28a0f40055c388f684a"
+      "sha256": "20e8f49c0cc9f8bd8d66402838c45f578bfc075f96555e2a5f6d8c333b17183a"
     },
     {
       "path": "packages/app/public/brand/logo-lockup.png",
-      "bytes": 20542,
-      "sha256": "56f9b6a3840b407467c6401a10a7697d8f3a7f9b3f5cd6c2846ea68c0b0d2dd4"
+      "bytes": 20819,
+      "sha256": "e24ee84eb0b0005f9b4415eb7f7a9c4a76aa0e8cf7f9450d60437796a46ddc80"
     },
     {
       "path": "packages/app/public/brand/logo-lockup.svg",
       "bytes": 10953,
-      "sha256": "2a0453368b1855c4ec7ee70c0bdf92c12e6126386dad319c3dbd87b0e9a2b721"
+      "sha256": "248e15a84f21f35cd7366489576261040cce451ecaf9e0ddd6418e714d63b536"
     },
     {
       "path": "packages/app/public/brand/logo-on-dark.svg",
       "bytes": 607,
-      "sha256": "428b896e69974cc4fbedb968bb8f96d43c4df485128beac8aa7d6e340e5072bb"
+      "sha256": "e409998e14942d996191e2fe05c8a97f4c7db7e29646d378552713128a12368e"
     },
     {
       "path": "packages/app/public/brand/logo-white.svg",
@@ -55,72 +55,72 @@
     {
       "path": "packages/app/public/brand/logo.svg",
       "bytes": 607,
-      "sha256": "4cb1002266ca8e3987692cb01e8debee0838ab17ba84c768945964366759d512"
+      "sha256": "dc1df5a55ec249fce01da393bf416a62c1fe42b29bf02d589404f40db307ddc8"
     },
     {
       "path": "packages/app/public/favicon-16.png",
       "bytes": 436,
-      "sha256": "7a13bb72ac69880c105acd2d48eff04f2d683e8dbc9049faae77c22bd1ae7e80"
+      "sha256": "209e30b451992946c7fb007cbc48332b64a8932faf7b98b81591d517b751fe1f"
     },
     {
       "path": "packages/app/public/favicon-32.png",
       "bytes": 758,
-      "sha256": "3ea826f50eb0f1396503ce8498bb9755772c4068e6981787b071d316fbafe5a2"
+      "sha256": "dacbf216ff474a44c2b23f188d3892946bf721bab44e6f1a3b42b203de642e49"
     },
     {
       "path": "packages/app/public/favicon-48.png",
       "bytes": 1042,
-      "sha256": "290b9ad14b8660f4c3c7cce523ebda54c53cc2b14f904752b574cb719fe56a89"
+      "sha256": "4fe0b2a4e876cea396bdd6eac11a19f83dbdc1181bdb3ea071815f6b5b7ff8b6"
     },
     {
       "path": "packages/app/public/favicon.ico",
       "bytes": 7406,
-      "sha256": "15f1dd782daac2f0abac9e66878ee37fc3043e92c93062760f8f7ed9b33656c9"
+      "sha256": "5d759e0739117ceeda1d3149838dc785f1a6ddf90e7b88426cf40916fe4cc372"
     },
     {
       "path": "packages/app/public/favicon.svg",
       "bytes": 701,
-      "sha256": "d2bfa4bc46ed117b3d1b6402524386f447f95acfbb608bb5a702aa9abc8fb774"
+      "sha256": "64679d1fcd2e5ece6de50845f4c984f24e52f7802f626f68aa522b37347a4a67"
     },
     {
       "path": "packages/app/public/og-image.jpg",
-      "bytes": 48409,
-      "sha256": "aa9d55e508d7264fa32d1991414d5e707eccf159c1039b06e5d0cb5da5041886"
+      "bytes": 46479,
+      "sha256": "1d66e87bf01195b21fa2f336023802b8921bc917329eda30e04717a6ee9e3f32"
     },
     {
       "path": "packages/app/public/og-image.png",
-      "bytes": 41430,
-      "sha256": "94de7ef6740a5cef299455a121653e136b1e053a746562d40bba94617852abe3"
+      "bytes": 41503,
+      "sha256": "5c5c584eca796a43c19bea819c97d038ce0dff3587ef5f33b9699d8df1a33b57"
     },
     {
       "path": "packages/app/public/pwa-192.png",
-      "bytes": 6177,
-      "sha256": "16e331e578d44fe2eda2724519f8fae1edd77bea57343d27d44c83d6cab1cdb3"
+      "bytes": 6166,
+      "sha256": "4dabecebaf1ef1a2cac7d775ee676dfcf450c765f051572e8a3c052c2d04bf9f"
     },
     {
       "path": "packages/app/public/pwa-512.png",
-      "bytes": 17381,
-      "sha256": "f6086aae329a7257f5dac94f0a77bf0ca3b691d24ea618f7aa4e1d09a961dba8"
+      "bytes": 17366,
+      "sha256": "a7d070594fbf2405769f3f0b6c3bbd3ff89a79558982b5ef05e87673b5513b8e"
     },
     {
       "path": "packages/app/public/pwa-icon.svg",
       "bytes": 702,
-      "sha256": "2d7b6f87497f54e63b3dbb544413d36e5489efa47cb6199c6a5dbe881e1b9033"
+      "sha256": "bf2af4994d8cd8d3c142545517e9c1e7350dbc46e7195a826f387d175ef2bc40"
     },
     {
       "path": "packages/app/public/pwa-maskable-512.png",
-      "bytes": 13629,
-      "sha256": "bb3e3b214fbe93bd6d8458a004db0e460739c001487f4564d9b09417ccd55027"
+      "bytes": 13556,
+      "sha256": "53217528a3eee9a6752a97d726f886eb3aafeee62ad3b0c9b8635f2929cc4df6"
     },
     {
       "path": "packages/app/public/twitter-card.png",
-      "bytes": 41358,
-      "sha256": "e2724596b74f5d6b62da5852f93f2872a6834f4d73d123d7affbe406b0303efb"
+      "bytes": 41708,
+      "sha256": "12ea72ba95933be7fd82e86d772614949593085f9aa9a601eaec5f5c4fe25067"
     },
     {
       "path": "packages/app/src/assets/logo-tile.svg",
       "bytes": 701,
-      "sha256": "d2bfa4bc46ed117b3d1b6402524386f447f95acfbb608bb5a702aa9abc8fb774"
+      "sha256": "64679d1fcd2e5ece6de50845f4c984f24e52f7802f626f68aa522b37347a4a67"
     }
   ]
 }

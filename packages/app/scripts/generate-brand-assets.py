@@ -20,12 +20,14 @@ XLINK = 'http://www.w3.org/1999/xlink'
 ET.register_namespace('', NS)
 MARK = ET.parse(MASTER).getroot().find(f'{{{NS}}}g')
 EXPORTED = []
-# Darkroom-ledger palette (docs/design/design-tokens.json).
-INK = '#171714'
-PAPER = '#f3f1ea'
-SIGNAL = '#f2b100'
-DARK = '#161614'
-DARK_INK = '#eeebe3'
+# Foundry palette (mirrors packages/app/src/styles/tokens.css).
+# Keep these five values in step with tokens.css when the palette changes:
+# the tile, favicon, PWA icons and share cards are all derived from them.
+INK = '#17140f'
+PAPER = '#f5f2ec'
+SIGNAL = '#ffab2e'
+DARK = '#0d0b09'
+DARK_INK = '#f7f3ec'
 
 
 def run(*args, **kwargs):

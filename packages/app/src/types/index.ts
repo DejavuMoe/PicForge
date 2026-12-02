@@ -3,12 +3,12 @@
  */
 
 import type { CompressSettings, OutputFormat } from '@pic-forge/codecs';
-import type { ImageErrorClass } from '../utils/processingGuards';
+import type { ImageErrorClass } from '@pic-forge/core/processingGuards';
 
 /**
- * Top-level toolbox view: the landing page or one of the three tools.
+ * The three tool workspaces. Legacy home URLs open compression.
  */
-export type ToolId = 'home' | 'compression' | 'android' | 'ios';
+export type ToolId = 'compression' | 'android' | 'ios';
 
 /**
  * Status of an image file in the processing queue.

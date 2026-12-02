@@ -9,14 +9,14 @@ import {
   type ImageEngine,
   type ImageProcessRequest,
 } from '../../packages/worker/src/index';
-import { animationEngine } from '../../packages/app/src/animation/engine';
+import { animationEngine } from '../../packages/core/src/animation/engine';
 import {
   getImageSafetyLimits,
   getMainPipelineConcurrency,
   readImageDimensions,
   runWithConcurrency,
   validateImageDimensions,
-} from '../../packages/app/src/utils/processingGuards';
+} from '../../packages/core/src/processingGuards';
 import {
   DEFAULT_OPTIONS,
   encodeImage,

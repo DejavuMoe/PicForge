@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { CompressSettings } from '@pic-forge/codecs';
 import { getSettingsHash } from '../utils/settingsUtils';
-import { PERMANENT_IMAGE_ERROR_PREFIX } from '../utils/processingGuards';
+import { PERMANENT_IMAGE_ERROR_PREFIX } from '@pic-forge/core/processingGuards';
 
 // Mock browser APIs not available in Node
 vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');

@@ -25,13 +25,13 @@ import {
   validateImageDimensions,
   validateImageTarget,
   type ImageDimensions,
-} from '../utils/processingGuards';
+} from '@pic-forge/core/processingGuards';
 import {
   estimateAnimationCost,
   estimateCompressionCost,
   getProcessingBudget,
   type ResourceBudget,
-} from '../utils/resourceBudget';
+} from '@pic-forge/core/resourceBudget';
 import { abortAllProcessing, imageProcessor } from './processingPool';
 
 export const AUTO_COMPRESS_DEBOUNCE_MS = 300;

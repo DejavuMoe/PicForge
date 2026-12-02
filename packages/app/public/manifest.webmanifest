@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#e6e4de",
-  "theme_color": "#e6e4de",
+  "background_color": "#0d0b09",
+  "theme_color": "#0d0b09",
   "categories": ["photo", "productivity", "utilities"],
   "lang": "en",
   "icons": [

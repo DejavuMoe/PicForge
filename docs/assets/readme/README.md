@@ -1,12 +1,12 @@
 # README screenshots
 
-Each of the five READMEs uses browser captures of the current [darkroom ledger interface](../../UI_DESIGN.md): `compression-*.jpg`, `android-*.jpg` and `ios-*.jpg`. These are application screenshots using generated sample media, not interface mockups or camera compatibility tests.
+Each of the five READMEs uses browser captures of the current [Gallery interface](../../UI_DESIGN.md): `compression-*.jpg`, `android-*.jpg` and `ios-*.jpg`. These are application screenshots using generated sample media, not interface mockups or camera compatibility tests.
 
 ## Capture contract
 
 - Use a local production preview in a fresh browser context, 1440 × 900 at device scale 1, light theme.
 - Capture JPEG directly at quality 92. Do not composite, retouch or change application state outside its UI.
-- Use the committed [dune sample](../../../packages/app/src/assets/dune-sample.jpg), 1200 × 800. Its [generation and encoding provenance](../../design/darkroom-ledger.md#sample-assets) identifies it as non-personal media.
+- Use generated, non-personal images kept outside the repository; the app ships no sample media.
 
 | Tool | Input and settings |
 | --- | --- |

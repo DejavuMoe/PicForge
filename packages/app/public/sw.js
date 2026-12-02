@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'picforge-v0.19.2-heif-1.23.4-de265-1.1.1';
+const CACHE_VERSION = 'picforge-v0.20.0-heif-1.23.4-de265-1.1.1';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-app-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 /**
@@ -17,7 +17,7 @@ const APP_SHELL = [
   '/',
   '/index.html',
   '/favicon.svg',
-  '/favicon.svg?v=ledger',
+  '/favicon.svg?v=foundry',
   '/favicon.ico',
   '/favicon-32.png',
   '/apple-touch-icon.png',

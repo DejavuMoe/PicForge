@@ -332,5 +332,66 @@
   "dock": {
     "working": "{{done}} / {{total}}",
     "ready": "{{count}} 项待转换"
+  },
+  "inbox": {
+    "local": "本地处理",
+    "count": "{{count}} 个文件",
+    "saved": "节省了 {{size}}",
+    "working": "处理中 {{done}} / {{total}}",
+    "emptyTitle": "添加文件",
+    "emptyBody": "拖入或粘贴图片、实况照片或动态照片。",
+    "choose": "选择文件",
+    "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
+    "dropHere": "松开即可添加",
+    "format": "格式",
+    "quality": "质量",
+    "add": "添加",
+    "downloadAll": "下载全部（{{count}}）",
+    "cancel": "取消处理",
+    "kind": {
+      "image": "图片",
+      "live": "实况照片",
+      "motion": "动态照片"
+    },
+    "state": {
+      "queued": "等待中",
+      "running": "处理中",
+      "error": "需要处理",
+      "cancelled": "已取消"
+    },
+    "unchanged": "不重新编码",
+    "original": "原图",
+    "result": "结果",
+    "compare": "对比位置",
+    "itemFormat": "这张图片的格式",
+    "followsBatch": "跟随批量",
+    "ownFormat": "单独设置",
+    "followBatch": "恢复批量设置",
+    "useWebp": "改用 WebP",
+    "download": "下载",
+    "remove": "从列表移除",
+    "done": "完成",
+    "retry": "重试",
+    "rejected": "{{count}} 个文件不受支持",
+    "formatHint": {
+      "mozjpeg": "兼容性最好",
+      "webp": "保留透明和动画",
+      "avif": "体积最小，编码最慢",
+      "oxipng": "无损"
+    },
+    "errors": {
+      "generic": "处理失败，请重试或换一个文件。",
+      "unsupported": "不支持此文件类型。",
+      "invalidMotion": "未找到动态视频，请使用相机原片。",
+      "invalidHeic": "无法解码此 HEIC 图片。",
+      "tooManyPixels": "图片超过 5000 万像素的安全上限。",
+      "tooLarge": "源文件超过 100 MB 上限。",
+      "imageLimit": "图片对这台设备来说太大。",
+      "colorProfile": "这个色彩配置只能在 JPEG 输出中保留。",
+      "timeout": "处理超时，请尝试较小的文件。",
+      "engineFailed": "本地引擎失败，请检查可用内存后重试。",
+      "videoFailed": "视频转换失败，请尝试较小的文件。",
+      "animation_format": "请选择 WebP 以保留动画。"
+    }
   }
 }

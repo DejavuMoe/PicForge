@@ -332,5 +332,66 @@
   "dock": {
     "working": "{{done}} / {{total}}",
     "ready": "변환 대기 {{count}}개"
+  },
+  "inbox": {
+    "local": "기기에서 처리",
+    "count": "파일 {{count}}개",
+    "saved": "{{size}} 절약",
+    "working": "처리 중 {{done}} / {{total}}",
+    "emptyTitle": "파일 추가",
+    "emptyBody": "이미지, Live Photo 또는 모션 포토를 끌어다 놓거나 붙여 넣으세요.",
+    "choose": "파일 선택",
+    "formats": "JPEG · PNG · WebP · AVIF · HEIC · GIF · BMP · MOV",
+    "dropHere": "놓아서 추가",
+    "format": "형식",
+    "quality": "품질",
+    "add": "추가",
+    "downloadAll": "모두 다운로드({{count}})",
+    "cancel": "처리 취소",
+    "kind": {
+      "image": "이미지",
+      "live": "Live Photo",
+      "motion": "모션 포토"
+    },
+    "state": {
+      "queued": "대기 중",
+      "running": "처리 중",
+      "error": "확인 필요",
+      "cancelled": "취소됨"
+    },
+    "unchanged": "재인코딩 없음",
+    "original": "원본",
+    "result": "결과",
+    "compare": "비교 위치",
+    "itemFormat": "이 이미지의 형식",
+    "followsBatch": "일괄 설정 따름",
+    "ownFormat": "개별 설정",
+    "followBatch": "일괄 설정으로 되돌리기",
+    "useWebp": "WebP 사용",
+    "download": "다운로드",
+    "remove": "목록에서 제거",
+    "done": "완료",
+    "retry": "다시 시도",
+    "rejected": "파일 {{count}}개는 지원되지 않습니다",
+    "formatHint": {
+      "mozjpeg": "호환성이 가장 좋음",
+      "webp": "투명도와 애니메이션 유지",
+      "avif": "가장 작고 인코딩이 가장 느림",
+      "oxipng": "무손실"
+    },
+    "errors": {
+      "generic": "처리에 실패했습니다. 다시 시도하거나 다른 파일을 사용하세요.",
+      "unsupported": "지원하지 않는 파일 형식입니다.",
+      "invalidMotion": "포함된 동영상을 찾을 수 없습니다. 카메라 원본 파일을 사용하세요.",
+      "invalidHeic": "이 HEIC 이미지를 디코딩할 수 없습니다.",
+      "tooManyPixels": "이미지가 5000만 화소 안전 한도를 초과합니다.",
+      "tooLarge": "원본 파일이 100 MB 한도를 초과합니다.",
+      "imageLimit": "이 기기에서 처리하기에는 이미지가 너무 큽니다.",
+      "colorProfile": "이 색상 프로파일은 JPEG 출력에서만 유지할 수 있습니다.",
+      "timeout": "처리 시간이 초과되었습니다. 더 작은 파일을 사용하세요.",
+      "engineFailed": "로컬 엔진이 실패했습니다. 사용 가능한 메모리를 확인한 뒤 다시 시도하세요.",
+      "videoFailed": "동영상 변환에 실패했습니다. 더 작은 파일을 사용하세요.",
+      "animation_format": "애니메이션을 유지하려면 WebP를 선택하세요."
+    }
   }
 }

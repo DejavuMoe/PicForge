@@ -12,7 +12,7 @@ import {
   mergeSettings,
   normalizeSettings,
 } from '../utils/settingsUtils';
-import { abortAllProcessing, abortFileProcessing } from '../hooks/processingPool';
+import { abortAllProcessing, abortFileProcessing } from '@pic-forge/core/processingPool';
 import { classifyImageError, isSettingsRecoverable } from '@pic-forge/core/processingGuards';
 
 interface FileStore {

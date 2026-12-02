@@ -5,6 +5,7 @@ import './i18n';
 import App from './App';
 import { registerServiceWorker } from './registerServiceWorker';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { installHeadlessApi } from './headless';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -14,4 +15,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
+installHeadlessApi();
 registerServiceWorker();

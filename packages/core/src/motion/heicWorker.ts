@@ -1,3 +1,5 @@
+import type { ResizeOptions } from '@pic-forge/codecs';
+import { drawScaled, resolveResizeGeometry } from '@pic-forge/worker';
 import { applyColorPlan, planColorConversion } from './colorProfile';
 import type { HeifColor } from './heif';
 
@@ -31,12 +33,17 @@ export type HeicWorkerRequest = {
   color?: HeifColor;
   /** Display size of the primary image; set only when a browser decode is acceptable. */
   native?: { width: number; height: number };
+  /** Resize the decoded pixels here, as the compression pipeline would. */
+  resize?: ResizeOptions;
 };
 export type HeicWorkerResponse =
   | {
       rgba: ArrayBuffer;
       width: number;
       height: number;
+      /** Decoded size before `resize`. */
+      originalWidth: number;
+      originalHeight: number;
       icc?: Uint8Array;
       decoder: HeicDecoder;
       /** Why the browser decode was not used, when it was tried. */
@@ -96,34 +103,86 @@ async function decodeWithLibheif(buffer: ArrayBuffer, color: HeifColor | undefin
   }
 }
 
+/**
+ * Scale decoded pixels with the compression pipeline's geometry and stepped
+ * downscale, so a HEIC source resizes exactly like any other image.
+ */
+async function resizePixels(
+  rgba: Uint8ClampedArray,
+  width: number,
+  height: number,
+  resize: ResizeOptions | undefined,
+): Promise<{ rgba: Uint8ClampedArray; width: number; height: number }> {
+  if (!resize?.enabled) return { rgba, width, height };
+  const geometry = resolveResizeGeometry(width, height, resize);
+  if (
+    geometry.targetWidth === width &&
+    geometry.targetHeight === height &&
+    geometry.sourceWidth === width &&
+    geometry.sourceHeight === height
+  )
+    return { rgba, width, height };
+  if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function')
+    throw new Error('engineFailed');
+  const bitmap = await createImageBitmap(
+    new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, width, height),
+    { premultiplyAlpha: 'none', colorSpaceConversion: 'none' },
+  );
+  const canvas = new OffscreenCanvas(geometry.targetWidth, geometry.targetHeight);
+  try {
+    const context = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+    if (!context) throw new Error('engineFailed');
+    drawScaled(context, bitmap, geometry, (w, h) => new OffscreenCanvas(w, h), 'stepped');
+    return {
+      rgba: context.getImageData(0, 0, canvas.width, canvas.height, { colorSpace: 'srgb' }).data,
+      width: canvas.width,
+      height: canvas.height,
+    };
+  } finally {
+    bitmap.close();
+    canvas.width = canvas.height = 0;
+  }
+}
+
+async function respond(
+  decoded: { rgba: Uint8ClampedArray; width: number; height: number; icc?: Uint8Array },
+  decoder: HeicDecoder,
+  resize: ResizeOptions | undefined,
+  nativeError?: string,
+) {
+  const sized = await resizePixels(decoded.rgba, decoded.width, decoded.height, resize);
+  const response: HeicWorkerResponse = {
+    rgba: sized.rgba.buffer as ArrayBuffer,
+    width: sized.width,
+    height: sized.height,
+    originalWidth: decoded.width,
+    originalHeight: decoded.height,
+    ...(decoded.icc ? { icc: decoded.icc } : {}),
+    decoder,
+    ...(nativeError ? { nativeError } : {}),
+  };
+  self.postMessage(response, { transfer: [response.rgba] });
+}
+
 self.onmessage = async ({ data }: MessageEvent<HeicWorkerRequest>) => {
   try {
     let nativeError: string | undefined;
+    let native: Awaited<ReturnType<typeof decodeNatively>> | undefined;
     if (data.native) {
       try {
-        const decoded = await decodeNatively(data.buffer, data.native);
-        const response: HeicWorkerResponse = {
-          rgba: decoded.rgba.buffer as ArrayBuffer,
-          width: decoded.width,
-          height: decoded.height,
-          decoder: 'native',
-        };
-        self.postMessage(response, { transfer: [response.rgba] });
-        return;
+        native = await decodeNatively(data.buffer, data.native);
       } catch (error) {
         nativeError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       }
     }
-    const decoded = await decodeWithLibheif(data.buffer, data.color);
-    const response: HeicWorkerResponse = {
-      rgba: decoded.rgba.buffer as ArrayBuffer,
-      width: decoded.width,
-      height: decoded.height,
-      ...(decoded.icc ? { icc: decoded.icc } : {}),
-      decoder: 'libheif',
-      ...(nativeError ? { nativeError } : {}),
-    };
-    self.postMessage(response, { transfer: [response.rgba] });
+    if (native) await respond(native, 'native', data.resize);
+    else
+      await respond(
+        await decodeWithLibheif(data.buffer, data.color),
+        'libheif',
+        data.resize,
+        nativeError,
+      );
   } catch (error) {
     self.postMessage({ error: error instanceof Error ? error.message : 'invalidHeic' });
   }

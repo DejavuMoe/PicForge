@@ -26,7 +26,7 @@ package manifests and `pnpm-lock.yaml`.
 
 ## Compression and animation
 
-`fileStore/settingsStore → useAutoCompress → autoCompressController → imageProcessor`
+`fileStore/settingsStore → useAutoCompress → autoCompressController → compressImage → imageProcessor`
 
 The controller owns settings snapshots, dimension checks, selected-file priority,
 memory admission, cancellation and task epochs. It publishes results only while
@@ -49,6 +49,10 @@ engine. Static output formats are JPEG, WebP, AVIF and PNG:
   the original image data directly to OxiPNG. A non-cancellation/non-timeout encoder
   failure retries through the original Blob's Canvas path. Transparency and other
   unsupported PNG cases use normal decode/encode.
+- HEIC sources (by major brand) route to the HEIC engine before the others: the
+  Live Photo decoder produces sRGB pixels, the decode Worker resizes them with
+  `drawScaled` and exits, then the Compat pool encodes. Unusable HEIC input is an
+  input-class error. Only the headless API accepts HEIC for compression so far.
 - GIF/APNG route to the animation engine before static-engine selection. They
   export animated WebP; unsupported settings return errors rather than a silent
   first-frame result. See [animation semantics and limits](animation-pipeline.md).
@@ -76,6 +80,10 @@ errors can requeue after settings change. Cancellation and stale epochs cannot
 publish a result or count as infrastructure failures.
 
 ## Motion and Live Photos
+
+Composition is the reverse of extraction: `compose.ts` inserts a Motion Photo 1.0
+XMP packet after the still's leading JFIF/Exif segments, drops its previous XMP and
+appends the MP4, assembling the result from slices of the original Blobs.
 
 Android extraction finds the embedded JPEG/MP4 boundaries and preserves original
 bytes without re-encoding or loading Apple engines. The parser bounds container
@@ -138,9 +146,10 @@ configuration, which is outside this repository. Built HTML constrains
 connections and resource destinations with CSP; `script-src` is deliberately
 unrestricted for WASM compatibility, so this is not a universal egress guarantee.
 
-[Woodpecker](../.woodpecker/test-then-publish.yml) tests/builds/verifies once on
-`master` pushes, then publishes that exact `dist/`. Only publication mounts the
-deployment directory. The publisher uses checksum verification, a lock, stale-run
+On `master` pushes, Woodpecker runs the gates in [test.yml](../.woodpecker/test.yml)
+on a larger agent; [publish.yml](../.woodpecker/publish.yml) depends on it and runs on
+the web host, where it builds from the frozen lockfile, verifies the output and
+publishes that `dist/`. Only publication mounts the deployment directory. The publisher uses checksum verification, a lock, stale-run
 rejection, an atomic switch and current/previous release retention. See
 [validation](validation.md#ci-and-publication) for the gates.
 

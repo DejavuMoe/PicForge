@@ -44,9 +44,9 @@ The worker checks actual libheif 1.23.4 and libde265 1.1.1 versions before passi
 untrusted bytes to the decoder. The versioned URL and service-worker cache
 revision isolate decoder versions from one another.
 
-Woodpecker uses the checked-out static assets in one
-[test-then-publish workflow](../.woodpecker/test-then-publish.yml). It runs the asset
-gate, builds and verifies the site, then publishes that exact output. There is no
+Woodpecker uses the checked-out static assets: the [test workflow](../.woodpecker/test.yml)
+runs the asset gate, and the [publish workflow](../.woodpecker/publish.yml) builds
+(which repeats the asset verification), verifies the site and publishes that output. There is no
 Emscripten image or native compilation in normal CI.
 The manifest checks detect missing/mixed/corrupted files; they are not a signature
 authenticating a compromised repository or build host.

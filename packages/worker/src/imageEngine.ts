@@ -1,7 +1,7 @@
 import { inspectAnimation, animationError, type AnimationMetadata } from './animation/metadata';
 import type { CompressSettings } from '@pic-forge/codecs';
 
-export type ImageEngineKind = 'compat' | 'animation';
+export type ImageEngineKind = 'compat' | 'animation' | 'heic';
 
 export interface ImageProcessRequest {
   id: string;

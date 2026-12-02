@@ -2,7 +2,7 @@
 
 PicForge is a browser-only image toolbox for image compression, Android Motion
 Photo extraction and iOS Live Photo conversion. The working package version is
-**0.20.0**; package metadata does not establish a release or deployment.
+**0.24.0**; package metadata does not establish a release or deployment.
 
 These documents describe the current implementation and its operating constraints.
 Validation commands specify how to check a checkout, not a claim that it has passed.
@@ -10,6 +10,7 @@ Validation commands specify how to check a checkout, not a claim that it has pas
 | Document | Contents |
 | --- | --- |
 | [Rewrite roadmap](roadmap.md) | Decisions, phases and deferred items for the rewrite |
+| [Headless API](headless-api.md) | `window.picforge`: operations, outcomes and error codes |
 | [Architecture](architecture.md) | Packages, processing paths, ownership, assets and deployment |
 | [Validation](validation.md) | Required checks, browser/media prerequisites and evidence boundaries |
 | [Performance](performance/README.md) | Reusable engine, codec and application measurement commands |

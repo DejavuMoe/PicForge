@@ -419,7 +419,10 @@ try {
     document.querySelector('.pf-tool-panel:not([hidden]) .pf-tile')?.classList.contains('is-done'),
   );
   // Hold codec initialization so cancellation is deterministic, then release it and retry.
-  const cancelPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const cancelPage = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    locale: 'en-US',
+  });
   cancelPage.on('pageerror', (error) => errors.push(error.message));
   let releaseCodec;
   const codecReady = new Promise((resolve) => {

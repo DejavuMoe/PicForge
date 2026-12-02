@@ -1,9 +1,9 @@
 import { runInFFmpegLane } from '../ffmpegLane';
 import { estimateHeicCost, estimateVideoCost, getProcessingBudget } from '../resourceBudget';
 import { cleanApertureFilters, readMovieBox } from './cleanAperture';
-import { browserDecodeMatches, embedIccProfile } from './colorProfile';
-import { readHeifInfo, type HeifColor } from './heif';
-import type { HeicDecoder, HeicWorkerRequest, HeicWorkerResponse } from './heicWorker';
+import { embedIccProfile } from './colorProfile';
+import { decodeHeic, inspectHeic } from './heicDecode';
+import type { HeicDecoder } from './heicWorker';
 import { encodeJpeg } from './jpegEncoder';
 import {
   audioArguments,
@@ -16,63 +16,11 @@ import {
 import { convertWithWebCodecs, webCodecsVideoAvailable } from './webCodecsVideo';
 
 const MAX_SOURCE_BYTES = 100 * 1024 * 1024;
-const MAX_HEIC_PIXELS = 50_000_000;
-/** Pixels assumed when a HEIC declares no size; the decoder still enforces the limit. */
-const UNKNOWN_HEIC_PIXELS = 24_000_000;
-const HEIC_DECODE_TIMEOUT_MS = 120_000;
 /** Downloading and compiling the ~31 MB FFmpeg core on a slow first visit. */
 const ENGINE_LOAD_TIMEOUT_MS = 300_000;
 const VIDEO_TIMEOUT_MS = 300_000;
 const VIDEO_EXEC_TIMEOUT_MS = 240_000;
 const INPUT_DIRECTORY = '/input';
-
-/**
- * Diagnostics for comparing decoders on one device:
- * `localStorage['picforge.heicDecoder'] = 'libheif'` skips the browser decoder.
- */
-function browserHeicAllowed(): boolean {
-  try {
-    return localStorage.getItem('picforge.heicDecoder') !== 'libheif';
-  } catch {
-    return true;
-  }
-}
-
-function decodeHeic(
-  buffer: ArrayBuffer,
-  color: HeifColor | undefined,
-  native: HeicWorkerRequest['native'],
-  signal: AbortSignal,
-) {
-  return new Promise<Extract<HeicWorkerResponse, { rgba: ArrayBuffer }>>((resolve, reject) => {
-    const worker = new Worker(new URL('./heicWorker.ts', import.meta.url), { type: 'module' });
-    const finish = () => {
-      clearTimeout(timer);
-      worker.terminate();
-      signal.removeEventListener('abort', abort);
-    };
-    const abort = () => {
-      finish();
-      reject(new DOMException('Cancelled', 'AbortError'));
-    };
-    const timer = setTimeout(() => {
-      finish();
-      reject(new Error('timeout'));
-    }, HEIC_DECODE_TIMEOUT_MS);
-    signal.addEventListener('abort', abort, { once: true });
-    worker.onmessage = ({ data }: MessageEvent<HeicWorkerResponse>) => {
-      finish();
-      if ('error' in data) reject(new Error(data.error));
-      else resolve(data);
-    };
-    worker.onerror = () => {
-      finish();
-      reject(new Error('engineFailed'));
-    };
-    const request: HeicWorkerRequest = { buffer, color, native };
-    worker.postMessage(request, [buffer]);
-  });
-}
 
 async function convertStill(
   image: File,
@@ -81,26 +29,24 @@ async function convertStill(
 ): Promise<{ image: Blob; decoder: HeicDecoder }> {
   const buffer = await image.arrayBuffer();
   signal.throwIfAborted();
-  const info = readHeifInfo(new Uint8Array(buffer));
-  const declared = info?.width && info?.height ? info.width * info.height : undefined;
-  if (declared !== undefined && declared > MAX_HEIC_PIXELS) throw new Error('tooManyPixels');
+  const { color, native, pixels } = inspectHeic(buffer);
   // Reserve before decoding; the decode and encode Workers never overlap.
   const release = await getProcessingBudget().acquire(
-    estimateHeicCost(buffer.byteLength, declared ?? UNKNOWN_HEIC_PIXELS),
+    estimateHeicCost(buffer.byteLength, pixels),
     signal,
   );
   try {
-    // The browser decoder is used only where its sRGB conversion matches ours and
-    // its result can be checked against the declared display size.
-    const native =
-      info?.display && browserDecodeMatches(info.color) && browserHeicAllowed()
-        ? info.display
-        : undefined;
     const started = performance.now();
-    const decoded = await decodeHeic(buffer, info?.color, native, signal);
+    const decoded = await decodeHeic({ buffer, color, native }, signal);
     signal.throwIfAborted();
     const encoding = performance.now();
-    const jpeg = await encodeJpeg(decoded.rgba, decoded.width, decoded.height, settings.quality, signal);
+    const jpeg = await encodeJpeg(
+      decoded.rgba,
+      decoded.width,
+      decoded.height,
+      settings.quality,
+      signal,
+    );
     console.debug('[PicForge] HEIC still', {
       decoder: decoded.decoder,
       ...(decoded.nativeError ? { nativeError: decoded.nativeError } : {}),

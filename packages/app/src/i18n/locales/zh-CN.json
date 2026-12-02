@@ -364,13 +364,10 @@
     "result": "结果",
     "compare": "对比位置",
     "itemFormat": "这张图片的格式",
-    "followsBatch": "跟随批量",
-    "ownFormat": "单独设置",
     "followBatch": "恢复批量设置",
     "useWebp": "改用 WebP",
     "download": "下载",
     "remove": "从列表移除",
-    "done": "完成",
     "retry": "重试",
     "rejected": "{{count}} 个文件不受支持",
     "formatHint": {
@@ -391,7 +388,55 @@
       "timeout": "处理超时，请尝试较小的文件。",
       "engineFailed": "本地引擎失败，请检查可用内存后重试。",
       "videoFailed": "视频转换失败，请尝试较小的文件。",
-      "animation_format": "请选择 WebP 以保留动画。"
-    }
+      "animation_format": "请选择 WebP 以保留动画。",
+      "targetUnreachable": "这张图片无法压到体积上限以内，请缩小尺寸或放宽上限。",
+      "resizeTarget": "这张图片无法使用这个尺寸。"
+    },
+    "size": "尺寸",
+    "sizeOriginal": "原始",
+    "scale": "图片尺寸",
+    "limit": "单个文件体积上限",
+    "noLimit": "不限",
+    "fitted": "为满足体积上限，质量降到了 {{quality}}。",
+    "liveOutput": "转换为",
+    "live": {
+      "files": "JPG + MP4",
+      "motion": "动态照片"
+    },
+    "maxSide": "最长边",
+    "maxSideAny": "不限",
+    "retryAll": "重试（{{count}}）",
+    "metadata": "拍摄信息",
+    "keep": {
+      "none": "移除",
+      "withoutLocation": "去掉位置",
+      "all": "全部保留"
+    },
+    "exif": {
+      "title": "相机记录的信息",
+      "camera": "相机",
+      "lens": "镜头",
+      "exposure": "曝光",
+      "taken": "拍摄时间",
+      "location": "位置",
+      "fate": {
+        "none": "结果中已移除。",
+        "withoutLocation": "结果中保留，但不含位置。",
+        "all": "结果中保留。",
+        "unsupported": "未保留：动画结果无法携带。"
+      }
+    },
+    "saveToFolder": "保存到文件夹",
+    "savedToFolder": "已保存 {{count}} 个文件到文件夹",
+    "saveFailed": "无法写入该文件夹。",
+    "clear": "清空",
+    "clearConfirm": "移除全部 {{count}} 项？",
+    "previous": "上一个",
+    "next": "下一个",
+    "close": "关闭",
+    "qualityLow": "文件更小",
+    "qualityHigh": "细节更好",
+    "fit": "适应",
+    "holdOriginal": "按住看原图"
   }
 }

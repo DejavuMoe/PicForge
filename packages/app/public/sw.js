@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'picforge-v0.25.0-heif-1.23.4-de265-1.1.1';
+const CACHE_VERSION = 'picforge-v0.34.0-heif-1.23.4-de265-1.1.1';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-app-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 /**
@@ -12,6 +12,9 @@ const ENGINE_PATH = /^\/wasm\/((?:ffmpeg|heif)-[^/]+)\//;
 /** Records which version was active, so its app shell can outlive one update. */
 const META_CACHE = 'picforge-meta';
 const META_ACTIVE = '/__picforge/active-cache-version';
+
+/** Files shared to the installed app wait here until the page takes them. */
+const SHARE_CACHE = 'picforge-share';
 
 const APP_SHELL = [
   '/',
@@ -78,7 +81,8 @@ async function activate() {
 
   await Promise.all(
     keys.map((key) => {
-      if (key === META_CACHE || key.startsWith(CACHE_VERSION)) return undefined;
+      if (key === META_CACHE || key === SHARE_CACHE || key.startsWith(CACHE_VERSION))
+        return undefined;
       if (key.startsWith(ENGINE_PREFIX)) {
         return ENGINES.includes(key.slice(ENGINE_PREFIX.length)) ? undefined : caches.delete(key);
       }
@@ -118,10 +122,13 @@ function engineOf(url) {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (request.method === 'POST' && url.pathname === '/share') {
+    event.respondWith(receiveShare(request));
+    return;
+  }
+  if (request.method !== 'GET') return;
 
   // Never intercept Vite dev-server URLs. A stale registration left on a dev
   // origin must pass modules/HMR through to the network instead of serving
@@ -156,6 +163,35 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(staleWhileRevalidate(request));
 });
 
+/**
+ * Share target: keep the shared files on this device, in a cache of their own,
+ * and open the inbox, which takes them out. Nothing is sent anywhere.
+ */
+async function receiveShare(request) {
+  try {
+    const form = await request.formData();
+    await caches.delete(SHARE_CACHE);
+    const cache = await caches.open(SHARE_CACHE);
+    let index = 0;
+    for (const file of form.getAll('files')) {
+      if (typeof file === 'string') continue;
+      await cache.put(
+        `/__picforge/share/${(index += 1)}`,
+        new Response(file, {
+          headers: {
+            'Content-Type': file.type || 'application/octet-stream',
+            'X-Name': encodeURIComponent(file.name),
+            'X-Modified': String(file.lastModified),
+          },
+        }),
+      );
+    }
+  } catch {
+    // An unreadable share still opens the app.
+  }
+  return Response.redirect('/?ui=next&shared=1', 303);
+}
+
 function isStaticAsset(url) {
   return (
     url.pathname.startsWith('/assets/') ||
@@ -173,7 +209,8 @@ async function networkFirstPage(request) {
     return response;
   } catch {
     return (
-      (await cache.match(request)) || (await (await caches.open(APP_SHELL_CACHE)).match('/index.html'))
+      (await cache.match(request)) ||
+      (await (await caches.open(APP_SHELL_CACHE)).match('/index.html'))
     );
   }
 }

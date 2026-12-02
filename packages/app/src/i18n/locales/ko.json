@@ -17,7 +17,8 @@
     "confirm": "확인",
     "cancel": "취소",
     "customizeImage": "개별 설정",
-    "useGlobalSettings": "전역으로 복원"
+    "useGlobalSettings": "전역으로 복원",
+    "close": "닫기"
   },
   "tooltips": {
     "downloadCurrent": "현재 미리보기 중인 이미지 다운로드",
@@ -161,7 +162,11 @@
     "pause": "일시 정지",
     "mute": "미리보기 음소거",
     "unmute": "미리보기 음소거 해제",
-    "seek": "재생 위치"
+    "seek": "재생 위치",
+    "views": {
+      "split": "분할",
+      "sideBySide": "나란히"
+    }
   },
   "motion": {
     "compression": "이미지 압축",
@@ -218,6 +223,13 @@
     "previewUnavailable": "미리보기를 사용할 수 없습니다. 파일은 다운로드할 수 있습니다."
   },
   "workbench": {
+    "backToAll": "전체 파일로 돌아가기",
+    "cancelledCount": "{{count}}개 취소됨",
+    "customSettings": "사용자 지정",
+    "downloadAll": "다운로드 ({{count}})",
+    "filesRouted": "{{tools}}에 추가됨",
+    "followsGlobal": "일괄 설정 사용 중. 활성화하면 이 이미지만 조정합니다.",
+    "imageCount": "이미지 · {{count}}",
     "tools": "처리 도구",
     "language": "언어",
     "sponsor": "후원: Riven Cloud",
@@ -280,19 +292,15 @@
     "batchActions": "일괄 작업"
   },
   "entry": {
-    "title": "이미지 도구",
     "compression": "여러 이미지의 용량, 형식, 크기를 조절합니다.",
     "android": "원본 사진과 동영상을 분리합니다.",
     "ios": "HEIC와 MOV를 JPG와 MP4로 변환합니다.",
     "home": "PicForge 홈",
-    "summary": "이미지 압축, 모션 포토 추출, 라이브 포토 변환.",
     "privacy": "파일을 업로드하거나 원본을 변경하지 않습니다.",
-    "sampleAlt": "옅은 푸른 하늘 아래 고운 모래 무늬가 있는 황금빛 사구.",
-    "sampleCompare": "JPEG와 WebP 예제 비교",
-    "samplePosition": "원본 JPEG {{value}}% 표시",
-    "sampleNote": "미리 인코딩된 예제 · 드래그하여 비교",
-    "trySample": "예제 사용",
-    "sampleFailed": "예제를 불러오지 못했습니다. 이미지를 추가하세요."
+    "choose": "파일 선택",
+    "dropRelease": "놓으면 시작합니다",
+    "title": "이미지 도구",
+    "dropHint": "여기에 파일을 놓으세요."
   },
   "nav": {
     "compression": "이미지 압축",
@@ -311,5 +319,18 @@
     "output": "출력 애니메이션을 검증하지 못하여 파일을 내보내지 않았습니다.",
     "timeout": "애니메이션 처리 시간이 초과되었습니다. 이미지 크기나 프레임 수를 줄여 주세요.",
     "engine": "애니메이션 엔진을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요."
+  },
+  "home": {
+    "title": "사진을 여기에 놓으세요.",
+    "subtitle": "모든 작업은 이 기기에서 이루어지며 아무것도 업로드되지 않습니다.",
+    "anywhere": "페이지 어디에 놓아도 각 파일이 알맞은 도구로 이동합니다.",
+    "open": "파일 {{count}}개 열기"
+  },
+  "viewer": {
+    "ownSettings": "이 이미지만 따로 설정"
+  },
+  "dock": {
+    "working": "{{done}} / {{total}}",
+    "ready": "변환 대기 {{count}}개"
   }
 }

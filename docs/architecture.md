@@ -6,19 +6,19 @@ media-processing server, account system or upload pipeline.
 
 ## Code map
 
-| Location | Responsibility |
-| --- | --- |
-| `packages/app/src/App.tsx` | Tool navigation, shared shell, theme and update prompt |
-| `packages/app/src/CompressionWorkspace.tsx` | Compression workspace and active-tool import |
-| `packages/app/src/stores/` and `hooks/` | Settings/file state, scheduling, epochs and result publication |
-| `packages/worker/src/` | Image routing (Compat/animation), Compat Worker pool, decode/resize |
-| `packages/codecs/src/` | Pinned jSquash encoders, settings and format contracts |
-| `packages/app/src/animation/` | GIF/APNG to animated WebP with FFmpeg |
-| `packages/app/src/motion/` | Android extraction, Apple pairing, HEIC and video conversion |
-| `packages/app/src/utils/resourceBudget.ts` | Shared memory estimates and admission queue |
-| `packages/app/src/utils/ffmpegLane.ts` | One serial FFmpeg lane shared by media tools |
-| `packages/app/scripts/` and `public/sw.js` | Static codecs, build integrity, app shell and engine caches |
-| `scripts/` | Reusable validation, benchmarks and publication |
+| Location                                                           | Responsibility                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `packages/app/src/App.tsx`                                         | Tool navigation, shared shell, theme and update prompt              |
+| `packages/app/src/workspaces/compression/CompressionWorkspace.tsx` | Compression workspace and active-tool import                        |
+| `packages/app/src/stores/` and `hooks/`                            | Settings/file state, scheduling, epochs and result publication      |
+| `packages/worker/src/`                                             | Image routing (Compat/animation), Compat Worker pool, decode/resize |
+| `packages/codecs/src/`                                             | Pinned jSquash encoders, settings and format contracts              |
+| `packages/core/src/animation/`                                     | GIF/APNG to animated WebP with FFmpeg                               |
+| `packages/core/src/motion/`                                        | Android extraction, Apple pairing, HEIC and video conversion        |
+| `packages/core/src/resourceBudget.ts`                              | Shared memory estimates and admission queue                         |
+| `packages/core/src/ffmpegLane.ts`                                  | One serial FFmpeg lane shared by media tools                        |
+| `packages/app/scripts/` and `public/sw.js`                         | Static codecs, build integrity, app shell and engine caches         |
+| `scripts/`                                                         | Reusable validation, benchmarks and publication                     |
 
 Packages are ESM; workspace dependencies export TypeScript source. Root tooling
 and TypeScript configuration are shared. Exact dependency versions belong to

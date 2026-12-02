@@ -1,4 +1,7 @@
-/* Reset, document typography and the focus policy. */
+/*
+ * Reset, document typography and the focus policy. Values come from tokens.css.
+ */
+
 *,
 *::before,
 *::after {
@@ -20,12 +23,12 @@ body {
   overflow: hidden;
   background: var(--pf-canvas);
   color: var(--pf-ink);
-  font: 400 14px/1.5 var(--pf-font-sans);
+  font: 400 var(--pf-text-b) / var(--pf-leading) var(--pf-font-sans);
+  /* Every figure in the interface is tabular, so live values never jitter. */
+  font-variant-numeric: tabular-nums;
   font-kerning: normal;
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 h1,
 h2,
@@ -35,15 +38,20 @@ figure,
 fieldset,
 legend,
 dl,
-dd {
+dd,
+ul {
   margin: 0;
   padding: 0;
+}
+ul {
+  list-style: none;
 }
 h1,
 h2,
 h3 {
   font-size: inherit;
-  font-weight: 600;
+  font-weight: var(--pf-weight-strong);
+  line-height: var(--pf-leading-tight);
   letter-spacing: var(--pf-heading-tracking);
 }
 fieldset {
@@ -73,7 +81,7 @@ a {
 button:disabled,
 input:disabled,
 fieldset:disabled button {
-  cursor: default;
+  cursor: not-allowed;
 }
 img,
 video {
@@ -82,15 +90,15 @@ video {
 svg {
   flex: none;
 }
-/* Feather icons draw at a finer weight than their 2px default. */
+/* Feather icons draw at a finer weight than their 2 px default. */
 svg[stroke='currentColor'][fill='none'] {
-  stroke-width: 1.7;
+  stroke-width: 1.75;
 }
 a {
   color: inherit;
-  text-decoration-color: var(--pf-rule-strong);
+  text-decoration-color: var(--pf-line);
   text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
 }
 summary {
   list-style: none;
@@ -102,7 +110,7 @@ summary::-webkit-details-marker {
   display: none !important;
 }
 ::selection {
-  background: var(--pf-signal-wash);
+  background: var(--pf-accent-wash);
   color: var(--pf-ink);
 }
 button::-moz-focus-inner {
@@ -121,7 +129,7 @@ button::-moz-focus-inner {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--pf-rule-strong) transparent;
+  scrollbar-color: var(--pf-line) transparent;
 }
 
 .pf-sr-only {
@@ -136,51 +144,32 @@ button::-moz-focus-inner {
   border: 0;
 }
 
-/* Figures are real values: tabular, monospaced where they line up in columns. */
-.pf-mono {
-  font-family: var(--pf-font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-}
-.pf-figure {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-.pf-eyebrow {
-  color: var(--pf-ink-3);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-.pf-eyebrow > .pf-mono {
-  margin-right: 8px;
-  color: var(--pf-signal-ink);
-  font-size: 11px;
-}
-
-/* Format tags: the file types a tool reads and writes. */
-.pf-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 6px;
-  border: 1px solid var(--pf-rule-strong);
-  border-radius: var(--pf-radius-xs);
-  color: var(--pf-ink-2);
-  font-family: var(--pf-font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 1;
+/* Byte savings: accent for smaller, alert for larger, quiet for unchanged. */
+.pf-delta {
+  font-weight: var(--pf-weight-strong);
   white-space: nowrap;
 }
-.pf-tag-list {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  color: var(--pf-ink-4);
-  font-size: 12px;
+.pf-delta[data-trend='smaller'] {
+  color: var(--pf-on-accent);
+  background: var(--pf-accent);
+  border-radius: var(--pf-radius-full);
+  padding: 2px 6px;
+}
+.pf-delta[data-trend='larger'] {
+  color: var(--pf-alert);
+}
+.pf-delta[data-trend='same'] {
+  color: var(--pf-ink-3);
+}
+
+/* Quiet status marker beside the local-processing notice. */
+.pf-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--pf-radius-full);
+  background: var(--pf-ink-3);
 }
 
 @keyframes pf-spin {
@@ -188,40 +177,15 @@ button::-moz-focus-inner {
     transform: rotate(360deg);
   }
 }
-@keyframes pf-sweep {
+@keyframes pf-fade {
   from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
+    opacity: 0;
   }
 }
 @keyframes pf-rise {
   from {
     opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes pf-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes pf-pop {
-  from {
-    opacity: 0;
-    transform: translateY(-3px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(12px);
   }
 }
 

@@ -1,1152 +1,590 @@
-/* Workbench sheet: queue, stage and inspector columns; batch ledger under the queue. */
-.pf-app,
-.pf-motion-workspace {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
+/* Shared batch grid, contextual panel and in-place detail for all three tools. */
 .pf-workbench {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pf-panel);
   flex: 1;
-  grid-template-areas:
-    'queue stage inspector'
-    'batch stage inspector';
-  grid-template-columns: var(--pf-queue) minmax(0, 1fr) var(--pf-inspector);
-  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
-  overflow: hidden;
-  border-radius: var(--pf-radius-lg);
-  background: var(--pf-sheet);
-  box-shadow: var(--pf-shadow-sheet);
 }
-.pf-file-list-panel {
+.pf-workbench-main {
   display: flex;
-  grid-area: queue;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-right: 1px solid var(--pf-rule);
 }
-.pf-preview-panel {
+.pf-grid-pane,
+.pf-detail {
   display: flex;
-  grid-area: stage;
   flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  background: var(--pf-sheet);
-  color: var(--pf-ink);
-}
-.pf-batch-slot {
-  grid-area: batch;
-  min-width: 0;
-  border-top: 1px solid var(--pf-rule);
-  border-right: 1px solid var(--pf-rule);
-  background: var(--pf-sheet);
-}
-.pf-batch-slot:empty {
-  display: none;
-}
-
-/* Pane heads share one height, so the three columns read as one ruled sheet. */
-.pf-file-list-header,
-.pf-inspector-head,
-.pf-preview-header {
-  min-height: var(--pf-pane-head);
-}
-
-/* Queue */
-.pf-file-list {
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-height: 0;
+  min-width: 0;
 }
-.pf-file-list-header {
+.pf-grid-head,
+.pf-detail-head {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
-  padding: 0 10px 0 16px;
-  border-bottom: 1px solid var(--pf-rule);
+  gap: var(--pf-space-3);
+  min-height: 72px;
+  padding: var(--pf-space-4) var(--pf-gutter);
 }
-.pf-file-list-header h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: auto;
-  color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 600;
+.pf-grid-head {
+  justify-content: space-between;
 }
-.pf-queue-count {
-  min-width: 20px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--pf-track);
-  color: var(--pf-ink-2);
-  font-family: var(--pf-font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 16px;
-  text-align: center;
+.pf-grid-head h2 {
+  font-size: var(--pf-text-l);
 }
-.pf-queue-count:empty {
-  display: none;
-}
-.pf-add-files {
-  padding: 0 10px 0 8px;
-}
-.pf-queue-notice {
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--pf-rule);
-}
-.pf-file-list-scroll {
+.pf-grid-scroll {
   flex: 1;
   min-height: 0;
-  padding: 6px 0 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: auto;
   scrollbar-gutter: stable;
+  padding: 0 var(--pf-gutter) var(--pf-space-6);
 }
-.pf-queue-empty {
+.pf-grid {
   display: grid;
-  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(var(--pf-card), 1fr));
+  gap: var(--pf-space-6) var(--pf-space-4);
   align-content: start;
-  gap: 12px;
-  padding: 20px 16px;
-  color: var(--pf-ink-3);
-  font-size: 12.5px;
 }
-.pf-queue-empty-rule {
-  border-top: 1px dashed var(--pf-rule-strong);
-}
-
-/* Queue rows: a raised key marks the selection; an amber tick marks it without colour too. */
-.pf-file-row,
-.pf-motion-row {
+.pf-tile {
   position: relative;
-  margin: 0 8px 2px;
-  border-radius: var(--pf-radius-lg);
-  transition:
-    background-color var(--pf-fast) var(--pf-ease),
-    box-shadow var(--pf-fast) var(--pf-ease);
+  min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
 }
-.pf-file-row {
-  display: grid;
-}
-.pf-file-select,
-.pf-motion-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: center;
-  gap: 0 12px;
+.pf-tile-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-2);
   width: 100%;
-  min-height: 66px;
-  padding: 10px;
+  padding: 0;
   border: 0;
-  border-radius: var(--pf-radius-lg);
+  border-radius: var(--pf-radius-xl);
   background: transparent;
   color: var(--pf-ink);
   text-align: left;
 }
-.pf-motion-row {
-  width: calc(100% - 16px);
-}
-.pf-file-row.is-selected,
-.pf-motion-row.is-selected {
-  background: var(--pf-raised);
-  box-shadow: var(--pf-shadow-key);
-}
-.pf-file-row-selected-bar,
-.pf-motion-row.is-selected::before {
-  content: '';
-  position: absolute;
-  top: 16px;
-  bottom: 16px;
-  left: 0;
-  z-index: 1;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--pf-signal);
-}
-:where(html[data-pf-input='keyboard']) .pf-file-select:focus,
-:where(html[data-pf-input='keyboard']) .pf-motion-row:focus {
-  outline-offset: -2px;
-}
-.pf-file-thumb-frame,
-.pf-motion-thumb {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+.pf-tile-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--pf-radius-sm);
+  border-radius: var(--pf-radius-xl);
   background: var(--pf-sunk);
-  color: var(--pf-ink-3);
-  box-shadow: inset 0 0 0 1px var(--pf-rule);
 }
-.pf-file-thumb,
-.pf-motion-thumb img {
+.pf-tile-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
-.pf-motion-thumb svg {
-  width: 18px;
-  height: 18px;
+.pf-tile.is-queued img,
+.pf-tile.is-cancelled img {
+  opacity: 0.55;
 }
-.pf-file-row-main,
-.pf-motion-row-content {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
+.pf-tile.is-working img {
+  opacity: 0.8;
 }
-.pf-file-name,
-.pf-motion-row-content > strong {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.pf-tile-open:hover .pf-tile-image {
+  outline: 1px solid var(--pf-line);
+  outline-offset: 2px;
 }
-/* The name line leaves room for the row actions; a long name gives way before its tag. */
-.pf-file-name-line {
+.pf-file-name {
   display: flex;
-  align-items: center;
-  gap: 6px;
   min-width: 0;
-  padding-right: 60px;
+  max-width: 100%;
+  font-size: var(--pf-text-m);
+  font-weight: var(--pf-weight-medium);
+  line-height: 1.5;
 }
-.pf-file-status-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--pf-ink-3);
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-.pf-file-status-text,
-.pf-motion-row-status {
-  flex: none;
-  color: var(--pf-ink-2);
-}
-.pf-file-status-text.is-processing {
-  color: var(--pf-ink);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-.pf-file-status-text.is-pending,
-.pf-file-status-text.is-cancelled,
-.pf-motion-row-status.is-cancelled {
-  color: var(--pf-ink-3);
-}
-.pf-file-status-text.is-error,
-.pf-motion-row-status.is-error {
-  color: var(--pf-alert);
-}
-.pf-file-meta,
-.pf-motion-row-meta {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  min-width: 0;
+.pf-file-name > :first-child {
   overflow: hidden;
-  color: var(--pf-ink-3);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
-.pf-motion-row-meta {
-  font-family: var(--pf-font-sans);
-  font-size: 12px;
-}
-.pf-file-result-size {
-  color: var(--pf-ink);
-}
-.pf-file-custom-label {
+.pf-file-name > :last-child {
   flex: none;
-  padding: 0 5px;
-  border-radius: var(--pf-radius-xs);
-  background: var(--pf-track);
-  color: var(--pf-ink-2);
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 16px;
+  white-space: nowrap;
 }
-.pf-file-ratio {
-  flex: none;
-  margin-left: auto;
-  color: var(--pf-signal-ink);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.pf-file-ratio.is-larger {
-  color: var(--pf-alert);
-}
-.pf-file-delta,
-.pf-file-row-progress {
-  position: relative;
-  display: block;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--pf-track);
-}
-.pf-file-delta::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--pf-delta, 1) * 100%);
-  border-radius: inherit;
-  background: var(--pf-ink-4);
-}
-.pf-file-delta.is-larger::before {
+.pf-tile-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pf-space-1);
   width: 100%;
-  background: var(--pf-alert);
-}
-.pf-file-row-progress > span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: var(--pf-signal);
-  transition: width var(--pf-base) linear;
-}
-.pf-file-row-actions {
-  position: absolute;
-  top: 7px;
-  right: 6px;
-  z-index: 2;
-  display: flex;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--pf-fast) var(--pf-ease);
-}
-.pf-file-row.is-selected .pf-file-row-actions,
-.pf-file-row:hover .pf-file-row-actions,
-.pf-file-row:focus-within .pf-file-row-actions {
-  opacity: 1;
-  pointer-events: auto;
-}
-.pf-row-action {
-  color: var(--pf-ink-3);
-}
-@media (hover: hover) and (pointer: fine) {
-  .pf-file-row:not(.is-selected):hover,
-  .pf-motion-row:not(.is-selected):hover {
-    background: var(--pf-hover);
-  }
-}
-@media (hover: none), (pointer: coarse) {
-  .pf-file-row-actions {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
-/* Batch ledger */
-.pf-status-bar {
-  position: relative;
-  display: grid;
-  gap: 10px;
-  padding: 14px 16px 16px;
-}
-.pf-batch-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  color: var(--pf-ink);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-.pf-batch-count {
-  font-family: var(--pf-font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.pf-batch-status .pf-text-button {
   min-height: 24px;
-  margin-left: auto;
-  font-size: 12.5px;
+  color: var(--pf-ink-2);
+  font-size: var(--pf-text-xs);
 }
-.pf-batch-status .pf-field-error {
-  flex-basis: 100%;
-}
-.pf-batch-totals {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--pf-ink-3);
-  font-family: var(--pf-font-mono);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
-.pf-batch-totals > * {
+.pf-tile-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pf-batch-totals strong {
-  color: var(--pf-ink);
-  font-weight: 500;
+.pf-tile.is-failed .pf-tile-meta {
+  color: var(--pf-alert);
 }
-.pf-batch-totals .pf-file-ratio {
-  margin-left: auto;
-  font-size: 11.5px;
-}
-.pf-export-button {
-  width: 100%;
-}
-.pf-batch-progress {
+.pf-tile-action {
   position: absolute;
-  top: -1px;
-  right: 0;
-  left: 0;
-  height: 2px;
-  overflow: hidden;
-  background: var(--pf-track);
+  top: var(--pf-space-2);
+  right: var(--pf-space-2);
 }
-.pf-batch-progress > span {
+.pf-tile-action .pf-icon-button {
+  color: var(--pf-ink);
+  background: var(--pf-surface);
+  border-radius: var(--pf-radius-xs);
+}
+.pf-tile-action .pf-icon-button:hover {
+  background: var(--pf-raised);
+}
+.pf-tile-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--pf-surface);
+}
+.pf-tile-progress > span {
   display: block;
   height: 100%;
-  background: var(--pf-signal);
-  transition: width var(--pf-base) linear;
+  background: var(--pf-ink);
 }
-.pf-motion-actions {
-  display: grid;
-  gap: 8px;
+@media (hover: hover) and (pointer: fine) {
+  .pf-tile-action {
+    opacity: 0;
+  }
+  .pf-tile:hover .pf-tile-action,
+  .pf-tile:focus-within .pf-tile-action {
+    opacity: 1;
+  }
 }
-.pf-motion-actions > .pf-button {
-  width: 100%;
-}
-
-/* Inspector: a fixed title, a scrolling body and a footer for the selected item's output. */
-.pf-inspector {
+.pf-panel {
   display: flex;
-  grid-area: inspector;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   border-left: 1px solid var(--pf-rule);
-  background: var(--pf-sheet);
+  background: var(--pf-surface);
 }
-.pf-inspector-head {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--pf-rule);
+.pf-panel-toggle {
+  display: none;
 }
-.pf-inspector-head h2 {
-  color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-/* Body and footer reserve the same gutter, so the rail and download share both edges. */
-.pf-inspector-body {
-  display: grid;
-  flex: 1 1 auto;
-  align-content: start;
-  gap: 26px;
+.pf-panel-body {
+  flex: 1;
   min-height: 0;
-  padding: 20px 20px 28px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding: var(--pf-space-6);
+  overflow: auto;
   scrollbar-gutter: stable;
 }
-.pf-inspector-footer {
+.pf-panel-heading {
+  font-size: var(--pf-text-m);
+  font-weight: var(--pf-weight-medium);
+}
+.pf-batch-readout {
   display: grid;
-  flex: none;
-  gap: 12px;
-  /* The same bottom inset as the batch ledger: both downloads end on one line. */
-  padding: 16px 20px;
+  justify-items: start;
+  gap: var(--pf-space-3);
+  padding-block: var(--pf-space-4) var(--pf-space-6);
+}
+.pf-batch-readout > p {
+  font-size: var(--pf-text-m);
+  color: var(--pf-ink-2);
+}
+.pf-readout-delta {
+  display: inline-block;
+  justify-self: start;
+  font-size: var(--pf-text-2xl);
+  font-weight: var(--pf-weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--pf-display-tracking);
+}
+.pf-readout-delta[data-trend='smaller'] {
+  padding: var(--pf-space-1) var(--pf-space-3);
+  border-radius: var(--pf-radius);
+}
+.pf-byte-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--pf-radius-full);
   overflow: hidden;
-  scrollbar-gutter: stable;
-  border-top: 1px solid var(--pf-rule);
-  background: var(--pf-sheet);
+  background: var(--pf-sunk);
 }
-.pf-inspector-section {
-  display: grid;
-  gap: 10px;
+.pf-byte-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--pf-ink);
 }
-.pf-section-title {
-  color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 600;
+.pf-panel .pf-readout {
+  padding: var(--pf-space-4) 0 var(--pf-space-6);
+  border: 0;
 }
-.pf-settings-fields {
-  display: grid;
-  gap: 22px;
-  min-width: 0;
-}
-.pf-format-note {
-  min-height: 1.55em;
-}
-.pf-settings-section {
-  display: grid;
-  gap: 14px;
-  padding-top: 20px;
+.pf-panel-action {
+  flex: none;
+  padding: var(--pf-space-4) var(--pf-space-6);
   border-top: 1px solid var(--pf-rule);
 }
-.pf-resize-controls {
-  display: grid;
-  gap: 14px;
-}
-.pf-dimensions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
-  gap: 8px;
-}
-.pf-dimensions-times {
-  display: grid;
-  place-items: center;
-  height: var(--pf-control);
-  color: var(--pf-ink-4);
-  font-size: 12px;
-}
-.pf-settings-fields > .pf-settings-extra > :not(summary) + :not(summary) {
-  margin-top: 14px;
-}
-.pf-resize-mode-setting {
-  display: grid;
-  gap: 8px;
-}
-.pf-resize-mode-setting > legend {
-  margin-bottom: 8px;
-  padding: 0;
-}
-.pf-scope-note {
-  position: relative;
+.pf-panel-secondary {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 2px 12px;
-  padding: 8px 12px 8px 14px;
-  overflow: hidden;
-  border-radius: var(--pf-radius);
-  background: var(--pf-sunk);
-  color: var(--pf-ink-2);
-  font-size: 12px;
+  gap: var(--pf-space-2);
+  padding-top: var(--pf-space-4);
+  border-top: 1px solid var(--pf-rule);
 }
-.pf-scope-note::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 3px;
-  background: var(--pf-signal);
+.pf-panel .pf-form {
+  min-width: 0;
 }
-.pf-scope-note .pf-text-button {
-  min-height: 28px;
-  font-size: 12px;
+.pf-panel .pf-form:disabled {
+  opacity: 0.55;
 }
-
-/* Presets: a ruled list of recipes. A filled mark and a raised row show the current one. */
-.pf-presets {
-  display: grid;
-  gap: 10px;
+.pf-panel .pf-field {
+  padding-block: var(--pf-space-4);
 }
-.pf-presets-heading {
+.pf-panel .pf-field:first-child {
+  padding-top: 0;
+}
+.pf-scope-hint {
+  margin-bottom: var(--pf-space-4);
+}
+.pf-settings-scope {
+  padding-block: var(--pf-space-3);
+  margin-bottom: var(--pf-space-3);
+  border-block: 1px solid var(--pf-rule);
+}
+.pf-panel-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-2);
+  font-size: var(--pf-text-xs);
+  margin-bottom: var(--pf-space-3);
+}
+.pf-panel-progress .pf-button {
+  margin-left: auto;
+}
+.pf-panel-retry {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 24px;
+  flex-wrap: wrap;
+  gap: var(--pf-space-2);
+  margin-bottom: var(--pf-space-4);
 }
-.pf-presets-heading .pf-text-button {
-  min-height: 24px;
-  color: var(--pf-ink-2);
-  font-size: 12.5px;
+.pf-detail-head {
+  gap: var(--pf-space-2);
 }
-.pf-preset-list {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--pf-rule-strong);
-  border-radius: var(--pf-radius);
-  container-type: inline-size;
-}
-.pf-preset {
-  display: grid;
-  grid-template-columns: 8px minmax(0, 1fr);
-  align-items: center;
-  gap: 1px 10px;
+.pf-detail-head h2 {
+  flex: 1;
   min-width: 0;
-  min-height: 38px;
-  padding: 8px 12px;
-  border: 0;
-  border-top: 1px solid var(--pf-rule);
-  background: transparent;
-  color: var(--pf-ink);
-  text-align: left;
-  transition: background-color var(--pf-fast) var(--pf-ease);
 }
-.pf-preset:first-child {
-  border-top: 0;
-}
-.pf-preset::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--pf-ink-4);
-  transition:
-    background-color var(--pf-fast) var(--pf-ease),
-    box-shadow var(--pf-fast) var(--pf-ease);
-}
-.pf-preset > strong {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pf-preset > span {
-  grid-column: 2;
-  min-width: 0;
-  overflow: hidden;
+.pf-detail-position {
   color: var(--pf-ink-3);
-  font-family: var(--pf-font-mono);
-  font-size: 10.5px;
-  line-height: 1.4;
-  text-overflow: ellipsis;
+  font-size: var(--pf-text-xs);
   white-space: nowrap;
 }
-.pf-preset[aria-current='true'] {
-  background: var(--pf-raised);
+.pf-detail-pager {
+  display: flex;
 }
-.pf-preset[aria-current='true']::before {
-  background: var(--pf-signal);
-  box-shadow: none;
-}
-.pf-preset[aria-current='true'] > strong {
-  font-weight: 600;
-}
-.pf-preset[aria-current='true'] > span {
-  color: var(--pf-ink-2);
-}
-.pf-preset:active {
-  background: var(--pf-press);
-}
-:where(html[data-pf-input='keyboard']) .pf-preset:focus {
-  outline-offset: -2px;
-}
-/* A full-width list (phones) has room for name and recipe on one line. */
-@container (min-width: 320px) {
-  .pf-preset {
-    grid-template-columns: 8px minmax(0, auto) minmax(0, 1fr);
-  }
-  .pf-preset > span {
-    grid-column: 3;
-    text-align: right;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .pf-preset:not([aria-current='true']):hover {
-    background: var(--pf-hover);
-  }
-  .pf-preset:not([aria-current='true']):hover::before {
-    box-shadow: inset 0 0 0 1.5px var(--pf-ink-3);
-  }
-}
-@media (pointer: coarse), (max-width: 767px) {
-  .pf-preset {
-    min-height: 44px;
-  }
-}
-
-/* Inspector footer: source → result ledger for the selected item. */
-.pf-result-ledger {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 6px 12px;
-  margin: 0;
-}
-.pf-result-ledger > div {
-  display: contents;
-}
-.pf-result-ledger dt {
-  color: var(--pf-ink-3);
-  font-size: 12px;
-}
-.pf-result-ledger dd {
+.pf-detail-stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
   min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--pf-ink-2);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 0 var(--pf-gutter) var(--pf-space-6);
+  overflow: auto;
 }
-.pf-result-ledger dd:last-child {
-  color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 500;
-  text-align: right;
+.pf-empty-workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
 }
-.pf-result-delta {
+.pf-import {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
+  flex: 1;
+  place-items: center;
+  padding: var(--pf-space-6);
+  text-align: center;
 }
-.pf-result-saving {
-  color: var(--pf-signal-ink);
-  font-family: var(--pf-font-mono);
-  font-size: 12px;
-  font-weight: 500;
+.pf-import-content {
+  display: grid;
+  justify-items: center;
+  gap: var(--pf-space-4);
+  width: min(100%, 480px);
+}
+.pf-import-icon {
+  width: 36px;
+  height: 36px;
+  color: var(--pf-ink-3);
+  margin-bottom: var(--pf-space-2);
+}
+.pf-import h2 {
+  font-size: var(--pf-text-xl);
+}
+.pf-import p {
+  font-size: var(--pf-text-m);
+  color: var(--pf-ink-2);
+}
+.pf-import-description {
+  min-height: 3em;
+  max-width: 40ch;
+  line-height: 1.5;
+}
+.pf-import .pf-import-hint {
+  color: var(--pf-ink-3);
+}
+.pf-import-formats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: start;
+  gap: 0 var(--pf-space-3);
+  min-height: 3em;
+  line-height: 1.5;
+  font-size: var(--pf-text-xs);
+  color: var(--pf-ink-3);
+}
+.pf-import-formats li {
   white-space: nowrap;
 }
-.pf-result-saving.is-larger {
+.pf-import .pf-field-error {
   color: var(--pf-alert);
 }
-.pf-result-saving.is-pending {
-  color: var(--pf-ink-3);
-  font-family: var(--pf-font-sans);
-  font-weight: 400;
+.pf-tile-check {
+  width: var(--pf-icon);
+  height: var(--pf-icon);
 }
-.pf-download-current {
-  width: 100%;
+.pf-panel > .pf-panel-body > section + .pf-panel-secondary {
+  margin-top: var(--pf-space-6);
+}
+.pf-panel .pf-batch-readout .pf-field-error {
+  color: var(--pf-alert);
+}
+@media (pointer: coarse) {
+  .pf-tile-action {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .pf-import h2 {
+    min-height: 2lh;
+    align-content: center;
+  }
+  .pf-workbench {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .pf-workbench-main {
+    flex: 1;
+    padding-bottom: 76px;
+  }
+  .pf-grid-head,
+  .pf-detail-head {
+    min-height: 68px;
+    padding: var(--pf-space-3) var(--pf-gutter);
+  }
+  .pf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--pf-space-4) var(--pf-space-2);
+  }
+  .pf-grid-scroll {
+    padding: 0 var(--pf-gutter) var(--pf-space-4);
+  }
+  .pf-tile {
+    contain-intrinsic-size: auto 144px;
+  }
+  .pf-tile-open {
+    gap: var(--pf-space-1);
+  }
+  .pf-tile-open > .pf-file-name,
+  .pf-tile-source,
+  .pf-tile-action {
+    display: none;
+  }
+  .pf-tile-caption {
+    gap: 2px;
+    font-size: var(--pf-text-xs);
+  }
+  .pf-tile-caption .pf-delta {
+    padding: 1px 4px;
+  }
+  .pf-panel {
+    position: absolute;
+    z-index: 20;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 80%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    border: 0;
+    border-top: 1px solid var(--pf-line);
+    border-radius: var(--pf-radius-xl) var(--pf-radius-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pf-panel-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pf-space-2);
+    min-width: 0;
+    min-height: 72px;
+    padding: var(--pf-space-3);
+    border: 0;
+    border-radius: var(--pf-radius-xl) 0 0 0;
+    color: var(--pf-ink);
+    background: transparent;
+    text-align: left;
+  }
+  .pf-panel-toggle > span:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pf-space-2);
+    min-width: 0;
+    font-size: var(--pf-text-m);
+  }
+  .pf-panel-toggle-label {
+    display: flex;
+    align-items: center;
+    gap: var(--pf-space-1);
+    font-size: var(--pf-text-m);
+  }
+  .pf-panel-toggle-label svg {
+    width: var(--pf-icon);
+    height: var(--pf-icon);
+  }
+  .pf-panel[data-expanded='true'] .pf-panel-toggle-label svg {
+    transform: rotate(180deg);
+  }
+  .pf-panel-action {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    padding: var(--pf-space-3);
+    padding-left: 0;
+    border: 0;
+  }
+  .pf-panel-action .pf-button {
+    padding-inline: var(--pf-space-3);
+  }
+  .pf-panel-body {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 0 var(--pf-space-4) var(--pf-space-4);
+    border-top: 1px solid var(--pf-rule);
+  }
+  .pf-panel[data-expanded='true'] .pf-panel-body {
+    display: block;
+    padding-top: var(--pf-space-4);
+  }
+  .pf-panel-heading {
+    font-size: var(--pf-text-m);
+  }
+  .pf-panel .pf-readout-delta {
+    font-size: var(--pf-text-xl);
+  }
+  .pf-detail-position {
+    display: none;
+  }
+  .pf-detail-stage {
+    display: flex;
+    padding: 0 var(--pf-gutter) var(--pf-space-4);
+  }
+  .pf-detail .pf-preview,
+  .pf-detail .pf-viewer {
+    display: flex;
+  }
+  .pf-detail .pf-viewer > * + * {
+    margin-top: 0;
+  }
+  .pf-detail .pf-preview-viewport,
+  .pf-detail .pf-preview[data-view='sideBySide'] .pf-preview-viewport {
+    flex: 1;
+    height: auto;
+    min-height: 200px;
+  }
+  .pf-detail .pf-viewer-bar {
+    gap: var(--pf-space-2);
+  }
+  .pf-detail .pf-zoom-controls {
+    margin-left: auto;
+  }
 }
 
-/* Motion outputs: one row per produced file, sizes outside the buttons. */
-.pf-output-files {
-  display: grid;
-  gap: 10px;
-}
-.pf-output-file {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-}
-.pf-output-kind {
+.pf-drop-veil {
+  position: absolute;
+  z-index: 40;
+  inset: var(--pf-space-3);
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--pf-radius);
-  background: var(--pf-sunk);
-  color: var(--pf-ink-4);
-  box-shadow: inset 0 0 0 1px var(--pf-rule);
-}
-.pf-output-kind svg {
-  width: 15px;
-  height: 15px;
-}
-.pf-output-file.is-ready .pf-output-kind {
+  border: 2px solid var(--pf-ink);
+  border-radius: var(--pf-radius-dock);
+  background: color-mix(in srgb, var(--pf-canvas) 80%, transparent);
   color: var(--pf-ink);
+  font-size: var(--pf-text-xl);
+  font-weight: var(--pf-weight-strong);
+  letter-spacing: var(--pf-heading-tracking);
+  pointer-events: none;
+  animation: pf-fade var(--pf-fast) var(--pf-ease);
 }
-.pf-output-text {
+/* The readout: the change is the headline; the sizes explain it. */
+.pf-readout {
   display: grid;
-  gap: 1px;
-  min-width: 0;
+  gap: var(--pf-space-4);
+  padding: var(--pf-space-6) var(--pf-gutter) var(--pf-gutter);
+  border-bottom: 1px solid var(--pf-rule);
 }
-.pf-output-name {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 500;
+.pf-readout-delta {
+  font-size: var(--pf-text-2xl);
+  line-height: var(--pf-leading-tight);
+  letter-spacing: var(--pf-display-tracking);
 }
-.pf-output-name .pf-mono {
+.pf-readout-pending {
   color: var(--pf-ink-3);
-  font-size: 10.5px;
+  font-size: var(--pf-text-xl);
+  font-weight: var(--pf-weight-medium);
+  line-height: var(--pf-leading-tight);
 }
-.pf-output-size {
+.pf-readout-sizes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--pf-space-3);
+}
+.pf-readout-sizes dt {
+  color: var(--pf-ink-3);
+  font-size: var(--pf-text-xs);
+}
+.pf-readout-size {
+  font-size: var(--pf-text-l);
+  font-weight: var(--pf-weight-strong);
+  letter-spacing: var(--pf-heading-tracking);
+}
+.pf-readout-meta {
+  min-height: 1lh;
   overflow: hidden;
   color: var(--pf-ink-3);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--pf-text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Words, not a figure: set in the text face like every other pending state. */
-.pf-output-size.is-pending {
-  color: var(--pf-ink-4);
-  font-family: var(--pf-font-sans);
-  font-size: 11.5px;
-}
-.pf-locked-note {
-  padding-top: 14px;
-  border-top: 1px solid var(--pf-rule);
-}
-.pf-settings-extra .pf-motion-note + .pf-motion-note {
-  margin-top: 10px;
-}
-
-/* Empty stage: one large target framed by crop marks. */
-.pf-drop-zone {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  padding: 20px;
-}
-.pf-drop-surface {
-  --pf-mark: var(--pf-ink-4);
-  --pf-mark-length: 22px;
-  position: relative;
-  display: grid;
-  flex: 1;
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-height: 0;
-  padding: clamp(28px, 6vh, 64px) clamp(28px, 7%, 88px) 24px;
-  border-radius: var(--pf-radius-lg);
-  cursor: pointer;
-  transition: background-color var(--pf-base) var(--pf-ease);
-}
-.pf-drop-surface::before,
-.pf-plate::before,
-.pf-demo-image::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(var(--pf-mark) 0 0) top left / var(--pf-mark-length) 1px no-repeat,
-    linear-gradient(var(--pf-mark) 0 0) top left / 1px var(--pf-mark-length) no-repeat,
-    linear-gradient(var(--pf-mark) 0 0) top right / var(--pf-mark-length) 1px no-repeat,
-    linear-gradient(var(--pf-mark) 0 0) top right / 1px var(--pf-mark-length) no-repeat,
-    linear-gradient(var(--pf-mark) 0 0) bottom left / var(--pf-mark-length) 1px no-repeat,
-    linear-gradient(var(--pf-mark) 0 0) bottom left / 1px var(--pf-mark-length) no-repeat,
-    linear-gradient(var(--pf-mark) 0 0) bottom right / var(--pf-mark-length) 1px no-repeat,
-    linear-gradient(var(--pf-mark) 0 0) bottom right / 1px var(--pf-mark-length) no-repeat;
-  pointer-events: none;
-  transition: inset var(--pf-base) var(--pf-ease);
-}
-.pf-drop-content {
-  position: relative;
-  display: grid;
-  align-self: center;
-  justify-items: start;
-  gap: 18px;
-  max-width: 520px;
-}
-.pf-drop-content .pf-eyebrow {
-  display: flex;
-  align-items: baseline;
-}
-.pf-drop-main-text {
-  color: var(--pf-ink);
-  font-size: clamp(30px, 3.1vw, 44px);
-  font-weight: 600;
-  letter-spacing: var(--pf-display-tracking);
-  line-height: 1.05;
-  text-wrap: balance;
-}
-.pf-drop-secondary-text {
-  max-width: 34em;
-  margin-top: -8px;
-  color: var(--pf-ink-2);
-  font-size: 15px;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-.pf-drop-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin-top: 8px;
-}
-.pf-drop-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 18px 0 14px;
-  border-radius: var(--pf-radius);
-  background: var(--pf-signal);
-  color: var(--pf-on-signal);
-  font-size: 13.5px;
-  font-weight: 600;
-  box-shadow:
-    var(--pf-signal-bevel),
-    0 1px 2px rgb(122 82 0 / 22%);
-  transition: background-color var(--pf-fast) var(--pf-ease);
-}
-.pf-drop-cta svg {
+.pf-readout-arrow {
   width: 16px;
   height: 16px;
-}
-.pf-drop-privacy {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--pf-ink-3);
-  font-size: 12px;
-}
-.pf-drop-privacy svg {
-  width: 13px;
-  height: 13px;
-}
-.pf-drop-zone.is-dragging .pf-drop-surface {
-  --pf-mark: var(--pf-signal-ink);
-  background: var(--pf-signal-wash);
-}
-.pf-drop-zone.is-dragging .pf-drop-surface::before {
-  inset: 10px;
-}
-:where(html[data-pf-input='keyboard']) .pf-drop-surface:focus {
-  outline-offset: -2px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .pf-drop-surface:hover {
-    --pf-mark: var(--pf-ink-2);
-    background: var(--pf-hover);
-  }
-  .pf-drop-surface:hover .pf-drop-cta {
-    background: var(--pf-signal-hover);
-  }
-}
-.pf-file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  opacity: 0;
-}
-.pf-drop-toast {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  z-index: 5;
-  padding: 8px 14px;
-  border-radius: var(--pf-radius);
-  background: var(--pf-ink);
-  color: var(--pf-sheet);
-  font-size: 12.5px;
-  box-shadow: var(--pf-shadow-pop);
-  transform: translateX(-50%);
-  animation: pf-rise var(--pf-base) var(--pf-ease);
+  color: var(--pf-ink-4);
 }
 
-/* Tablet: queue or stage share the main column; the inspector stays. */
-@media (max-width: 1100px) and (min-width: 768px) {
-  :root {
-    --pf-inspector: 288px;
-  }
-  .pf-workbench {
-    grid-template-areas:
-      'main inspector'
-      'batch inspector';
-    grid-template-columns: minmax(0, 1fr) var(--pf-inspector);
-  }
-  .pf-file-list-panel,
-  .pf-preview-panel {
-    grid-area: main;
-    border-right: 0;
-  }
-  .pf-batch-slot {
-    border-right: 0;
-  }
-  .pf-workbench[data-has-files='false'] .pf-file-list-panel,
-  .pf-workbench[data-mobile-view='preview'] .pf-file-list-panel,
-  .pf-workbench[data-has-files='true'][data-mobile-view='list'] .pf-preview-panel {
-    display: none;
-  }
-  .pf-status-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding: 16px;
-  }
-  .pf-status-bar .pf-batch-totals {
-    grid-row: 2;
-  }
-  .pf-status-bar > .pf-export-button,
-  .pf-status-bar > .pf-motion-actions {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    width: auto;
-  }
-  .pf-motion-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .pf-motion-actions > .pf-button {
-    width: auto;
-  }
-  /* The narrow inspector keeps each file's size whole: the row names the file, the
-     button keeps its full name for assistive technology and shows only its icon. */
-  .pf-output-download {
-    width: 32px;
-    min-height: 32px;
-    padding: 0;
-  }
-  .pf-output-download-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-/* Tablet and phone ledgers put the action beside the status. */
-@media (max-width: 1100px) {
-  /* Without a totals row the status is the only row: centre it on the action. */
-  .pf-status-bar:not(:has(> .pf-batch-totals)) > .pf-export-button,
-  .pf-status-bar:not(:has(> .pf-batch-totals)) > .pf-motion-actions {
-    grid-row: 1;
-  }
-  /* A secondary action follows the count and wraps below it as a whole. */
-  .pf-status-bar .pf-batch-status .pf-text-button {
-    margin-left: 0;
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 374px) {
-  /* Narrow phones keep the result and change; the source size is on each row. */
-  .pf-batch-totals > span:first-child,
-  .pf-batch-totals > span[aria-hidden] {
-    display: none;
-  }
-}
-
-/* Phone: one scrolling column, sticky batch ledger. */
-@media (max-width: 767px) {
-  .pf-workbench {
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .pf-file-list-panel {
-    flex: none;
-    border-right: 0;
-  }
-  .pf-file-list-scroll {
-    flex: none;
-    overflow: visible;
-  }
-  .pf-queue-empty {
-    flex: none;
-  }
-  .pf-preview-panel {
-    flex: none;
-  }
-  .pf-workbench[data-has-files='false'] .pf-file-list-panel,
-  .pf-workbench[data-mobile-view='preview'] .pf-file-list-panel,
-  .pf-workbench[data-has-files='true'][data-mobile-view='list'] .pf-preview-panel,
-  .pf-workbench[data-has-files='true'][data-mobile-view='list'] .pf-inspector-footer {
-    display: none;
-  }
-  .pf-inspector {
-    flex: none;
-    border-top: 1px solid var(--pf-rule);
-    border-left: 0;
-  }
-  .pf-inspector-body {
-    flex: none;
-    overflow: visible;
-    padding: 18px 16px 28px;
-  }
-  /* In the preview the selected item's result sits directly under the stage. */
-  .pf-inspector-footer {
-    order: -1;
-    padding: 16px;
-    border-top: 0;
-    border-bottom: 1px solid var(--pf-rule);
-  }
-  .pf-inspector-head {
-    padding: 0 16px;
-  }
-  .pf-batch-slot {
-    position: sticky;
-    bottom: 0;
-    z-index: 10;
-    flex: none;
-    margin-top: auto;
-    border-right: 0;
-    box-shadow: 0 -8px 24px -18px rgb(0 0 0 / 40%);
-  }
-  .pf-status-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 4px 12px;
-    padding: 10px 12px 10px 16px;
-  }
-  .pf-status-bar .pf-batch-totals {
-    grid-row: 2;
-  }
-  .pf-status-bar > .pf-export-button,
-  .pf-status-bar > .pf-motion-actions {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    width: auto;
-  }
-  .pf-motion-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .pf-motion-actions > .pf-button {
-    width: auto;
-  }
-  /* Two actions do not fit beside the count: give them their own row. */
-  .pf-status-bar > .pf-motion-actions:has(> .pf-button + .pf-button) {
-    grid-row: auto;
-    grid-column: 1 / -1;
-  }
-  .pf-status-bar > .pf-motion-actions:has(> .pf-button + .pf-button) > .pf-button {
-    flex: 1;
-  }
-  .pf-file-row,
-  .pf-motion-row {
-    margin: 0 8px 2px;
-  }
-  .pf-file-select,
-  .pf-motion-row {
-    min-height: 72px;
-    padding: 12px;
-  }
-  .pf-file-name-line {
-    padding-right: 92px;
-  }
-  .pf-file-row-actions {
-    top: 2px;
-    right: 2px;
-  }
-  .pf-drop-zone {
-    flex: none;
-    min-height: 420px;
-    padding: 12px;
-  }
-  .pf-drop-surface {
-    padding: 40px 24px 20px;
-  }
-  .pf-drop-main-text {
-    font-size: 30px;
-  }
-  .pf-drop-secondary-text {
-    font-size: 14px;
-  }
+.pf-gallery-notice {
+  padding: var(--pf-space-3) var(--pf-gutter);
+  color: var(--pf-alert);
+  font-size: var(--pf-text-m);
 }

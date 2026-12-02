@@ -18,7 +18,7 @@ const { useFileStore } = await import('./fileStore');
 const { PRESETS } = await import('./presets');
 const { applyPresetSettings } = await import('../utils/settingsUtils');
 const { buildEncoderOptions } = await import('@pic-forge/worker');
-const { animationArguments } = await import('../animation/engine');
+const { animationArguments } = await import('@pic-forge/core/animation/engine');
 
 describe('settingsStore', () => {
   beforeEach(() => {

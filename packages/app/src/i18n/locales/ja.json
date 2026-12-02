@@ -17,7 +17,8 @@
     "confirm": "確認",
     "cancel": "キャンセル",
     "customizeImage": "個別設定",
-    "useGlobalSettings": "全体設定に戻す"
+    "useGlobalSettings": "全体設定に戻す",
+    "close": "閉じる"
   },
   "tooltips": {
     "downloadCurrent": "現在プレビュー中の画像をダウンロード",
@@ -161,7 +162,11 @@
     "pause": "一時停止",
     "mute": "プレビューをミュート",
     "unmute": "ミュート解除",
-    "seek": "再生位置"
+    "seek": "再生位置",
+    "views": {
+      "split": "分割",
+      "sideBySide": "並べて表示"
+    }
   },
   "motion": {
     "compression": "画像圧縮",
@@ -218,6 +223,13 @@
     "previewUnavailable": "動画をプレビューできません。ダウンロードは可能です。"
   },
   "workbench": {
+    "backToAll": "すべてのファイルに戻る",
+    "cancelledCount": "{{count}} 件キャンセル",
+    "customSettings": "カスタム",
+    "downloadAll": "ダウンロード ({{count}})",
+    "filesRouted": "{{tools}} に追加しました",
+    "followsGlobal": "一括設定を使用中。有効にすると、この画像だけを調整します。",
+    "imageCount": "画像 · {{count}}",
     "tools": "処理ツール",
     "language": "言語",
     "sponsor": "スポンサー：Riven Cloud",
@@ -280,19 +292,15 @@
     "batchActions": "一括操作"
   },
   "entry": {
-    "title": "画像ツール",
     "compression": "画像をまとめて圧縮・形式変換・リサイズ。",
     "android": "元の写真と動画を分けて保存。",
     "ios": "HEIC・MOV を JPG・MP4 に変換。",
     "home": "PicForge ホーム",
-    "summary": "画像の圧縮、モーションフォトの抽出、Live Photos の変換。",
     "privacy": "ファイルは送信せず、元のファイルは変更しません。",
-    "sampleAlt": "淡い青空と、細かな砂紋が広がる金色の砂丘。",
-    "sampleCompare": "JPEG と WebP のサンプルを比較",
-    "samplePosition": "元の JPEG を {{value}}% 表示",
-    "sampleNote": "エンコード済みのサンプル · ドラッグして比較",
-    "trySample": "サンプルを開く",
-    "sampleFailed": "サンプルを読み込めません。画像を追加してください。"
+    "choose": "ファイルを選択",
+    "dropRelease": "離すと開始します",
+    "title": "画像ツール",
+    "dropHint": "ここにファイルをドロップ。"
   },
   "nav": {
     "compression": "画像圧縮",
@@ -311,5 +319,18 @@
     "output": "出力アニメーションの検証に失敗したため、ファイルを出力しませんでした。",
     "timeout": "処理がタイムアウトしました。画像サイズまたはフレーム数を減らしてください。",
     "engine": "アニメーションエンジンを読み込めませんでした。接続を確認して再試行してください。"
+  },
+  "home": {
+    "title": "写真をここへ。",
+    "subtitle": "すべてこの端末の中で処理され、何もアップロードされません。",
+    "anywhere": "ページのどこにドロップしても、各ファイルが適切なツールへ振り分けられます。",
+    "open": "{{count}} 件のファイルを開く"
+  },
+  "viewer": {
+    "ownSettings": "この画像だけ別の設定"
+  },
+  "dock": {
+    "working": "{{done}} / {{total}}",
+    "ready": "変換待ち {{count}} 件"
   }
 }

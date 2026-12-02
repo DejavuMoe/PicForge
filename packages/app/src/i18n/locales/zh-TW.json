@@ -17,7 +17,8 @@
     "confirm": "確定",
     "cancel": "取消",
     "customizeImage": "自訂此圖",
-    "useGlobalSettings": "恢復全域"
+    "useGlobalSettings": "恢復全域",
+    "close": "關閉"
   },
   "tooltips": {
     "downloadCurrent": "下載目前預覽的圖片",
@@ -161,7 +162,11 @@
     "pause": "暫停",
     "mute": "預覽靜音",
     "unmute": "開啟預覽聲音",
-    "seek": "播放進度"
+    "seek": "播放進度",
+    "views": {
+      "split": "分屏",
+      "sideBySide": "並排"
+    }
   },
   "motion": {
     "compression": "圖片壓縮",
@@ -218,6 +223,13 @@
     "previewUnavailable": "無法預覽影片，仍可下載檔案。"
   },
   "workbench": {
+    "backToAll": "返回全部檔案",
+    "cancelledCount": "{{count}} 個已取消",
+    "customSettings": "自訂",
+    "downloadAll": "下載結果 ({{count}})",
+    "filesRouted": "已加入：{{tools}}",
+    "followsGlobal": "目前使用批次設定。啟用後僅調整這張圖片。",
+    "imageCount": "{{count}} 張圖片",
     "tools": "處理工具",
     "language": "語言",
     "sponsor": "Riven Cloud 贊助",
@@ -280,19 +292,15 @@
     "batchActions": "批次操作"
   },
   "entry": {
-    "title": "圖片工具箱",
     "compression": "批次壓縮、轉換格式與調整尺寸。",
     "android": "從動態相片中拆出原始相片與影片。",
     "ios": "將 HEIC 和 MOV 轉為 JPG 與 MP4。",
     "home": "PicForge 首頁",
-    "summary": "壓縮圖片、擷取動態相片、轉換原況照片。",
     "privacy": "檔案不上傳，原始檔案不變。",
-    "sampleAlt": "淺藍天空下的金色沙丘，沙紋清晰可見。",
-    "sampleCompare": "比較 JPEG 與 WebP 範例圖片",
-    "samplePosition": "顯示 {{value}}% 的原始 JPEG",
-    "sampleNote": "預先編碼的範例圖片 · 拖曳比較",
-    "trySample": "使用範例",
-    "sampleFailed": "範例載入失敗，請加入圖片。"
+    "choose": "選擇檔案",
+    "dropRelease": "放開即可開始",
+    "title": "圖片工具箱",
+    "dropHint": "將檔案拖到這裡。"
   },
   "nav": {
     "compression": "圖片壓縮",
@@ -311,5 +319,18 @@
     "output": "輸出動畫未通過驗證，未匯出檔案。",
     "timeout": "動畫處理逾時，請縮小圖片或減少幀數。",
     "engine": "動畫引擎載入失敗，請檢查網路連線後重試。"
+  },
+  "home": {
+    "title": "把照片放進來。",
+    "subtitle": "全部在這台裝置上完成，不上傳任何檔案。",
+    "anywhere": "也可以把檔案拖到頁面任何位置，它們會自己找到對應的工具。",
+    "open": "開啟 {{count}} 個檔案"
+  },
+  "viewer": {
+    "ownSettings": "此圖單獨設定"
+  },
+  "dock": {
+    "working": "{{done}} / {{total}}",
+    "ready": "{{count}} 項待轉換"
   }
 }

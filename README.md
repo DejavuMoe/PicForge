@@ -8,19 +8,19 @@ Compress images, split Android Motion Photos, and convert iOS Live Photos. An op
 
 ![PicForge: original and compressed image, file queue and output settings](docs/assets/readme/compression-en.jpg)
 
-*The current interface, processing the project's generated dune sample. Sizes shown are actual results for this image, not a compression benchmark.*
+_The current interface, processing the project's generated dune sample. Sizes shown are actual results for this image, not a compression benchmark._
 
 ## Three tools
 
-| Tool | What it does | Export |
-| --- | --- | --- |
-| **Image compression** | Batch compression, format conversion and resizing. Accepts JPEG, PNG, WebP, AVIF, GIF, APNG, BMP and SVG, subject to browser decoding support. | JPEG, WebP, PNG or AVIF; animations: WebP only |
-| **Android Motion Photos** | Splits a JPG containing an appended video into its original photo and video, without re-encoding. | Original JPG + MP4 |
-| **iOS Live Photos** | Pairs HEIC/HEIF and MOV using Apple's Live Photo identifier, or by filename when a file lacks it, and converts them for sharing. Individual photos or videos also work; JPEG and MP4 inputs are accepted too. | JPEG + H.264 MP4, with optional AAC audio |
+| Tool                      | What it does                                                                                                                                                                                                  | Export                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Image compression**     | Batch compression, format conversion and resizing. Accepts JPEG, PNG, WebP, AVIF, GIF, APNG, BMP and SVG, subject to browser decoding support.                                                                | JPEG, WebP, PNG or AVIF; animations: WebP only |
+| **Android Motion Photos** | Splits a JPG containing an appended video into its original photo and video, without re-encoding.                                                                                                             | Original JPG + MP4                             |
+| **iOS Live Photos**       | Pairs HEIC/HEIF and MOV using Apple's Live Photo identifier, or by filename when a file lacks it, and converts them for sharing. Individual photos or videos also work; JPEG and MP4 inputs are accepted too. | JPEG + H.264 MP4, with optional AAC audio      |
 
 ### Image compression
 
-Drop in images, paste from the clipboard, or open the sample from the home page. Processing starts automatically when you add files or change settings.
+Open the compressor and choose images, drop files, or paste from the clipboard. Processing starts automatically when you add files or change settings.
 
 - Compare the original and result with a slider or side by side; zoom in or open fullscreen to check details.
 - Apply settings to all images, or give one image its own settings. Later global edits leave those custom settings alone.
@@ -53,13 +53,13 @@ The media examples are synthesized from the same generated dune image. These are
 
 Everything runs locally. No account, media upload, processing server or API key is needed. PicForge has no telemetry; the browser downloads the app and the engines it needs.
 
-| Path | Processing |
-| --- | --- |
-| Images | Compat normally decodes and resizes the original Blob inside its encoding Worker with `createImageBitmap` and OffscreenCanvas, then encodes with `@jsquash/*`. SVG and unsupported Worker decoding use the main-thread Canvas fallback. |
-| Android | Validate the embedded MP4 structure, then split the original file into JPG and MP4 byte ranges. |
-| iOS | Pair by Apple's Live Photo identifier, otherwise matching filenames. HEIC is decoded by the browser where the result can be verified (Safari), otherwise by libheif; supported colour profiles convert to sRGB before MozJPEG encoding. Eligible source-timed video uses WebCodecs, with FFmpeg for PCM audio and as the fallback for unsupported or failed video conversion; explicit 30 fps uses FFmpeg. |
+| Path    | Processing                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Images  | Compat normally decodes and resizes the original Blob inside its encoding Worker with `createImageBitmap` and OffscreenCanvas, then encodes with `@jsquash/*`. SVG and unsupported Worker decoding use the main-thread Canvas fallback.                                                                                                                                                                    |
+| Android | Validate the embedded MP4 structure, then split the original file into JPG and MP4 byte ranges.                                                                                                                                                                                                                                                                                                            |
+| iOS     | Pair by Apple's Live Photo identifier, otherwise matching filenames. HEIC is decoded by the browser where the result can be verified (Safari), otherwise by libheif; supported colour profiles convert to sRGB before MozJPEG encoding. Eligible source-timed video uses WebCodecs, with FFmpeg for PCM audio and as the fallback for unsupported or failed video conversion; explicit 30 fps uses FFmpeg. |
 
-Results stay in browser memory until you download them. Switching tools, returning home and using Back/Forward keep your queues. **Reloading or closing the page clears files and results.**
+Results stay in browser memory until you download them. Switching tools and using Back/Forward keep your queues. **Reloading or closing the page clears files and results.**
 
 ## Before you start
 
@@ -86,12 +86,12 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). Use `pnpm build` to build and `pnp
 
 ## Under the hood
 
-| Part | Stack |
-| --- | --- |
-| Interface | React 19, TypeScript, Vite 8, plain CSS |
-| State and translation | Zustand, i18next |
-| Media | Canvas, Web Workers, WebCodecs, WebAssembly, `@jsquash/*`, libheif, FFmpeg |
-| Downloads and offline use | JSZip, Service Worker |
+| Part                      | Stack                                                                      |
+| ------------------------- | -------------------------------------------------------------------------- |
+| Interface                 | React 19, TypeScript, Vite 8, plain CSS                                    |
+| State and translation     | Zustand, i18next                                                           |
+| Media                     | Canvas, Web Workers, WebCodecs, WebAssembly, `@jsquash/*`, libheif, FFmpeg |
+| Downloads and offline use | JSZip, Service Worker                                                      |
 
 `packages/app` contains the interface and media tools, `packages/worker` the image pipeline and workers, and `packages/codecs` the encoder adapters and settings. Compression uses the **Compat** engine.
 

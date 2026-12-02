@@ -88,7 +88,7 @@ export default defineConfig({
     plugins: () => [wasm(), staticCodecUrls()],
   },
   optimizeDeps: {
-    exclude: ['@pic-forge/codecs', '@pic-forge/worker', '@ffmpeg/ffmpeg'],
+    exclude: ['@pic-forge/codecs', '@pic-forge/core', '@pic-forge/worker', '@ffmpeg/ffmpeg'],
   },
   oxc: {
     target: 'es2020',

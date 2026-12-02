@@ -1,45 +1,65 @@
-/* Motion/Live Photo stage: paired prints with docks fitted to the visible media. */
+/*
+ * Motion and Live Photo detail: converted media on the neutral stage, each with a
+ * strip fitted to the visible picture and a caption with its download.
+ *
+ * Geometry contract (shared with JavaScript; keep the numbers in step):
+ *  - VideoPlayer reads --pf-video-seek-height and --pf-video-action-height, adds 9
+ *    (see --pf-video-controls-height), decides `compact` from the rendered scale
+ *    and writes --pf-video-width / --pf-video-height on the player;
+ *  - a compact dock is exactly 14 px taller (its timer moves to its own row);
+ *  - useFittedStrip writes --pf-photo-width and --pf-photo-bottom; the still
+ *    fallback reuses the strip height so a pair stays aligned;
+ *  - the frame's height (or max-height on phones) is the space VideoPlayer fits.
+ */
+
 .pf-motion-output {
-  display: flex;
+  display: grid;
   flex: 1;
-  align-items: stretch;
-  gap: 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--pf-space-4);
   min-height: 0;
-  padding: 20px 32px 28px;
+}
+.pf-motion-output:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf-thumb,
+.pf-still {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.pf-thumb-label {
+  display: grid;
+  place-items: center;
+  color: var(--pf-ink-3);
+}
+.pf-thumb-label svg {
+  width: var(--pf-control-lg);
+  height: var(--pf-control-lg);
 }
 .pf-motion-media-pane {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
   margin: 0;
 }
-.pf-motion-media-pane > figcaption {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  color: var(--pf-ink-2);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: var(--pf-label-tracking);
-  line-height: 18px;
-  text-transform: uppercase;
-}
-.pf-motion-media-pane > figcaption > .pf-mono {
-  color: var(--pf-ink-3);
-  letter-spacing: 0;
-}
+
+/* Stage 14 px on top, caption 14 px below: one outline, flush and concentric. */
 .pf-motion-media-frame {
   position: relative;
   display: flex;
-  flex: 0 1 82%;
   align-items: center;
   justify-content: center;
-  min-height: 0;
+  min-width: 0;
+  min-height: 200px;
+  overflow: hidden;
+  /* No padding: VideoPlayer fits the player to this box's full border box. */
+  border-radius: var(--pf-radius-xl) var(--pf-radius-xl) 0 0;
+  background: var(--pf-stage);
+  color: var(--pf-stage-ink);
 }
 .pf-motion-media-frame img,
 .pf-motion-media-frame video {
@@ -52,57 +72,54 @@
 .pf-media-placeholder {
   width: 32px;
   height: 32px;
-  color: var(--pf-ink-3);
+  color: var(--pf-stage-ink-3);
 }
 .pf-motion-preview-note {
-  margin: 0;
-  color: var(--pf-ink-3);
-  font-size: 12px;
-  line-height: 1.6;
+  position: absolute;
+  right: var(--pf-space-4);
+  bottom: var(--pf-space-4);
+  left: var(--pf-space-4);
+  color: var(--pf-stage-ink-2);
+  font-size: var(--pf-text-s);
   text-align: center;
 }
-.pf-motion-media-pane:only-child {
-  grid-column: 1 / -1;
+
+.pf-output-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-2);
+  min-width: 0;
+  min-height: 48px;
+  padding: var(--pf-space-2) var(--pf-space-2) var(--pf-space-2) 14px;
+  border: 1px solid var(--pf-rule);
+  border-top: 0;
+  border-radius: 0 0 var(--pf-radius-xl) var(--pf-radius-xl);
+  background: var(--pf-surface);
+  font-size: var(--pf-text-s);
 }
-/* Captions, frames and notes share rows across both panes. */
-@supports (grid-template-rows: subgrid) {
-  @media (min-width: 768px) {
-    .pf-motion-output {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: 0 32px;
-    }
-    .pf-motion-media-pane {
-      display: grid;
-      grid-row: span 3;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: subgrid;
-      justify-content: stretch;
-      gap: 12px;
-    }
-  }
+.pf-output-kind {
+  font-weight: var(--pf-weight-strong);
 }
-@media (min-width: 768px) {
-  .pf-motion-media-pane > figcaption {
-    grid-row: 1;
-  }
-  .pf-motion-media-pane > .pf-motion-media-frame {
-    grid-row: 2;
-  }
-  .pf-motion-media-pane > .pf-motion-preview-note {
-    grid-row: 3;
-  }
+.pf-output-size {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--pf-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Video: the player is sized by VideoPlayer to the visible frame plus its dock. */
+/* ---------------------------------------------------------------------------
+ * Video: sized by VideoPlayer to the visible frame plus its dock. The dock hugs
+ * the video's left, right and bottom edges; it never stretches to the pane.
+ * ------------------------------------------------------------------------- */
+
 .pf-video-player {
   display: flex;
   flex-direction: column;
   width: var(--pf-video-width, 100%);
   height: var(--pf-video-height, 100%);
   min-height: 0;
-  background: var(--pf-sheet);
 }
 .pf-motion-media-frame .pf-video-player video {
   flex: 1;
@@ -111,6 +128,8 @@
   object-fit: scale-down;
 }
 .pf-video-controls {
+  --pf-range-fill: var(--pf-ink);
+  --pf-range-rest: var(--pf-line);
   display: grid;
   flex-shrink: 0;
   grid-template-columns:
@@ -118,36 +137,25 @@
     minmax(24px, var(--pf-video-action-height)) minmax(24px, var(--pf-video-action-height));
   grid-template-rows: var(--pf-video-seek-height) var(--pf-video-action-height);
   align-items: center;
-  gap: 0 4px;
+  gap: 0 var(--pf-space-1);
   width: 100%;
   height: var(--pf-video-controls-height);
   padding: 4px 8px;
   border-top: 1px solid var(--pf-rule);
   border-radius: 0 0 var(--pf-radius) var(--pf-radius);
-  background: var(--pf-raised);
+  background: var(--pf-surface);
+  color: var(--pf-ink);
 }
 .pf-video-controls input[type='range'] {
   grid-row: 1;
   grid-column: 1 / -1;
   height: var(--pf-video-seek-height);
-  min-height: var(--pf-video-seek-height);
-  --pf-thumb-w: 12px;
-  --pf-thumb-h: 12px;
-}
-.pf-video-controls input[type='range']::-webkit-slider-thumb {
-  border-radius: 50%;
-  background: #f4f4f4;
-}
-.pf-video-controls input[type='range']::-moz-range-thumb {
-  border-radius: 50%;
-  background: #f4f4f4;
 }
 .pf-video-controls .pf-icon-button {
   grid-row: 2;
   width: 100%;
   min-width: 24px;
   height: var(--pf-video-action-height);
-  min-height: var(--pf-video-action-height);
 }
 .pf-video-play {
   grid-column: 1;
@@ -163,14 +171,13 @@
   grid-row: 2;
   grid-column: 2;
   min-width: 0;
-  padding-left: 4px;
+  padding-left: var(--pf-space-1);
   color: var(--pf-ink-2);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--pf-text-xs);
   line-height: 1.2;
   white-space: nowrap;
 }
+/* Narrow dock: the timer drops to its own centred row, 14 px tall. */
 .pf-video-player[data-compact='true']:not(:fullscreen) .pf-video-controls {
   grid-template-columns: repeat(3, minmax(24px, 1fr));
   grid-template-rows: var(--pf-video-seek-height) var(--pf-video-action-height) 14px;
@@ -191,7 +198,7 @@
 .pf-video-player:fullscreen {
   width: 100%;
   height: 100%;
-  background: var(--pf-sheet);
+  background: var(--pf-stage);
 }
 .pf-video-player:fullscreen video {
   object-fit: contain;
@@ -200,8 +207,11 @@
   border-radius: 0;
 }
 
-/* Photo strip: fitted to the rendered picture, not the pane. An undecodable video's
-   still keeps the same frame and strip height, so the pair stays aligned. */
+/* ---------------------------------------------------------------------------
+ * Photo strip: fitted to the rendered picture, the same height as the video dock,
+ * so a pair reads as one row of prints.
+ * ------------------------------------------------------------------------- */
+
 .pf-photo-preview,
 .pf-still-fallback {
   --pf-photo-controls-height: var(--pf-video-controls-height);
@@ -216,44 +226,41 @@
   height: var(--pf-photo-controls-height);
   border-top: 1px solid var(--pf-rule);
   border-radius: 0 0 var(--pf-radius) var(--pf-radius);
-  background: var(--pf-raised);
+  background: var(--pf-surface);
   transform: translateX(-50%);
 }
 .pf-photo-controls {
   display: flex;
-  flex-wrap: wrap;
-  align-content: center;
   align-items: center;
-  gap: 0 8px;
+  gap: var(--pf-space-2);
   padding: 4px 8px 4px 12px;
 }
-.pf-motion-media-pane > .pf-still-fallback > .pf-still-note {
+.pf-still-note {
   display: grid;
   place-items: center;
   padding: 4px 14px;
   overflow: hidden;
-  line-height: 1.45;
+  color: var(--pf-ink-2);
+  font-size: var(--pf-text-s);
+  line-height: 1.4;
+  text-align: center;
   text-wrap: balance;
 }
+/* The real output size: the one number the strip exists to report. */
 .pf-photo-dimensions {
   flex: 1;
   color: var(--pf-ink-2);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--pf-text-xs);
   white-space: nowrap;
 }
 .pf-photo-controls .pf-icon-button {
   width: var(--pf-video-action-height);
-  min-width: var(--pf-video-action-height);
   height: var(--pf-video-action-height);
-  min-height: var(--pf-video-action-height);
-  margin-left: auto;
 }
 .pf-photo-preview:fullscreen {
   width: 100%;
   height: 100%;
-  background: var(--pf-sheet);
+  border-radius: 0;
 }
 .pf-photo-preview:fullscreen .pf-photo-controls {
   top: auto;
@@ -261,108 +268,99 @@
   width: 100%;
   border-radius: 0;
 }
+/* A compact video beside a still pushes that still's strip by the same 14 px. */
 @media (min-width: 768px) {
   .pf-motion-output:has(.pf-video-player[data-compact='true']) .pf-photo-preview {
     --pf-photo-controls-height: calc(var(--pf-video-controls-height) + 14px);
   }
 }
 
-/* Waiting, queued or failed: the item's still, its state and what to do next. */
+/* ---------------------------------------------------------------------------
+ * Not converted yet: the item's still (or what it is), its state, and what each
+ * source file becomes, centred on the stage.
+ * ------------------------------------------------------------------------- */
+
 .pf-motion-waiting {
-  display: grid;
+  display: flex;
   flex: 1;
-  align-content: center;
-  justify-items: center;
-  gap: 12px;
-  padding: 32px 24px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pf-space-5);
+  min-height: 320px;
+  padding: var(--pf-space-8) var(--pf-space-6);
+  border-radius: var(--pf-radius-xl);
+  background: var(--pf-stage);
+  color: var(--pf-stage-ink);
   text-align: center;
 }
-.pf-motion-thumb.is-large {
-  width: 128px;
-  height: 128px;
-  margin-bottom: 8px;
-  border-radius: var(--pf-radius-lg);
+.pf-still {
+  width: auto;
+  height: auto;
+  max-width: min(420px, 100%);
 }
-.pf-motion-thumb.is-large svg {
-  width: 28px;
-  height: 28px;
+.pf-still > img {
+  display: block;
+  max-width: 100%;
+  max-height: min(40vh, 360px);
+  border-radius: var(--pf-radius);
+  object-fit: contain;
 }
-.pf-motion-waiting h2 {
+.pf-still.is-empty {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--pf-radius-xl);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pf-stage-ink) 16%, transparent);
+}
+.pf-still .pf-thumb-label {
+  font-size: var(--pf-text-b);
+}
+.pf-motion-state {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--pf-ink);
-  font-size: 17px;
-  font-weight: 600;
+  gap: var(--pf-space-2);
+  font-size: var(--pf-text-l);
+  font-weight: var(--pf-weight-medium);
 }
-.pf-motion-waiting h2 .pf-status-glyph {
+.pf-routes {
+  display: grid;
+  gap: var(--pf-space-2);
+}
+.pf-routes > li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pf-space-2);
+  color: var(--pf-stage-ink-2);
+  font-size: var(--pf-text-s);
+}
+.pf-routes > li > svg {
   width: 14px;
   height: 14px;
 }
-.pf-motion-sources {
-  max-width: 460px;
-  color: var(--pf-ink-3);
-  font-family: var(--pf-font-mono);
-  font-size: 11px;
-  overflow-wrap: anywhere;
+.pf-routes strong {
+  color: var(--pf-stage-ink);
+  font-weight: var(--pf-weight-medium);
 }
-.pf-motion-waiting .pf-field-error,
-.pf-motion-waiting .pf-field-hint {
-  max-width: 460px;
-}
-.pf-motion-waiting progress {
-  width: min(240px, 100%);
-  height: 3px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 2px;
-  background: var(--pf-track);
-  appearance: none;
-  accent-color: var(--pf-signal);
-}
-.pf-motion-waiting progress::-webkit-progress-bar {
-  background: var(--pf-track);
-}
-.pf-motion-waiting progress::-webkit-progress-value {
-  background: var(--pf-signal);
-}
-.pf-motion-waiting progress::-moz-progress-bar {
-  background: var(--pf-signal);
-}
-.pf-motion-waiting .pf-button {
-  margin-top: 8px;
+.pf-motion-waiting .pf-notice {
+  max-width: 52ch;
 }
 
+/* ------------------------------------------------------------------ Phones */
+
 @media (max-width: 767px) {
-  .pf-motion-viewer {
-    flex: none;
-    min-height: 450px;
-  }
   .pf-motion-output {
-    flex-direction: column;
-    gap: 28px;
-    padding: 16px 12px 20px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-self: flex-start;
   }
-  .pf-motion-media-pane {
-    flex: none;
-  }
+  /* A definite height: percentages inside resolve and VideoPlayer fits to it. */
   .pf-motion-media-frame {
-    flex: none;
-  }
-  /* Frames hug the fitted media on phones; landscape media leaves no empty bands. */
-  .pf-motion-media-frame:has(.pf-video-player) {
-    height: auto;
-    max-height: calc(min(62dvh, 440px) + var(--pf-video-controls-height));
-  }
-  .pf-motion-media-frame:has(.pf-video-player) .pf-video-player:not(:fullscreen) {
-    height: var(--pf-video-height, calc(min(62dvh, 440px) + var(--pf-video-controls-height)));
+    height: min(58vh, 520px);
+    min-height: 0;
   }
   .pf-photo-preview,
   .pf-still-fallback {
     --pf-photo-controls-height: 56px;
-  }
-  .pf-photo-preview img,
-  .pf-still-fallback img {
-    max-height: min(62dvh, 440px);
   }
 }

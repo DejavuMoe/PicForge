@@ -9,7 +9,7 @@ export function SiteFooter() {
         © 2026 DejavuMoe
       </a>
       <span className="pf-footer-status">
-        <span className="pf-footer-dot" aria-hidden />
+        <span className="pf-dot" aria-hidden />
         {t('workbench.local')}
         <span className="pf-footer-version">v{__APP_VERSION__}</span>
       </span>

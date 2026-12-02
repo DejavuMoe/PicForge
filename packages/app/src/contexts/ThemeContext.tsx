@@ -14,12 +14,12 @@ export interface ThemeColors {
   setColorMode: (mode: ColorMode) => void;
   toggleColorMode: () => void;
 }
-const COLOR_KEY = 'picforge-color-mode';
 export const ThemeContext = createContext<ThemeColors>({
-  colorMode: 'light',
+  colorMode: 'dark',
   setColorMode: () => undefined,
   toggleColorMode: () => undefined,
 });
+const COLOR_KEY = 'picforge-color-mode';
 function storedMode(): ColorMode | null {
   try {
     const mode = localStorage.getItem(COLOR_KEY);
@@ -33,6 +33,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [system, setSystem] = useState<ColorMode>(() =>
     matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   );
+  // The system setting leads until the visitor chooses for themselves.
   const colorMode = preference ?? system;
   const setColorMode = useCallback((mode: ColorMode) => {
     setPreference(mode);
@@ -57,7 +58,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.style.colorScheme = colorMode;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', colorMode === 'dark' ? '#0b0b0a' : '#e6e4de');
+      // Mirrors --pf-canvas in tokens.css for the browser chrome.
+      ?.setAttribute('content', colorMode === 'dark' ? '#171814' : '#f4f4ee');
   }, [colorMode]);
   const value = useMemo(
     () => ({ colorMode, setColorMode, toggleColorMode }),

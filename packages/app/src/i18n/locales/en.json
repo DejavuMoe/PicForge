@@ -17,7 +17,8 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "customizeImage": "Customize",
-    "useGlobalSettings": "Use global"
+    "useGlobalSettings": "Use global",
+    "close": "Close"
   },
   "tooltips": {
     "downloadCurrent": "Download the currently previewed image",
@@ -161,7 +162,11 @@
     "pause": "Pause",
     "mute": "Mute preview",
     "unmute": "Unmute preview",
-    "seek": "Playback position"
+    "seek": "Playback position",
+    "views": {
+      "split": "Split",
+      "sideBySide": "Side by side"
+    }
   },
   "motion": {
     "compression": "Image compression",
@@ -218,6 +223,13 @@
     "previewUnavailable": "Video preview is unavailable. You can still download the file."
   },
   "workbench": {
+    "backToAll": "Back to all files",
+    "cancelledCount": "{{count}} cancelled",
+    "customSettings": "Custom",
+    "downloadAll": "Download ({{count}})",
+    "filesRouted": "Added to {{tools}}",
+    "followsGlobal": "Uses batch settings. Enable to adjust this image only.",
+    "imageCount": "Images · {{count}}",
     "tools": "Tools",
     "language": "Language",
     "sponsor": "Sponsored by Riven Cloud",
@@ -280,19 +292,15 @@
     "batchActions": "Batch actions"
   },
   "entry": {
-    "title": "Image tools",
     "compression": "Batch compression, format conversion and resizing.",
     "android": "Separate the original photo and video.",
     "ios": "Convert HEIC and MOV to JPG and MP4.",
     "home": "PicForge home",
-    "summary": "Compress images, extract Motion Photos and convert Live Photos.",
     "privacy": "Files stay on this device. Originals are unchanged.",
-    "sampleAlt": "Golden dunes with fine sand ripples under a pale blue sky.",
-    "sampleCompare": "Compare the JPEG and WebP sample",
-    "samplePosition": "{{value}}% original JPEG",
-    "sampleNote": "Pre-encoded sample · Drag to compare",
-    "trySample": "Try sample",
-    "sampleFailed": "Sample could not load. Add an image instead."
+    "choose": "Choose files",
+    "dropRelease": "Release to start",
+    "title": "Image tools",
+    "dropHint": "Drop files here."
   },
   "nav": {
     "compression": "Compress",
@@ -311,5 +319,18 @@
     "output": "The output animation could not be verified. No file was exported.",
     "timeout": "Animation processing timed out. Try a smaller image or fewer frames.",
     "engine": "The animation engine could not be loaded. Check your connection, then retry."
+  },
+  "home": {
+    "title": "Drop your photos in.",
+    "subtitle": "Everything happens on this device. Nothing is uploaded.",
+    "anywhere": "Or drop files anywhere on this page. Each one finds its tool.",
+    "open": "Open {{count}} files"
+  },
+  "viewer": {
+    "ownSettings": "Own settings for this image"
+  },
+  "dock": {
+    "working": "{{done}} of {{total}}",
+    "ready": "{{count}} ready to convert"
   }
 }

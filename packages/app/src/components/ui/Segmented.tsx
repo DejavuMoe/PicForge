@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cx } from './cx';
 
 export interface SegmentOption {
@@ -7,12 +7,11 @@ export interface SegmentOption {
   disabled?: boolean;
 }
 
-/** Equal keys on a recessed track; a raised key slides to the current choice. */
-function trackStyle(index: number, count: number) {
-  return { '--pf-seg-index': index, '--pf-seg-count': count } as CSSProperties;
-}
-
-/** Pressed-state group: a scope or mode switch whose keys act immediately. */
+/**
+ * Keys on a recessed track; the current key is raised. `Segmented` is a pressed-state
+ * group whose keys act immediately (a mode or scope switch); `RadioRail` is one choice
+ * with roving focus (a setting).
+ */
 export function Segmented({
   label,
   value,
@@ -26,16 +25,8 @@ export function Segmented({
   onChange: (value: string) => void;
   className?: string;
 }) {
-  const index = options.findIndex((option) => option.value === value);
   return (
-    <div
-      className={cx('pf-segmented', className)}
-      role="group"
-      aria-label={label}
-      data-empty={index < 0 || undefined}
-      style={trackStyle(Math.max(0, index), options.length)}
-    >
-      <span className="pf-segmented-indicator" aria-hidden />
+    <div className={cx('pf-segmented', className)} role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -51,18 +42,19 @@ export function Segmented({
   );
 }
 
-/** Single-choice rail with roving focus: arrows move and select, like native radios. */
 export function RadioRail({
   label,
   value,
   options,
   onChange,
+  disabled,
   className,
 }: {
   label: string;
   value: string;
   options: ReadonlyArray<SegmentOption>;
   onChange: (value: string) => void;
+  disabled?: boolean;
   className?: string;
 }) {
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
@@ -80,9 +72,7 @@ export function RadioRail({
       className={cx('pf-segmented', 'pf-radio-rail', className)}
       role="radiogroup"
       aria-label={label}
-      style={trackStyle(current, options.length)}
     >
-      <span className="pf-segmented-indicator" aria-hidden />
       {options.map((option, index) => (
         <button
           key={option.value}
@@ -93,6 +83,7 @@ export function RadioRail({
           role="radio"
           aria-checked={option.value === value}
           tabIndex={index === current ? 0 : -1}
+          disabled={disabled || option.disabled}
           onClick={() => onChange(option.value)}
           onKeyDown={(event) => {
             const steps: Record<string, number> = {

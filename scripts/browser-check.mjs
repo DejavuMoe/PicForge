@@ -105,10 +105,9 @@ try {
       // Fixed URLs of an old shell must never shadow this version's files.
       await oldShell.put('/wasm/mozjpeg_enc.wasm', new Response('stale codec'));
       await oldShell.put('/index.html', new Response('stale page'));
-      await (await caches.open('picforge-engine-heif-1.23.2')).put(
-        '/wasm/heif-1.23.2/libheif.wasm',
-        new Response('obsolete'),
-      );
+      await (
+        await caches.open('picforge-engine-heif-1.23.2')
+      ).put('/wasm/heif-1.23.2/libheif.wasm', new Response('obsolete'));
     });
   }
   await page.goto('http://127.0.0.1:4187');
@@ -129,9 +128,9 @@ try {
     const cachePolicy = await page.evaluate(async () => ({
       keys: await caches.keys(),
       migrated: await (
-        await (await caches.open('picforge-engine-ffmpeg-0.12.10')).match(
-          '/wasm/ffmpeg-0.12.10/migration-probe.txt',
-        )
+        await (
+          await caches.open('picforge-engine-ffmpeg-0.12.10')
+        ).match('/wasm/ffmpeg-0.12.10/migration-probe.txt')
       )?.text(),
       previousShell: !!(await caches.match('/assets/previous-release-chunk.js')),
       staleFixed: (await (await caches.open('picforge-v0.0.1-app-shell')).keys()).map(
@@ -178,10 +177,11 @@ try {
     };
     const og = content('meta[property="og:image"]');
     const twitter = content('meta[name="twitter:image"]');
-    const markSource = document.querySelector('.pf-brand-mark').src;
-    const markImage = new Image();
-    markImage.src = markSource;
-    await markImage.decode();
+    // The header mark is an inline SVG; an <img> mark is also decoded and listed.
+    const mark = document.querySelector('.pf-brand-mark');
+    if (!mark) throw new Error('Header brand mark missing');
+    const markSource = mark instanceof HTMLImageElement ? mark.src : 'data:inline';
+    if (mark instanceof HTMLImageElement) await mark.decode();
     const manifest = await (
       await fetch(document.querySelector('link[rel="manifest"]').href)
     ).json();
@@ -235,7 +235,10 @@ try {
       manifest,
       maskableRadius,
       opaqueMaskable,
-      markSize: [markImage.naturalWidth, markImage.naturalHeight],
+      markSize:
+        mark instanceof HTMLImageElement
+          ? [mark.naturalWidth, mark.naturalHeight]
+          : [mark.viewBox.baseVal.width, mark.viewBox.baseVal.height],
       ogSize: [
         Number(content('meta[property="og:image:width"]')),
         Number(content('meta[property="og:image:height"]')),
@@ -264,30 +267,28 @@ try {
   }
   await writeFile(resolve(output, 'brand-assets.json'), JSON.stringify(brand, null, 2));
   const panel = page.locator('.pf-tool-panel:not([hidden])');
+  // Tools switch through history like the app's own navigation, keeping every queue.
   const openTool = async (name) => {
-    await page
-      .locator('.pf-entry-tools, .pf-tool-panel:not([hidden]) .pf-inspector')
-      .first()
-      .waitFor();
-    const entry = page
-      .locator('.pf-entry-tool')
-      .filter({ has: page.getByText(name, { exact: true }) });
-    if (await entry.isVisible()) {
-      await entry.click();
-      return;
-    }
-    const labels = {
-      'Image compression': 'Compress',
-      'Android Motion Photos': 'Motion Photo',
-      'iOS Live Photos': 'Live Photo',
+    const tools = {
+      'Image compression': 'compression',
+      'Android Motion Photos': 'android',
+      'iOS Live Photos': 'ios',
     };
-    const label = labels[name] || name;
-    const picker = page.locator('.pf-mobile-tool .pf-select');
-    if (await picker.isVisible()) {
-      await picker.click();
-      await page.getByRole('option', { name: label, exact: true }).click();
-    } else
-      await page.locator('.pf-tool-nav').getByRole('button', { name: label, exact: true }).click();
+    await page.evaluate((tool) => {
+      history.pushState(null, '', `?tool=${tool}`);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, tools[name]);
+    await page.locator(`[data-active-tool="${tools[name]}"]`).waitFor();
+  };
+  /** Opens an item in the shared detail; `index` -1 is the newest. */
+  const openItem = async (index = 0) => {
+    const cards = panel.locator('.pf-tile-open');
+    await (index < 0 ? cards.last() : cards.nth(index)).click();
+    await panel.locator('.pf-detail').waitFor();
+  };
+  const closeItem = async () => {
+    await page.keyboard.press('Escape');
+    await panel.locator('.pf-detail').waitFor({ state: 'detached' });
   };
   const waitDone = () =>
     page.waitForFunction(
@@ -295,11 +296,14 @@ try {
         const root = document.querySelector('.pf-tool-panel:not([hidden])');
         const error = root.querySelector('[role=alert]');
         if (error) throw new Error(error.textContent);
-        return root.textContent.includes('Completed');
+        // Finished: no run in progress and every card has its result.
+        const cards = root.querySelectorAll('.pf-tile');
+        return cards.length > 0 && [...cards].every((card) => card.classList.contains('is-done'));
       },
       null,
       { timeout: 300000 },
     );
+  // Downloads live in the active tool's detail and panel.
   const download = async (name, filename) => {
     const waiting = page.waitForEvent('download');
     await panel.getByRole('button', { name }).click();
@@ -395,15 +399,14 @@ try {
   const compressStatic = async () => {
     await openTool('Image compression');
     await panel.getByTestId('add-file-input').setInputFiles(staticFile);
+    await openItem(-1);
     const button = page.getByRole('button', {
       name: 'Download this image',
       exact: true,
     });
     await page.waitForFunction(
       () => {
-        const button = document.querySelector(
-          '.pf-tool-panel:not([hidden]) .pf-inspector-footer button',
-        );
+        const button = document.querySelector('.pf-tool-panel:not([hidden]) .pf-download-current');
         return button && !button.disabled;
       },
       null,
@@ -412,6 +415,7 @@ try {
     const waiting = page.waitForEvent('download');
     await button.click();
     await (await waiting).saveAs(resolve(output, 'static.jpg'));
+    await closeItem();
     const bytes = await readFile(resolve(output, 'static.jpg'));
     assert.equal(bytes.readUInt16BE(0), 0xffd8);
     assert.deepEqual(
@@ -497,13 +501,21 @@ try {
   // Exercise the production controller/worker/download path, including recovery
   // from a static-output setting. Separate page keeps Android lazy-load evidence scoped.
   const animationPage = await context.newPage();
-  animationPage.on('pageerror', error => errors.push(error.message));
-  const animationFile = { name: 'animation.apng', mimeType: 'image/apng',
-    buffer: apng({ width: 320, height: 240, frames: variableFrames }) };
+  animationPage.on('pageerror', (error) => errors.push(error.message));
+  const animationFile = {
+    name: 'animation.apng',
+    mimeType: 'image/apng',
+    buffer: apng({ width: 320, height: 240, frames: variableFrames }),
+  };
   await animationPage.goto('http://127.0.0.1:4187/?tool=compression');
   await animationPage.getByTestId('file-input').setInputFiles(animationFile);
-  await animationPage.getByText('Select WebP to preserve this animation. Other output formats are not supported for animations.', { exact: true }).waitFor();
-  assert(!await animationPage.locator('.pf-download-current').isEnabled());
+  await animationPage
+    .getByText(
+      'Select WebP to preserve this animation. Other output formats are not supported for animations.',
+      { exact: true },
+    )
+    .waitFor();
+  assert(!(await animationPage.locator('.pf-download-current').isEnabled()));
   const chooseWebp = async () => {
     await animationPage
       .getByRole('radiogroup', { name: 'Format', exact: true })
@@ -523,13 +535,16 @@ try {
   const durations = [];
   for (let p = 12; p < animated.length;) {
     const size = animated.readUInt32LE(p + 4);
-    if (animated.toString('ascii', p, p + 4) === 'ANMF') durations.push(animated.readUIntLE(p + 20, 3));
+    if (animated.toString('ascii', p, p + 4) === 'ANMF')
+      durations.push(animated.readUIntLE(p + 20, 3));
     p += 8 + size + (size & 1);
   }
   assert.deepEqual(durations, [70, 130, 240]);
   assert.equal(await animationPage.locator('vite-error-overlay').count(), 0);
   await animationPage.screenshot({ path: resolve(output, 'animation-desktop.png') });
-  await animationPage.getByTestId('add-file-input').setInputFiles({ ...animationFile, name: 'animation-copy.apng' });
+  await animationPage
+    .getByTestId('add-file-input')
+    .setInputFiles({ ...animationFile, name: 'animation-copy.apng' });
   await animationPage.getByText('2 / 2 completed', { exact: true }).waitFor();
   await animationPage.setViewportSize({ width: 390, height: 844 });
   assert(await animationPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -540,12 +555,18 @@ try {
   ]);
   const animationZipPath = resolve(output, 'animation-mobile.zip');
   await animationZipDownload.saveAs(animationZipPath);
-  const animationZip = await createRequire(new URL('../packages/app/package.json', import.meta.url))('jszip').loadAsync(await readFile(animationZipPath));
+  const animationZip = await createRequire(
+    new URL('../packages/app/package.json', import.meta.url),
+  )('jszip').loadAsync(await readFile(animationZipPath));
   assert.deepEqual(await animationZip.file('animation.webp').async('nodebuffer'), animated);
   await animationPage.setViewportSize({ width: 1440, height: 1000 });
   if (engine === 'chromium') {
-    await animationPage.evaluate(async () => { await navigator.serviceWorker.ready; });
-    await animationPage.waitForFunction(async () => !!await caches.match('/wasm/ffmpeg-0.12.10/ffmpeg-core.wasm'));
+    await animationPage.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await animationPage.waitForFunction(
+      async () => !!(await caches.match('/wasm/ffmpeg-0.12.10/ffmpeg-core.wasm')),
+    );
     await context.setOffline(true);
     await animationPage.reload();
     await chooseWebp();
@@ -554,8 +575,10 @@ try {
     await context.setOffline(false);
   }
   await animationPage.close();
-  console.log('PASS: animated WebP production conversion, format correction, timing, download, mobile and cached offline conversion');
-  await page.getByRole('button', { name: 'PicForge home', exact: true }).click();
+  console.log(
+    'PASS: animated WebP production conversion, format correction, timing, download, mobile and cached offline conversion',
+  );
+  await openTool('Image compression');
   if (syntheticMedia) {
     // Generate test signals, never use private camera media.
     const png = resolve(output, 'synthetic.png');
@@ -624,8 +647,10 @@ try {
   await panel.locator('input[type=file]').setInputFiles(sampleAndroid);
   await panel.getByRole('button', { name: 'Extract pending files', exact: true }).click();
   await waitDone();
+  await openItem();
   await download(/^Download JPG/, 'android.jpg');
   await download(/^Download MP4/, 'android.mp4');
+  await closeItem();
   assert.deepEqual(
     Buffer.concat([
       await readFile(resolve(output, 'android.jpg')),
@@ -633,21 +658,24 @@ try {
     ]),
     await readFile(sampleAndroid),
   );
-  assert(!requests.some((url) => /\/wasm\/(?:ffmpeg-|heif-)/.test(url)), 'Android must not load Apple engines');
-  await page.getByRole('button', { name: 'PicForge home', exact: true }).click();
+  assert(
+    !requests.some((url) => /\/wasm\/(?:ffmpeg-|heif-)/.test(url)),
+    'Android must not load Apple engines',
+  );
   await openTool('iOS Live Photos');
   const originals = [sampleIosHeic, sampleIosMov];
   await panel.locator('input[type=file]').setInputFiles(originals);
-  await panel.locator('.pf-motion-row').first().click();
   await panel.getByRole('button', { name: 'Process batch', exact: true }).click();
   await panel.getByRole('button', { name: 'Cancel processing', exact: true }).click();
-  await panel.getByText('Cancelled. You can retry this item.', { exact: true }).waitFor();
+  await panel.locator('.pf-tile.is-cancelled').waitFor();
   const started = Date.now();
   await panel.getByRole('button', { name: 'Process batch', exact: true }).click();
   await waitDone();
   console.log(`${engine}: iOS pair ${Date.now() - started} ms`);
+  await openItem();
   await download(/^Download JPG/, 'ios.jpg');
   await download(/^Download MP4/, 'ios.mp4');
+  await closeItem();
   await download('Download results', 'ios.zip');
   const require = createRequire(new URL('../packages/app/package.json', import.meta.url));
   const zip = await require('jszip').loadAsync(await readFile(resolve(output, 'ios.zip')));
@@ -763,10 +791,13 @@ try {
     const exported = thumbnail(resolve(output, 'ios.jpg'));
     const reference = thumbnail(`${originals[0]}[0]`, '-profile', srgb);
     const unmanaged = thumbnail(`${originals[0]}[0]`, '+profile', '*');
-    const meanDifference = (a, b) => a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length;
+    const meanDifference = (a, b) =>
+      a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length;
     const managed = meanDifference(exported, reference);
     const naive = meanDifference(exported, unmanaged);
-    console.log(`HEIC colour: mean |Δ| vs sRGB reference ${managed.toFixed(2)}, vs unconverted ${naive.toFixed(2)}`);
+    console.log(
+      `HEIC colour: mean |Δ| vs sRGB reference ${managed.toFixed(2)}, vs unconverted ${naive.toFixed(2)}`,
+    );
     assert(managed < naive, 'HEIC export is converted to sRGB');
     assert(managed <= 2.5, 'HEIC export matches the colour-managed reference');
   }
@@ -790,7 +821,7 @@ try {
       'HEIC solid-color fidelity',
     );
   }
-  await panel.locator('.pf-workbench').evaluate((element) => {
+  await panel.locator('.pf-grid-scroll').evaluate((element) => {
     element.scrollTop = 0;
   });
   await page.screenshot({ path: resolve(output, 'desktop.png') });
@@ -806,28 +837,24 @@ try {
 
     await openTool('iOS Live Photos');
     await panel.locator('input[type=file]').setInputFiles(originals);
-    await panel.locator('.pf-motion-row').first().click();
     await panel.getByRole('button', { name: 'Process batch', exact: true }).click();
     await waitDone();
     console.log('Offline reload and conversion passed');
   }
   await context.setOffline(false);
-  await page.getByRole('button', { name: 'PicForge home', exact: true }).click();
   await openTool('Image compression');
   await page.locator('[data-active-tool="compression"]').waitFor();
-  if (await panel.locator('.pf-file-row').count()) {
-    const clear = panel.getByRole('button', { name: 'Clear all', exact: true });
-    if (!(await clear.isVisible()))
-      await panel.getByRole('button', { name: 'Back to files', exact: true }).click();
-    await clear.click();
+  if (await panel.locator('.pf-tile').count()) {
+    if (!(await panel.locator('.pf-panel-body').isVisible()))
+      await panel.locator('.pf-panel-toggle').click();
+    await panel.getByRole('button', { name: 'Clear all', exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Confirm', exact: true }).click();
   }
   await panel.getByTestId('add-file-input').setInputFiles(resolve(output, 'ios.jpg'));
+  await openItem(-1);
   await page.waitForFunction(
     () => {
-      const button = document.querySelector(
-        '.pf-tool-panel:not([hidden]) .pf-inspector-footer button',
-      );
+      const button = document.querySelector('.pf-tool-panel:not([hidden]) .pf-download-current');
       return button && !button.disabled;
     },
     null,

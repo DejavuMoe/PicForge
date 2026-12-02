@@ -1,150 +1,136 @@
-/** Image-compression workspace; shared navigation lives in App. */
-
-import { useCallback, useEffect, useState } from 'react';
+/** Image-compression workspace; shared navigation and file routing live in App. */
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiAlertTriangle } from 'react-icons/fi';
 import { ErrorBoundary } from '../../components/shell/ErrorBoundary';
-import { PHONE_QUERY } from '../../components/ui/media';
-import { WorkbenchLayout } from '../../components/workbench/WorkbenchLayout';
+import { StateCard } from '../../components/ui/StateCard';
+import { Detail } from '../../components/workbench/Detail';
+import { ImportPrompt } from '../../components/workbench/ImportPrompt';
+import { Workspace } from '../../components/workbench/Workspace';
 import { useAutoCompress } from '../../hooks/useAutoCompress';
+import { useInbox } from '../../hooks/useInbox';
+import { useImageNavigation, showImage, forgetImage } from '../../hooks/useImageNavigation';
 import { useFileStore } from '../../stores/fileStore';
-import type { ImageFile } from '../../types';
 import { getMissingBrowserFeatures } from '../../utils/browserSupport';
 import { isSupportedImage } from '../../utils/fileUtils';
-import { BatchSummary } from './BatchSummary';
-import { FileQueue } from './FileQueue';
-import { ImageDropSheet } from './ImageDropSheet';
-import { CompressionInspector } from './inspector/CompressionInspector';
+import { CompressionPanel } from './CompressionPanel';
+import { CompressionGallery } from './CompressionGallery';
 import { Preview } from './preview/Preview';
 
-export default function CompressionWorkspace({ active }: { active: boolean }) {
+export default function CompressionWorkspace({
+  active,
+  incoming,
+  onIncomingTaken,
+}: {
+  active: boolean;
+  incoming?: File[];
+  onIncomingTaken?: () => void;
+}) {
   const { t } = useTranslation();
   const files = useFileStore((s) => s.files);
   const addFiles = useFileStore((s) => s.addFiles);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [mobileView, setMobileView] = useState<'list' | 'preview'>(() =>
-    window.matchMedia(PHONE_QUERY).matches ? 'list' : 'preview',
-  );
+  const openId = useImageNavigation(active);
+  const [rejected, setRejected] = useState(false);
   const [missingFeatures] = useState(() => getMissingBrowserFeatures());
-
-  const { abortAll } = useAutoCompress(selectedId);
-
-  const hasFiles = files.length > 0;
-
-  // Select the first file once files arrive.
+  const input = useRef<HTMLInputElement>(null);
+  const returnTo = useRef<HTMLButtonElement | null>(null);
+  const openIndex = files.findIndex((file) => file.id === openId);
+  const openFile = files[openIndex] ?? null;
+  const { abortAll } = useAutoCompress(openFile?.id ?? files[0]?.id ?? null);
   useEffect(() => {
-    if (files.length > 0 && !selectedId) {
-      setSelectedId(files[0].id);
-    }
-  }, [files, selectedId]);
-
-  // Move the selection when the selected file is removed.
+    if (openId && !openFile) forgetImage();
+  }, [openId, openFile]);
+  const addChecked = useCallback(
+    (incomingFiles: File[]) => {
+      if (!incomingFiles.length) return;
+      const supported = incomingFiles.filter(isSupportedImage);
+      if (supported.length) addFiles(supported);
+      setRejected(!supported.length);
+    },
+    [addFiles],
+  );
+  useInbox(incoming, onIncomingTaken, addChecked);
   useEffect(() => {
-    if (selectedId && !files.find((f) => f.id === selectedId)) {
-      setSelectedId(files.length > 0 ? files[0].id : null);
-    }
-  }, [files, selectedId]);
-
-  // Phones stay in the queue after adding files; selecting a row opens the preview.
-  useEffect(() => {
-    if (files.length === 0) {
-      setMobileView(window.matchMedia(PHONE_QUERY).matches ? 'list' : 'preview');
-    }
-  }, [files.length]);
-
-  // Paste images from the clipboard anywhere while this tool is active.
-  useEffect(() => {
-    if (!active || missingFeatures.length > 0) return;
-
-    const handlePaste = (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      const pasted: File[] = [];
-      for (const item of Array.from(items)) {
-        if (item.kind === 'file') {
-          const file = item.getAsFile();
-          if (file && isSupportedImage(file)) pasted.push(file);
-        }
-      }
-      if (pasted.length > 0) {
-        e.preventDefault();
-        addFiles(pasted);
-      }
+    if (!active || missingFeatures.length) return;
+    const paste = (event: ClipboardEvent) => {
+      const pasted = Array.from(event.clipboardData?.items ?? [])
+        .filter((item) => item.kind === 'file')
+        .map((item) => item.getAsFile())
+        .filter((file): file is File => !!file);
+      if (!pasted.length) return;
+      event.preventDefault();
+      addChecked(pasted);
     };
-    window.addEventListener('paste', handlePaste);
-    return () => window.removeEventListener('paste', handlePaste);
-  }, [active, addFiles, missingFeatures.length]);
-
-  const selectedFile = selectedId ? (files.find((f) => f.id === selectedId) ?? null) : null;
-  const currentIdx = files.findIndex((f) => f.id === selectedId);
-
-  const handleSelect = useCallback((file: ImageFile) => {
-    setSelectedId(file.id);
-    setMobileView('preview');
-  }, []);
-
-  const handleBackToList = useCallback(() => {
-    setMobileView('list');
-  }, []);
-
-  const handlePrev = useCallback(() => {
-    if (!selectedId) return;
-    const idx = files.findIndex((f) => f.id === selectedId);
-    if (idx > 0) setSelectedId(files[idx - 1].id);
-  }, [selectedId, files]);
-
-  const handleNext = useCallback(() => {
-    if (!selectedId) return;
-    const idx = files.findIndex((f) => f.id === selectedId);
-    if (idx < files.length - 1) setSelectedId(files[idx + 1].id);
-  }, [selectedId, files]);
-
-  if (missingFeatures.length > 0) {
+    window.addEventListener('paste', paste);
+    return () => window.removeEventListener('paste', paste);
+  }, [active, addChecked, missingFeatures.length]);
+  const browse = () => input.current?.click();
+  if (missingFeatures.length)
     return (
-      <ErrorBoundary>
-        <div className="pf-app" data-testid="app-root">
-          <main className="pf-main" data-testid="app-main">
-            <section className="pf-empty-state" data-testid="unsupported-browser">
-              <div className="pf-error-card">
-                <span className="pf-error-icon" aria-hidden="true">
-                  <FiAlertTriangle />
-                </span>
-                <h1 className="pf-error-title">{t('compat.unsupportedTitle')}</h1>
-                <p className="pf-error-copy">{t('compat.unsupportedBody')}</p>
-                <p className="pf-error-message">
-                  {t('compat.missingFeatures', { features: missingFeatures.join(', ') })}
-                </p>
-              </div>
-            </section>
-          </main>
-        </div>
-      </ErrorBoundary>
+      <main className="pf-empty-workspace" data-testid="app-main">
+        <StateCard
+          testId="unsupported-browser"
+          title={t('compat.unsupportedTitle')}
+          body={t('compat.unsupportedBody')}
+          detail={t('compat.missingFeatures', { features: missingFeatures.join(', ') })}
+        />
+      </main>
     );
-  }
-
   return (
     <ErrorBoundary>
       <div className="pf-app" data-testid="app-root">
-        <WorkbenchLayout
-          hasFiles={hasFiles}
-          mobileView={mobileView}
-          queue={<FileQueue selectedId={selectedId} onSelect={handleSelect} />}
-          viewer={
-            hasFiles ? (
-              <Preview
-                file={selectedFile}
-                index={currentIdx}
+        <input
+          ref={input}
+          hidden
+          type="file"
+          multiple
+          accept="image/*"
+          data-testid="add-file-input"
+          onChange={(event) => {
+            addChecked(Array.from(event.target.files ?? []));
+            event.target.value = '';
+          }}
+        />
+        <Workspace
+          title={t('workbench.imageCount', { count: files.length })}
+          onAdd={browse}
+          notice={rejected && t('toast.unsupported')}
+          gallery={
+            <CompressionGallery
+              onOpen={(file, element) => {
+                returnTo.current = element;
+                showImage(file.id);
+              }}
+            />
+          }
+          detail={
+            openFile && (
+              <Detail
+                title={openFile.file.name}
+                index={openIndex}
                 total={files.length}
-                onPrev={handlePrev}
-                onNext={handleNext}
-                onBackToList={handleBackToList}
-              />
-            ) : (
-              <ImageDropSheet />
+                returnTo={returnTo.current}
+                onPrev={() => showImage(files[openIndex - 1]?.id ?? openFile.id)}
+                onNext={() => showImage(files[openIndex + 1]?.id ?? openFile.id)}
+                onClose={() => history.back()}
+              >
+                <Preview file={openFile} />
+              </Detail>
             )
           }
-          inspector={<CompressionInspector key={selectedFile?.id ?? 'empty'} file={selectedFile} />}
-          batch={<BatchSummary onCancel={abortAll} />}
+          panel={
+            <CompressionPanel key={openFile?.id ?? 'batch'} file={openFile} onCancel={abortAll} />
+          }
+          empty={
+            !files.length && (
+              <ImportPrompt tool="compression" onChoose={browse}>
+                {rejected && (
+                  <p className="pf-field-error" role="status">
+                    {t('toast.unsupported')}
+                  </p>
+                )}
+              </ImportPrompt>
+            )
+          }
         />
       </div>
     </ErrorBoundary>

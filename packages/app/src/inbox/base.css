@@ -1,0 +1,31 @@
+/* The document under the board: a plain page that scrolls. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-width: 320px;
+  margin: 0;
+  background: #f2f1ed;
+}
+:root[data-pf-theme='dark'] body {
+  background: #161614;
+}
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+button,
+input {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}

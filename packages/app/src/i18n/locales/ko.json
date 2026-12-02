@@ -1,338 +1,4 @@
 {
-  "app": {
-    "title": "PicForge"
-  },
-  "dropzone": {
-    "dragActive": "여기에 놓으세요",
-    "dragDefault": "이미지를 드래그 앤 드롭하세요",
-    "clickHint": "또는 클릭하여 선택",
-    "pasteHint": "붙여넣기도 가능 (Ctrl/Cmd+V)"
-  },
-  "actions": {
-    "download": "다운로드",
-    "downloadZip": "ZIP 다운로드 ({{count}})",
-    "packing": "ZIP 생성 중…",
-    "clearAll": "모두 지우기",
-    "resetDefaults": "초기화",
-    "confirm": "확인",
-    "cancel": "취소",
-    "customizeImage": "개별 설정",
-    "useGlobalSettings": "전역으로 복원",
-    "close": "닫기"
-  },
-  "tooltips": {
-    "downloadCurrent": "현재 미리보기 중인 이미지 다운로드",
-    "downloadZip": "모두 ZIP으로 다운로드",
-    "retryImage": "재시도",
-    "cancelImage": "취소",
-    "removeImage": "제거",
-    "github": "GitHub",
-    "toggleColorMode": "다크 모드 전환",
-    "formatHint": "JPEG：사진용 | WebP：균형 좋음 | PNG：무손실 | AVIF：최소 크기",
-    "adv": {
-      "progressive": "JPEG를 단계적으로 표시합니다.",
-      "chromaSubsample": "4:4:4는 색상 디테일을 보존하며 4:2:0은 보통 용량이 더 작습니다.",
-      "trellis": "JPEG를 추가 최적화합니다. 처리 시간이 늘어납니다.",
-      "lossless": "디코딩된 픽셀을 손실 인코딩 없이 보존합니다.",
-      "method": "0은 속도, 6은 파일 크기를 우선합니다.",
-      "alphaCompression": "투명도 채널을 압축합니다.",
-      "interlace": "PNG를 단계적으로 표시합니다.",
-      "speed": "0은 압축, 10은 속도를 우선합니다.",
-      "subsample": "4:4:4는 색상 디테일을 보존하며 4:2:0은 보통 용량이 더 작습니다."
-    }
-  },
-  "presets": {
-    "balanced": {
-      "label": "균형",
-      "description": "WebP · 품질 75"
-    },
-    "web-photo": {
-      "label": "웹 사진",
-      "description": "JPEG · 품질 80"
-    },
-    "lossless": {
-      "label": "무손실",
-      "description": "PNG · 무손실"
-    },
-    "high-compress": {
-      "label": "고압축",
-      "description": "AVIF · 품질 50"
-    }
-  },
-  "fileQueue": {
-    "title_one": "{{count}}개 파일 추가됨",
-    "title_other": "{{count}}개 파일 추가됨"
-  },
-  "status": {
-    "pending": "대기 중",
-    "processing": "{{progress}}%",
-    "done": "완료",
-    "error": "오류",
-    "cancelled": "취소됨"
-  },
-  "progress": {
-    "processing": "{{count}}개 처리 중",
-    "failed": "{{count}}개 실패",
-    "noChange": "변화 없음",
-    "loadingCodec": "인코더 로딩 중…"
-  },
-  "settings": {
-    "title": "프리셋",
-    "quality": "품질",
-    "resize": "크기 조절",
-    "resizeOptions": "옵션",
-    "resizeSettings": "크기 조정 설정",
-    "customImageSettings": "이미지 설정",
-    "width": "너비",
-    "height": "높이",
-    "absoluteMode": "픽셀",
-    "percentageMode": "퍼센트",
-    "fitMethod": "크기 조절 방식",
-    "fit": {
-      "contain": "지정 크기에 맞추기",
-      "cover": "중앙 자르기",
-      "stretch": "늘이기"
-    },
-    "advancedTitle": "고급 설정",
-    "mode": {
-      "global": "전역",
-      "custom": "개별"
-    },
-    "adv": {
-      "progressive": "프로그레시브",
-      "chromaSubsample": "색상 샘플링",
-      "trellis": "Trellis",
-      "lossless": "무손실",
-      "method": "압축 방법",
-      "alphaCompression": "알파 압축",
-      "interlace": "인터레이스",
-      "speed": "인코딩 속도",
-      "subsample": "색상 샘플링"
-    }
-  },
-  "dialog": {
-    "clearTitle": "모든 파일을 삭제하시겠습니까?",
-    "clearBody": "목록에서 파일과 결과를 제거합니다. 원본 파일은 변경하지 않습니다.",
-    "resetTitle": "기본값으로 재설정하시겠습니까?",
-    "resetBody": "모든 파일이 기본 설정으로 다시 압축됩니다."
-  },
-  "toast": {
-    "unsupported": "지원되는 이미지 파일이 없습니다"
-  },
-  "compat": {
-    "unsupportedTitle": "현재 브라우저는 지원되지 않습니다",
-    "unsupportedBody": "필요한 기능이 없습니다. 브라우저를 업데이트하거나 다른 브라우저를 사용하세요.",
-    "missingFeatures": "누락된 기능: {{features}}"
-  },
-  "pwa": {
-    "updateReady": "업데이트가 준비되었습니다. 결과를 다운로드한 후 새로고침하세요.",
-    "refresh": "새로고침"
-  },
-  "errorBoundary": {
-    "title": "도구를 표시할 수 없습니다",
-    "copy": "새로고침하면 목록이 지워집니다. 파일을 다시 추가하세요.",
-    "reload": "페이지 새로고침"
-  },
-  "preview": {
-    "original": "원본",
-    "compressed": "결과",
-    "compressing": "처리 중…",
-    "selectHint": "이미지를 선택하여 미리보기",
-    "compareMode": "비교 모드",
-    "backToList": "목록으로 돌아가기",
-    "zoomReset": "확대/축소 초기화",
-    "previous": "이전",
-    "next": "다음",
-    "modes": {
-      "slider": "슬라이더 비교",
-      "sideBySide": "두 이미지 비교",
-      "single": "단일 이미지"
-    },
-    "zoom": {
-      "fit": "맞춤"
-    },
-    "zoomIn": "확대",
-    "zoomOut": "축소",
-    "zoomLevel": "확대 비율",
-    "fullscreen": "전체 화면 전환",
-    "photoControls": "사진 미리보기",
-    "photoFullscreen": "사진 전체 화면 전환",
-    "videoControls": "동영상 재생",
-    "play": "재생",
-    "pause": "일시 정지",
-    "mute": "미리보기 음소거",
-    "unmute": "미리보기 음소거 해제",
-    "seek": "재생 위치",
-    "views": {
-      "split": "분할",
-      "sideBySide": "나란히"
-    }
-  },
-  "motion": {
-    "compression": "이미지 압축",
-    "android": "Android 모션 포토",
-    "ios": "iOS Live Photos",
-    "lossless": "원본 JPG + MP4 · 재인코딩 없음",
-    "preset": "동영상 프리셋",
-    "balanced": "균형 · 1920px",
-    "quality": "고화질 · 1920px",
-    "compact": "작은 파일 · 1280px",
-    "fps": "동영상 프레임 속도",
-    "sourceFps": "원본 타임스탬프 유지",
-    "jpegQuality": "JPEG 품질",
-    "audio": "오디오 유지",
-    "androidNote": "원본 JPG와 MP4를 보존합니다. 재생 여부는 원본 코덱에 따라 다릅니다.",
-    "iosNote": "출력은 sRGB로 변환되며 HEIC 메타데이터, HDR, 보조 이미지는 보존하지 않습니다. 파일당 100 MB, HEIC당 5천만 화소 제한입니다.",
-    "offline": "오프라인 사용 전 변환 엔진을 로드하고 캐시해야 합니다.",
-    "drop": "원본 파일 추가",
-    "select": "파일 선택",
-    "pairing": "두 파일 모두 Apple Live Photo 식별자가 있으면 식별자로, 없으면 파일 이름으로 짝을 맞춥니다. 사진과 동영상을 함께 또는 따로 추가할 수 있습니다. 중복 이름은 먼저 해결하세요.",
-    "count": "{{done}} / {{total}}개 완료",
-    "clear": "대기열 비우기",
-    "newBatch": "새 일괄 작업",
-    "lockedHint": "파일을 추가하려면 결과를 다운로드한 뒤 목록을 비우세요.",
-    "cancel": "취소",
-    "start": "일괄 처리 시작",
-    "exporting": "압축 파일 생성 중…",
-    "zip": "ZIP 다운로드",
-    "download": "다운로드",
-    "motionPhoto": "모션 포토",
-    "pair": "Live Photo 쌍",
-    "still": "정지 이미지",
-    "video": "동영상만",
-    "queued": "대기 중",
-    "processing": "처리 중…",
-    "done": "완료",
-    "error": "실패",
-    "loading": "도구 로드 중…",
-    "errors": {
-      "unsupported": "지원하지 않는 파일 형식입니다.",
-      "ambiguous": "같은 이름의 파일이 여러 개입니다. 배치를 비우고 하나의 쌍을 선택하세요.",
-      "mismatch": "이 사진과 동영상은 서로 다른 Live Photo입니다(Apple 식별자가 다릅니다). 하나를 제거하거나 일치하는 쌍을 선택하세요.",
-      "invalidMotion": "동영상이 없습니다. 공유한 사본에는 동영상이 누락될 수 있으므로 카메라 원본을 사용하세요.",
-      "invalidHeic": "HEIC 이미지를 디코딩할 수 없습니다.",
-      "tooManyPixels": "HEIC가 5천만 화소 제한을 초과합니다.",
-      "tooLarge": "파일이 100 MB 제한을 초과합니다.",
-      "timeout": "변환 시간이 초과되었습니다. 더 작은 파일로 다시 시도하세요.",
-      "engineFailed": "변환 엔진에 오류가 발생했습니다. 메모리와 최초 로드 시 네트워크 연결을 확인한 후 다시 시도하세요.",
-      "videoFailed": "동영상 변환에 실패했습니다. 더 작은 파일로 다시 시도하세요.",
-      "cancelled": "취소되었습니다. 다시 시도할 수 있습니다.",
-      "exportFailed": "ZIP 내보내기에 실패했습니다. 개별 다운로드나 작은 배치를 이용하세요.",
-      "batchLimit": "배치당 최대 100개 파일, 총 {{maxMB}} MB까지 가능합니다。"
-    },
-    "previewUnavailable": "미리보기를 사용할 수 없습니다. 파일은 다운로드할 수 있습니다."
-  },
-  "workbench": {
-    "backToAll": "전체 파일로 돌아가기",
-    "cancelledCount": "{{count}}개 취소됨",
-    "customSettings": "사용자 지정",
-    "downloadAll": "다운로드 ({{count}})",
-    "filesRouted": "{{tools}}에 추가됨",
-    "followsGlobal": "일괄 설정 사용 중. 활성화하면 이 이미지만 조정합니다.",
-    "imageCount": "이미지 · {{count}}",
-    "tools": "처리 도구",
-    "language": "언어",
-    "sponsor": "후원: Riven Cloud",
-    "outputSettings": "출력 설정",
-    "settingsScope": "적용 범위",
-    "allImages": "모든 이미지",
-    "thisImage": "이 이미지만",
-    "globalHint": "개별 설정된 이미지는 제외됩니다.",
-    "customHint": "이 이미지에는 개별 설정을 사용합니다.",
-    "downloadCurrent": "이 이미지 다운로드",
-    "qualityValue": "품질 값",
-    "format": "형식",
-    "result": "결과",
-    "notReady": "결과 없음",
-    "maxWidth": "최대 너비",
-    "maxHeight": "최대 높이",
-    "containHint": "비율을 유지하며 확대하지 않습니다.",
-    "resetBody": "일괄 설정을 초기화합니다. 개별 설정은 유지됩니다.",
-    "local": "기기 내 처리",
-    "completedCount": "{{done}} / {{total}} 완료",
-    "cancelProcessing": "처리 취소",
-    "exportCompleted": "결과 다운로드",
-    "batchProgress": "일괄 진행 상태",
-    "files": "파일",
-    "pairs": "파일 그룹",
-    "add": "추가",
-    "noFiles": "추가된 파일 없음",
-    "emptyTitle": "이미지 추가",
-    "dropHint": "이미지를 끌어 놓거나 붙여넣으세요.",
-    "original": "원본",
-    "compare": "비교",
-    "updating": "결과를 갱신하는 동안 원본을 표시합니다.",
-    "photo": "사진",
-    "video": "동영상",
-    "downloadJpg": "JPG 다운로드",
-    "downloadMp4": "MP4 다운로드",
-    "pairingHelp": "형식 및 제한",
-    "androidImportHint": "카메라에서 내보낸 원본 JPG 모션 포토를 추가하세요.",
-    "iosImportHint": "HEIC와 MOV를 함께 추가하거나 사진·동영상을 따로 변환하세요.",
-    "retryUnfinished": "남은 파일 다시 시도",
-    "outputFiles": "출력 파일",
-    "conversionSettings": "변환 설정",
-    "originalBytes": "재인코딩 없음",
-    "extractFiles": "대기 중인 파일 추출",
-    "processingFailed": "이미지를 처리하지 못했습니다. 다시 시도하거나 다른 파일을 추가하세요.",
-    "errorDetails": "자세히",
-    "preferences": "환경 설정",
-    "skipToContent": "본문으로 건너뛰기",
-    "formatHint": "JPEG · PNG / APNG · WebP · AVIF · GIF · BMP",
-    "qualityHint": "품질을 낮추면 용량이 줄어듭니다. 다운로드 전에 디테일을 비교하세요.",
-    "losslessHint": "PNG는 무손실 압축으로 품질 설정이 필요 없습니다.",
-    "formatNotes": {
-      "mozjpeg": "사진용. 투명도를 지원하지 않으며 호환성이 가장 넓습니다.",
-      "webp": "투명도와 애니메이션을 유지합니다.",
-      "oxipng": "무손실 압축. 투명도를 유지합니다.",
-      "avif": "투명도를 유지합니다. 인코딩이 가장 느립니다."
-    },
-    "smaller": "{{percent}}% 작아짐",
-    "larger": "{{percent}}% 커짐",
-    "batchActions": "일괄 작업"
-  },
-  "entry": {
-    "compression": "여러 이미지의 용량, 형식, 크기를 조절합니다.",
-    "android": "원본 사진과 동영상을 분리합니다.",
-    "ios": "HEIC와 MOV를 JPG와 MP4로 변환합니다.",
-    "home": "PicForge 홈",
-    "privacy": "파일을 업로드하거나 원본을 변경하지 않습니다.",
-    "choose": "파일 선택",
-    "dropRelease": "놓으면 시작합니다",
-    "title": "이미지 도구",
-    "dropHint": "여기에 파일을 놓으세요."
-  },
-  "nav": {
-    "compression": "이미지 압축",
-    "android": "모션 포토",
-    "ios": "라이브 포토"
-  },
-  "animationErrors": {
-    "format": "애니메이션을 유지하려면 WebP를 선택하세요. 다른 출력 형식은 아직 지원하지 않습니다.",
-    "unsupported": "이 애니메이션 입력(애니메이션 WebP 포함)은 아직 지원하지 않습니다. 정지 이미지로 대체하지 않았습니다。",
-    "limit": "제한을 초과했습니다: 입력 50 MiB, 프레임당 800만 픽셀, 2,000프레임, 총 처리 5억 픽셀, 10분 또는 65,535회 재생.",
-    "invalid": "애니메이션 파일이 불완전하거나 잘못되었습니다.",
-    "timing": "이 애니메이션의 시간 정보를 WebP에서 유지할 수 없습니다.",
-    "color": "이 애니메이션의 색상 프로필 또는 비트 깊이는 아직 지원하지 않습니다.",
-    "settings": "애니메이션은 품질, 무손실 및 압축 방법 설정을 지원합니다. 다른 고급 설정은 기본값만 지원합니다.",
-    "decode": "애니메이션 디코딩 또는 인코딩에 실패했습니다.",
-    "output": "출력 애니메이션을 검증하지 못하여 파일을 내보내지 않았습니다.",
-    "timeout": "애니메이션 처리 시간이 초과되었습니다. 이미지 크기나 프레임 수를 줄여 주세요.",
-    "engine": "애니메이션 엔진을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요."
-  },
-  "home": {
-    "title": "사진을 여기에 놓으세요.",
-    "subtitle": "모든 작업은 이 기기에서 이루어지며 아무것도 업로드되지 않습니다.",
-    "anywhere": "페이지 어디에 놓아도 각 파일이 알맞은 도구로 이동합니다.",
-    "open": "파일 {{count}}개 열기"
-  },
-  "viewer": {
-    "ownSettings": "이 이미지만 따로 설정"
-  },
-  "dock": {
-    "working": "{{done}} / {{total}}",
-    "ready": "변환 대기 {{count}}개"
-  },
   "inbox": {
     "local": "기기에서 처리",
     "count": "파일 {{count}}개",
@@ -351,7 +17,8 @@
     "kind": {
       "image": "이미지",
       "live": "Live Photo",
-      "motion": "모션 포토"
+      "motion": "모션 포토",
+      "pair": "사진 + 동영상"
     },
     "state": {
       "queued": "대기 중",
@@ -390,7 +57,11 @@
       "videoFailed": "동영상 변환에 실패했습니다. 더 작은 파일을 사용하세요.",
       "animation_format": "애니메이션을 유지하려면 WebP를 선택하세요.",
       "targetUnreachable": "이 이미지는 용량 한도에 맞출 수 없습니다. 크기를 줄이거나 한도를 높이세요.",
-      "resizeTarget": "이 이미지에는 이 크기를 사용할 수 없습니다."
+      "resizeTarget": "이 이미지에는 이 크기를 사용할 수 없습니다.",
+      "alreadyMotion": "이 사진은 이미 모션 포토입니다.",
+      "multiPicture": "이 사진에는 두 번째 이미지(예: HDR 데이터)가 있어 결합할 수 없습니다.",
+      "ambiguous": "같은 이름의 파일이 여러 개입니다. 사진과 동영상을 하나씩 추가하세요.",
+      "mismatch": "사진과 동영상이 같은 라이브 포토가 아닙니다."
     },
     "size": "크기",
     "sizeOriginal": "원본",
@@ -437,6 +108,37 @@
     "qualityLow": "작은 용량",
     "qualityHigh": "높은 화질",
     "fit": "맞춤",
-    "holdOriginal": "누르면 원본"
+    "holdOriginal": "누르면 원본",
+    "joined": "그대로 결합",
+    "followInbox": "전체 설정 따르기",
+    "liveVideo": "동영상",
+    "video": {
+      "balanced": "균형",
+      "quality": "고화질",
+      "compact": "작게"
+    },
+    "liveFps": "프레임 속도",
+    "fpsSource": "촬영 그대로",
+    "liveSound": "소리",
+    "soundKeep": "유지",
+    "soundRemove": "제거",
+    "noSettings": "이 파일들은 그대로 분리하거나 결합합니다. 설정할 항목이 없습니다."
+  },
+  "pwa": {
+    "updateReady": "업데이트가 준비되었습니다. 결과를 다운로드한 후 새로고침하세요.",
+    "refresh": "새로고침"
+  },
+  "tooltips": {
+    "toggleColorMode": "다크 모드 전환"
+  },
+  "workbench": {
+    "language": "언어",
+    "photo": "사진",
+    "video": "동영상",
+    "sponsor": "후원: Riven Cloud"
+  },
+  "preview": {
+    "play": "재생",
+    "pause": "일시 정지"
   }
 }

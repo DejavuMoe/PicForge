@@ -25,11 +25,9 @@ code and the other documents describe its outcome.
 - **Interface model.** One inbox replaces the three tool tabs: each item offers
   the operations its file type supports, with a default per type.
 - **Visual design and brand.** Redesigned from scratch; the name and domain stay.
-  The chosen direction is the board (variant 3 of `prototypes/inbox/index.html`): cards
-  on a warm canvas, batch settings in a floating dock, one item in a dialog, the brand
-  lime for the primary action, system fonts. It is being built in
-  `packages/app/src/inbox/` behind `?ui=next`; the prototype stays as the reference
-  until the new interface replaces the current one. The logo is still open.
+  The direction is the board: cards on a warm canvas, settings in a floating dock,
+  one item in a dialog, lime for the primary action, system fonts. It lives in
+  `packages/app/src/inbox/`. The mark is the p and ring of `docs/design/brand.md`.
 - **Cross-origin isolation.** Enable COOP/COEP (host headers) to allow threaded
   AVIF/OxiPNG/FFmpeg. Keep single-thread fallbacks; adopt a threaded path only
   after same-host measurement, including iOS memory behaviour.
@@ -73,15 +71,32 @@ code and the other documents describe its outcome.
    - design: directions → choice → design system;
    - platform: isolation and threading measurements, OPFS, slim FFmpeg, resize comparison;
    - features: built and tested in `core` without an interface.
-3. **Interface.** In progress behind `?ui=next`: files are classified into images,
+3. **Interface.** The inbox is the interface since 0.40.0 and the previous one was removed in 0.42.0. Documents written for it (`docs/validation.md`, `docs/architecture.md`, `docs/animation-pipeline.md`, `docs/heif-build.md`, `docs/design/brand.md`, the READMEs and their screenshots) still mention `pnpm test:browser`, `scripts/browser-check.mjs` and the three tools in places and are to be brought in line; its media assertions (frame counts, PTS, colour tags against ffprobe) have no replacement yet. What the inbox does: files are classified into images,
    Live Photos and Motion Photos, run through the core session and shown on the
    board with batch format, quality, dimensions (a percentage or a longest side)
-   and a size limit, a per-image format, Live Photo to Motion Photo, comparison (a sliding divider, or actual size with the original held), per-card download and remove,
+   and a size limit, a per-image format, Live Photo to Motion Photo, comparison (a sliding divider, or actual size with the original held), per-card download and remove, Live Photo settings in the dock (target, video preset, frame rate, sound), joining a JPEG + MP4 pair,
    batch retry and downloads, plus language, theme, the update prompt and the
    footer. `scripts/ui-inbox-check.mjs` covers it, offline use included. Still
    open before it becomes the default: whether advanced encoder options return,
    and the removal of the old interface. WebMCP tools are registered where the browser offers `document.modelContext` (an origin trial at the time of writing); they are checked through a stand-in host, not yet with a real agent.
 4. **Qualification.** Real devices, regenerated brand assets, 1.0.
+
+## Cross-origin isolation
+
+Production has sent `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp` on every response since 2026-12-02;
+`self.crossOriginIsolated` is true there and the headless check passes against it.
+Development and preview servers do not send them yet, and nothing in the
+application uses threads: measuring a threaded codec is the next step.
+
+The first attempt was rolled back within minutes. An isolated page may not start
+a Worker whose script response lacks the embedder policy, and Cloudflare was
+still serving hashed assets cached before the change. It worked once the cache
+was purged in the same step. To avoid a manual purge next time, hashed assets
+and engines now carry `Cloudflare-CDN-Cache-Control: public, max-age=86400`: the
+edge revalidates with the origin daily, while browsers keep their longer cache.
+Any header that every response must carry still needs a purge to take effect at
+once.
 
 ## Deferred
 

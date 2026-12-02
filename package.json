@@ -1,6 +1,6 @@
 {
   "name": "pic-forge",
-  "version": "0.34.0",
+  "version": "0.43.0",
   "private": true,
   "description": "Local browser image toolbox: compression, Motion Photo extraction and Live Photo conversion",
   "license": "MIT",
@@ -31,10 +31,10 @@
     "typecheck:core": "tsc --noEmit -p packages/core/tsconfig.json",
     "typecheck:worker": "tsc --noEmit -p packages/worker/tsconfig.json",
     "typecheck:codecs": "tsc --noEmit -p packages/codecs/tsconfig.json",
-    "test:browser": "pnpm build && node scripts/browser-check.mjs",
     "benchmark": "tsc -p scripts/performance/tsconfig.json && node scripts/performance/run.mjs",
     "test:animation": "node scripts/animation/check.mjs",
-    "benchmark:animation": "node scripts/animation/benchmark.mjs"
+    "benchmark:animation": "node scripts/animation/benchmark.mjs",
+    "test:ui": "node scripts/ui-inbox-check.mjs && node scripts/headless-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",

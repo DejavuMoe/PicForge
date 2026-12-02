@@ -15,6 +15,7 @@
   --nx-dock: rgb(255 255 255 / 86%);
   --nx-stage: #1c1b19;
   --nx-lime: #d2f94a;
+  --nx-dot: #a8d400;
   --nx-on-lime: #20250d;
   --nx-ok: #0a7d4b;
   --nx-warn: #b45309;
@@ -23,6 +24,8 @@
   --nx-track: #e4e2dc;
   --nx-shadow: 28 27 25;
   --nx-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   padding: 0 28px 150px;
   background: var(--nx-canvas);
@@ -52,6 +55,7 @@
   --nx-press: rgb(255 255 255 / 9%);
   --nx-dock: rgb(40 40 37 / 86%);
   --nx-stage: #0d0d0c;
+  --nx-dot: #d2f94a;
   --nx-ok: #5dd39e;
   --nx-warn: #f2b25c;
   --nx-bad: #ff8a80;
@@ -252,6 +256,12 @@
   padding: 44px 24px 36px;
   border: 1.5px dashed color-mix(in srgb, var(--nx-ink) 22%, transparent);
   border-radius: 24px;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--nx-ink) 16%, transparent) 0.75px,
+    transparent 1px
+  );
+  background-size: 8px 8px;
+  background-position: center;
   text-align: center;
   cursor: pointer;
   transition:
@@ -263,6 +273,17 @@
     border-color: color-mix(in srgb, var(--nx-ink) 45%, transparent);
     background: var(--nx-hover);
   }
+}
+.nx-zone[data-over] {
+  border-color: transparent;
+}
+/* Text keeps a ground of its own, so no square runs through a letter. */
+.nx-zone h1,
+.nx-zone p,
+.nx-zone small {
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--nx-canvas);
 }
 .nx-zone-icon {
   display: grid;
@@ -727,6 +748,14 @@
 .nx-seg button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+.nx-plain {
+  padding: 0 12px;
+  color: var(--nx-ink2);
+  font-size: 13px;
+}
+.nx-spop .nx-seg + .nx-lab {
+  margin-top: 14px;
 }
 .nx-sep {
   width: 1px;
@@ -1202,21 +1231,75 @@
   font-size: 13px;
   animation: nx-fade 200ms ease;
 }
+/* Dragging a file in: the frame turns to ink and its dashes march; nothing else moves. */
 .nx-drop {
   position: fixed;
   inset: 12px;
   z-index: 20;
   display: grid;
   place-items: center;
-  border: 2px dashed var(--nx-ink);
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--nx-canvas) 88%, transparent);
-  font-size: 18px;
-  font-weight: 600;
   pointer-events: none;
-  animation: nx-fade 150ms ease;
+}
+.nx-drop svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nx-drop rect {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  fill: none;
+  stroke: var(--nx-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+  animation: nx-ants 600ms linear infinite;
+}
+.nx-drop span {
+  position: relative;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--nx-card);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--nx-line);
+}
+.nx-halo {
+  position: fixed;
+  inset: 0;
+  /* Over the canvas, under everything on it: no square crosses a card or a control. */
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: var(--nx-ink);
+  pointer-events: none;
+}
+.nx-refine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nx-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.nx-mark {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.nx-mark-dot {
+  fill: var(--nx-dot);
 }
 
+@keyframes nx-ants {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
 @keyframes nx-rise {
   from {
     opacity: 0;
@@ -1318,6 +1401,15 @@
   .nx-dock .nx-sep {
     flex-basis: 100%;
     height: 0;
+  }
+  /* Four settings in one row: the values speak for themselves. */
+  .nx-dock:has(.nx-tool:nth-of-type(4)) .nx-chip small {
+    display: none;
+  }
+  .nx-plain {
+    flex: 1;
+    padding-block: 10px;
+    text-align: center;
   }
   .nx-dock > .nx-go {
     flex: 1;

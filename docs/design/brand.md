@@ -1,10 +1,10 @@
 # PicForge identity
 
-The mark is a folded P: two broad plates separated by a diagonal cut, with a play triangle inside. The [SVG master](../../packages/app/src/assets/logo.svg) has three filled paths on a 64-unit grid: ink `#17140f` plates and a heat `#ffab2e` triangle. `pnpm assets:brand` derives the exports from this master.
+The mark is a lowercase p: a stem and a ring, with a dot at the ring's centre. The ring is the concentric circle of a live picture and the dot is the result. The [SVG master](../../packages/app/src/assets/logo.svg) has three filled paths on a 64-unit grid (stem, ring, dot), in ink `#1c1b19` with the dot in lime. `pnpm assets:brand` derives every export from it.
 
-The header, favicon and install icons use an ink tile `#17140f` with a paper `#f5f2ec` P and heat triangle. The same tile works on both themes. The export pack also provides one-colour ink/white marks and light/dark lockups.
+The favicon and install icons use an ink tile with a paper `#f2f1ed` p and the interface lime `#d2f94a`. On a light ground that lime is too pale, so marks on paper use `#a8d400`. The header draws the same three paths inline (`Mark` in `inbox/Chrome.tsx`) so it follows the theme. The export pack also has one-colour ink/white marks and light/dark lockups.
 
-The five palette constants live at the top of `packages/app/scripts/generate-brand-assets.py` and mirror `packages/app/src/styles/tokens.css`. Changing the interface palette means changing both, or the regenerated icons will not match the application.
+The palette constants at the top of `packages/app/scripts/generate-brand-assets.py` mirror `packages/app/src/inbox/inbox.css`; change both together.
 
 ## Assets
 
@@ -20,12 +20,12 @@ The five palette constants live at the top of `packages/app/scripts/generate-bra
 | Open Graph | [PNG](../../packages/app/public/og-image.png), [vector source](social-card.svg) | 1200×630, paper background |
 | Twitter card | [PNG](../../packages/app/public/twitter-card.png), [vector source](twitter-card.svg) | 1200×600, dark background |
 
-`/og-image.jpg` serves a JPEG copy of the Open Graph artwork. Lockup and card text uses outlined IBM Plex Sans 1.1.0, so the final artwork does not depend on a font download. Titles end in the amber square used on the landing page.
+`/og-image.jpg` serves a JPEG copy of the Open Graph artwork. Lockup and card text uses outlined IBM Plex Sans 1.1.0, so the final artwork does not depend on a font download. Titles end in a small lime square.
 
 ## Integration contract
 
 - Static HTML includes matching Open Graph dimensions, MIME type and alt text, plus the separate Twitter `summary_large_image` card. Social image URLs are absolute HTTPS URLs on `picforge.de`; JSON-LD refers to the app icon and repository.
-- SVG favicon uses `?v=foundry`, with PNG/ICO fallbacks and a separate 180 px Apple icon. The token names the design system the current artwork was exported from; change it in `index.html` and in the `sw.js` shell list together whenever the artwork is regenerated, so caches holding the old bytes are bypassed.
+- SVG favicon uses `?v=ring`, with PNG/ICO fallbacks and a separate 180 px Apple icon. The token names the design system the current artwork was exported from; change it in `index.html` and in the `sw.js` shell list together whenever the artwork is regenerated, so caches holding the old bytes are bypassed.
 - The manifest separates ordinary icons from opaque maskable icons. Keep the mark inside the central safe circle with radius 40% of the image width; verify circle and squircle crops.
 - The service-worker shell includes the linked icons and both share cards. Normal builds consume committed assets.
 
@@ -35,6 +35,6 @@ Run `pnpm assets:brand` with Python 3, `rsvg-convert` (`librsvg2-bin`), `pango-v
 
 The command regenerates icons, lockups, outlined card SVGs, raster exports and the [size/hash manifest](brand-assets.json). Check two consecutive exports for byte equality, inspect 16/32/48 px icons on light/dark surfaces and install masks, then run the relevant checks in the [validation guide](../validation.md).
 
-`scripts/browser-check.mjs` checks header/metadata resources, decoded dimensions, manifest sizes, mask opacity/safe area and offline asset loading. `PICFORGE_UI_GROUPS=entry` covers five-locale desktop/mobile entry behavior. Deployed social previews and installed-device refresh require checks on those actual services/devices.
+The checks that decoded the icons and tested mask safe areas went with the removed browser harness; inspect regenerated icons by eye until they are rewritten.
 
-The mark is a vector drawing informed by a generated raster reference from OpenAI ImageGen. No personal photographs were supplied. The three-path SVG master and generated exports are the integrated artwork. IBM Plex retains its [SIL OFL notice](../../packages/app/public/licenses/IBM-Plex-OFL-1.1.txt); preserve the application's [component credits](../../packages/app/public/licenses/NOTICE.txt).
+The mark was drawn for this project as plain geometry. IBM Plex retains its [SIL OFL notice](../../packages/app/public/licenses/IBM-Plex-OFL-1.1.txt); preserve the application's [component credits](../../packages/app/public/licenses/NOTICE.txt).

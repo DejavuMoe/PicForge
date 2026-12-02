@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'picforge-v0.34.0-heif-1.23.4-de265-1.1.1';
+const CACHE_VERSION = 'picforge-v0.43.0-heif-1.23.4-de265-1.1.1';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-app-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 /**
@@ -20,7 +20,7 @@ const APP_SHELL = [
   '/',
   '/index.html',
   '/favicon.svg',
-  '/favicon.svg?v=foundry',
+  '/favicon.svg?v=ring',
   '/favicon.ico',
   '/favicon-32.png',
   '/apple-touch-icon.png',
@@ -189,7 +189,7 @@ async function receiveShare(request) {
   } catch {
     // An unreadable share still opens the app.
   }
-  return Response.redirect('/?ui=next&shared=1', 303);
+  return Response.redirect('/?shared=1', 303);
 }
 
 function isStaticAsset(url) {

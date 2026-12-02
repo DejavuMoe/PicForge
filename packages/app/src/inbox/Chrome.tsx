@@ -7,6 +7,22 @@ import { SERVICE_WORKER_UPDATE_EVENT, applyServiceWorkerUpdate } from '../regist
 /** Mirrors --nx-canvas so the browser chrome matches the board. */
 const CANVAS = { light: '#f2f1ed', dark: '#161614' };
 
+/** The mark: a p whose bowl is the ring of a live picture, with the result at its centre. */
+export function Mark() {
+  return (
+    <svg className="nx-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <g transform="translate(-1.2 -0.8)">
+        <path d="M15 10a5 5 0 0 1 5 5v38a5 5 0 0 1-10 0V15a5 5 0 0 1 5-5z" />
+        <path
+          fillRule="evenodd"
+          d="M37 7.5a19.5 19.5 0 1 1 0 39a19.5 19.5 0 1 1 0-39zM37 17.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19z"
+        />
+        <path className="nx-mark-dot" d="M37 21.5a5.5 5.5 0 1 1 0 11a5.5 5.5 0 1 1 0-11z" />
+      </g>
+    </svg>
+  );
+}
+
 /** Language, theme and the source link, at the end of the header. */
 export function Preferences() {
   const { t, i18n } = useTranslation();

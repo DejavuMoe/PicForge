@@ -1,5 +1,5 @@
 {
-  "name": "PicForge — Image & Motion Photo Tools",
+  "name": "PicForge — Image, Live Photo & Motion Photo Tools",
   "short_name": "PicForge",
   "description": "Compress images, extract Motion Photos and convert Live Photos. Files stay on your device.",
   "id": "/",
@@ -43,50 +43,9 @@
       "purpose": "maskable"
     }
   ],
-  "shortcuts": [
-    {
-      "name": "Compress Images",
-      "short_name": "Compress",
-      "description": "Batch compress images with MozJPEG, WebP, and AVIF.",
-      "url": "/?tool=compression",
-      "icons": [
-        {
-          "src": "/pwa-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Android Motion Photos",
-      "short_name": "Android",
-      "description": "Extract lossless JPG and MP4 from Motion Photos.",
-      "url": "/?tool=android",
-      "icons": [
-        {
-          "src": "/pwa-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "iOS Live Photos",
-      "short_name": "iOS Live",
-      "description": "Convert HEIC and MOV pairs to web-ready JPG and MP4.",
-      "url": "/?tool=ios",
-      "icons": [
-        {
-          "src": "/pwa-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ],
   "file_handlers": [
     {
-      "action": "/?ui=next",
+      "action": "/",
       "accept": {
         "image/jpeg": [".jpg", ".jpeg"],
         "image/png": [".png"],
@@ -135,5 +94,8 @@
         }
       ]
     }
+  },
+  "launch_handler": {
+    "client_mode": "focus-existing"
   }
 }

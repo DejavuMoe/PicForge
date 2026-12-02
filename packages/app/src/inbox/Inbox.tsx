@@ -8,10 +8,11 @@ import {
   formatFileSize,
   formatSizeChange,
 } from '../utils/fileUtils';
-import { useBlobUrl } from '../workspaces/motion/useBlobUrl';
+import { useBlobUrl } from './useBlobUrl';
 import { registerAgentTools } from './agentTools';
-import { Footer, Preferences, UpdateNotice } from './Chrome';
+import { Footer, Mark, Preferences, UpdateNotice } from './Chrome';
 import { save, saveAll } from './download';
+import { Halo, Refining } from './Motion';
 import { inbox, retryable, useInbox, type InboxItem, type Recipe } from './store';
 import { canSaveToFolder, onFilesOpened, saveToFolder, takeSharedFiles } from './system';
 import './inbox.css';
@@ -24,6 +25,7 @@ const FORMATS: ReadonlyArray<[OutputFormat, string]> = [
 ];
 const SCALES = [100, 75, 50, 25];
 const METADATA = ['none', 'withoutLocation', 'all'] as const;
+const LIVE_VIDEO = ['balanced', 'quality', 'compact'] as const;
 const LIMITS = [null, 200 * 1024, 500 * 1024, 1024 * 1024];
 const sizeLabel = (bytes: number) => formatFileSize(bytes).replace('.0', '');
 const formatLabel = (format: OutputFormat) => FORMATS.find(([id]) => id === format)![1];
@@ -34,7 +36,7 @@ const shownBytes = (item: InboxItem) =>
 const pictureOf = (item: InboxItem) =>
   item.shown?.outputs.find((output) => output.role !== 'video')?.blob;
 const isLarger = (item: InboxItem) =>
-  item.state === 'done' && item.kind !== 'motion' && shownBytes(item) > item.bytes;
+  item.state === 'done' && item.kind === 'image' && shownBytes(item) > item.bytes;
 
 /**
  * What a card says about its item. While new settings are being applied the
@@ -45,6 +47,7 @@ function useStatusText(): (item: InboxItem) => string {
   return (item) => {
     if (!item.shown) return t(`inbox.state.${item.state}`);
     if (item.kind === 'motion') return t('inbox.unchanged');
+    if (item.kind === 'pair') return t('inbox.joined');
     return formatSizeChange(compressionRatio(item.bytes, shownBytes(item)));
   };
 }
@@ -124,6 +127,8 @@ function Card({ item, onOpen }: { item: InboxItem; onOpen: () => void }) {
   const result = useBlobUrl(item.preview ? undefined : pictureOf(item));
   const picture = item.preview ?? result;
   const busy = item.state === 'queued' || item.state === 'running';
+  // Only an item's first result arrives by refinement; a redo keeps the old one in view.
+  const arriving = useRef(!item.shown);
   return (
     <div
       className="nx-card"
@@ -135,6 +140,9 @@ function Card({ item, onOpen }: { item: InboxItem; onOpen: () => void }) {
         <span className="nx-pic">
           {picture && <img src={picture} alt="" loading="lazy" decoding="async" />}
           {item.kind !== 'image' && <span className="nx-kind">{t(`inbox.kind.${item.kind}`)}</span>}
+          {item.preview && arriving.current && (
+            <Refining src={item.preview} progress={item.progress} done={!busy} />
+          )}
           <span className="nx-bar" data-on={item.state === 'running' || undefined}>
             <i style={{ transform: `scaleX(${item.state === 'running' ? item.progress : 0})` }} />
           </span>
@@ -538,7 +546,9 @@ function Detail({
             data-tone={isLarger(item) ? 'larger' : item.state}
             data-busy={busy || undefined}
           >
-            {item.shown && item.kind === 'motion' ? formatFileSize(item.bytes) : statusText(item)}
+            {item.shown && (item.kind === 'motion' || item.kind === 'pair')
+              ? formatFileSize(shownBytes(item))
+              : statusText(item)}
             <small>
               {busy
                 ? t(`inbox.state.${item.state}`)
@@ -546,7 +556,9 @@ function Detail({
                   ? formatFileSize(item.bytes)
                   : item.kind === 'motion'
                     ? t('inbox.unchanged')
-                    : `${formatFileSize(item.bytes)} → ${formatFileSize(shownBytes(item))}`}
+                    : item.kind === 'pair'
+                      ? t('inbox.joined')
+                      : `${formatFileSize(item.bytes)} → ${formatFileSize(shownBytes(item))}`}
             </small>
           </div>
           {error && (
@@ -604,7 +616,18 @@ function Detail({
           )}
           {item.live && (
             <div>
-              <span className="nx-lab">{t('inbox.liveOutput')}</span>
+              <span className="nx-lab">
+                {t('inbox.liveOutput')}
+                {item.liveOwn && (
+                  <button
+                    type="button"
+                    className="nx-link"
+                    onClick={() => inbox.setLive(item.id, null)}
+                  >
+                    {t('inbox.followInbox')}
+                  </button>
+                )}
+              </span>
               <div className="nx-seg" role="group">
                 {(['files', 'motion'] as const).map((mode) => (
                   <button
@@ -700,7 +723,7 @@ export default function Inbox() {
   const { t } = useTranslation();
   const { items, recipe, rejected } = useInbox();
   const [open, setOpen] = useState<string | null>(null);
-  const [menu, setMenu] = useState<'format' | 'quality' | 'size' | null>(null);
+  const [menu, setMenu] = useState<'format' | 'quality' | 'size' | 'live' | null>(null);
   const [quality, setQuality] = useState(recipe.quality);
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -768,6 +791,8 @@ export default function Inbox() {
   const stalled = busy ? 0 : items.filter(retryable).length;
   const saved = done.reduce((sum, item) => sum + Math.max(0, item.bytes - shownBytes(item)), 0);
   const lossless = recipe.format === 'oxipng';
+  const hasImages = items.some((item) => item.kind === 'image');
+  const hasLive = items.some((item) => item.kind === 'live');
   const over = (event: DragEvent) => {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
@@ -806,7 +831,10 @@ export default function Inbox() {
         }}
       />
       <header className="nx-top">
-        <b>PicForge</b>
+        <b className="nx-brand">
+          <Mark />
+          PicForge
+        </b>
         {items.length > 0 && (
           <h1 className="nx-cut">
             {t('inbox.count', { count: items.length })}
@@ -829,11 +857,15 @@ export default function Inbox() {
 
       {items.length === 0 ? (
         <main className="nx-empty">
-          <div className="nx-zone" onClick={() => picker.current?.click()}>
+          <div
+            className="nx-zone"
+            data-over={dragging || undefined}
+            onClick={() => picker.current?.click()}
+          >
             <span className="nx-zone-icon">
               <Icon name="add" />
             </span>
-            <h1>{t('inbox.emptyTitle')}</h1>
+            <h1>{t(dragging ? 'inbox.dropHere' : 'inbox.emptyTitle')}</h1>
             <p>{t('inbox.emptyBody')}</p>
             <button type="button" className="nx-go">
               {t('inbox.choose')}
@@ -858,141 +890,213 @@ export default function Inbox() {
 
       {items.length > 0 && (
         <div className="nx-dock">
-          <div className="nx-tool" data-open={menu === 'format' || undefined}>
-            <button
-              type="button"
-              className="nx-chip"
-              aria-expanded={menu === 'format'}
-              onClick={() => toggle('format')}
-            >
-              <small>{t('inbox.format')}</small>
-              <span className="nx-val" data-of="format">
-                {formatLabel(recipe.format)}
-              </span>
-            </button>
-            <div className="nx-pop nx-fpop">
-              {FORMATS.map(([id, label]) => (
+          {!hasImages && !hasLive && <span className="nx-plain">{t('inbox.noSettings')}</span>}
+          {hasImages && (
+            <>
+              <div className="nx-tool" data-open={menu === 'format' || undefined}>
                 <button
-                  key={id}
                   type="button"
-                  className="nx-opt"
-                  aria-pressed={id === recipe.format}
-                  onClick={() => {
-                    inbox.setRecipe({ format: id });
-                    setMenu(null);
-                  }}
+                  className="nx-chip"
+                  aria-expanded={menu === 'format'}
+                  onClick={() => toggle('format')}
                 >
-                  {label}
-                  <small>{t(`inbox.formatHint.${id}`)}</small>
+                  <small>{t('inbox.format')}</small>
+                  <span className="nx-val" data-of="format">
+                    {formatLabel(recipe.format)}
+                  </span>
                 </button>
-              ))}
-              <span className="nx-lab">{t('inbox.metadata')}</span>
-              <div className="nx-seg" role="group">
-                {METADATA.map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={mode === recipe.metadata}
-                    onClick={() => inbox.setRecipe({ metadata: mode })}
-                  >
-                    {t(`inbox.keep.${mode}`)}
-                  </button>
-                ))}
+                <div className="nx-pop nx-fpop">
+                  {FORMATS.map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className="nx-opt"
+                      aria-pressed={id === recipe.format}
+                      onClick={() => {
+                        inbox.setRecipe({ format: id });
+                        setMenu(null);
+                      }}
+                    >
+                      {label}
+                      <small>{t(`inbox.formatHint.${id}`)}</small>
+                    </button>
+                  ))}
+                  <span className="nx-lab">{t('inbox.metadata')}</span>
+                  <div className="nx-seg" role="group">
+                    {METADATA.map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={mode === recipe.metadata}
+                        onClick={() => inbox.setRecipe({ metadata: mode })}
+                      >
+                        {t(`inbox.keep.${mode}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="nx-tool" data-open={menu === 'quality' || undefined}>
+                <button
+                  type="button"
+                  className="nx-chip"
+                  aria-expanded={menu === 'quality'}
+                  disabled={lossless}
+                  onClick={() => toggle('quality')}
+                >
+                  <small>{t('inbox.quality')}</small>
+                  <span className="nx-val" data-of="quality">
+                    {lossless ? '—' : quality}
+                  </span>
+                </button>
+                <div className="nx-pop nx-qpop">
+                  <input
+                    className="nx-slide"
+                    type="range"
+                    min={1}
+                    max={100}
+                    value={quality}
+                    aria-label={t('inbox.quality')}
+                    style={{ '--pos': `${quality}%` } as React.CSSProperties}
+                    onChange={(event) => setQuality(Number(event.target.value))}
+                    onPointerUp={() => inbox.setRecipe({ quality })}
+                    onKeyUp={() => inbox.setRecipe({ quality })}
+                  />
+                  <output>{quality}</output>
+                  <span className="nx-ends">
+                    <span>{t('inbox.qualityLow')}</span>
+                    <span>{t('inbox.qualityHigh')}</span>
+                  </span>
+                </div>
+              </div>
+              <div className="nx-tool" data-open={menu === 'size' || undefined}>
+                <button
+                  type="button"
+                  className="nx-chip"
+                  aria-expanded={menu === 'size'}
+                  onClick={() => toggle('size')}
+                >
+                  <small>{t('inbox.size')}</small>
+                  <span className="nx-val" data-of="size">
+                    {recipe.maxSide
+                      ? `≤ ${recipe.maxSide} px`
+                      : recipe.scale === 100
+                        ? t('inbox.sizeOriginal')
+                        : `${recipe.scale}%`}
+                    {recipe.targetBytes ? ` · ≤ ${sizeLabel(recipe.targetBytes)}` : ''}
+                  </span>
+                </button>
+                <div className="nx-pop nx-spop">
+                  <span className="nx-lab">{t('inbox.scale')}</span>
+                  <div className="nx-seg" role="group">
+                    {SCALES.map((scale) => (
+                      <button
+                        key={scale}
+                        type="button"
+                        aria-pressed={!recipe.maxSide && scale === recipe.scale}
+                        onClick={() => inbox.setRecipe({ scale, maxSide: null })}
+                      >
+                        {scale === 100 ? t('inbox.sizeOriginal') : `${scale}%`}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="nx-row">
+                    <span>{t('inbox.maxSide')}</span>
+                    <NumberField
+                      value={recipe.maxSide}
+                      min={16}
+                      max={16384}
+                      label={t('inbox.maxSide')}
+                      placeholder={t('inbox.maxSideAny')}
+                      onCommit={(maxSide) => inbox.setRecipe({ maxSide, scale: 100 })}
+                    />
+                    <span>px</span>
+                  </label>
+                  <span className="nx-lab">{t('inbox.limit')}</span>
+                  <div className="nx-seg" role="group">
+                    {LIMITS.map((bytes) => (
+                      <button
+                        key={bytes ?? 0}
+                        type="button"
+                        aria-pressed={bytes === recipe.targetBytes}
+                        disabled={lossless && bytes !== null}
+                        onClick={() => inbox.setRecipe({ targetBytes: bytes })}
+                      >
+                        {bytes ? sizeLabel(bytes) : t('inbox.noLimit')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+          {hasLive && (
+            <div className="nx-tool" data-open={menu === 'live' || undefined}>
+              <button
+                type="button"
+                className="nx-chip"
+                aria-expanded={menu === 'live'}
+                onClick={() => toggle('live')}
+              >
+                <small>{t('inbox.kind.live')}</small>
+                <span className="nx-val">{t(`inbox.live.${recipe.liveBecomes}`)}</span>
+              </button>
+              <div className="nx-pop nx-spop">
+                <span className="nx-lab">{t('inbox.liveOutput')}</span>
+                <div className="nx-seg" role="group">
+                  {(['files', 'motion'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={mode === recipe.liveBecomes}
+                      onClick={() => inbox.setRecipe({ liveBecomes: mode })}
+                    >
+                      {t(`inbox.live.${mode}`)}
+                    </button>
+                  ))}
+                </div>
+                <span className="nx-lab">{t('inbox.liveVideo')}</span>
+                <div className="nx-seg" role="group">
+                  {LIVE_VIDEO.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      aria-pressed={preset === recipe.liveVideo}
+                      onClick={() => inbox.setRecipe({ liveVideo: preset })}
+                    >
+                      {t(`inbox.video.${preset}`)}
+                    </button>
+                  ))}
+                </div>
+                <span className="nx-lab">{t('inbox.liveFps')}</span>
+                <div className="nx-seg" role="group">
+                  {(['source', '30'] as const).map((fps) => (
+                    <button
+                      key={fps}
+                      type="button"
+                      aria-pressed={fps === recipe.liveFps}
+                      onClick={() => inbox.setRecipe({ liveFps: fps })}
+                    >
+                      {fps === 'source' ? t('inbox.fpsSource') : '30 fps'}
+                    </button>
+                  ))}
+                </div>
+                <span className="nx-lab">{t('inbox.liveSound')}</span>
+                <div className="nx-seg" role="group">
+                  {[true, false].map((sound) => (
+                    <button
+                      key={String(sound)}
+                      type="button"
+                      aria-pressed={sound === recipe.liveSound}
+                      onClick={() => inbox.setRecipe({ liveSound: sound })}
+                    >
+                      {t(sound ? 'inbox.soundKeep' : 'inbox.soundRemove')}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="nx-tool" data-open={menu === 'quality' || undefined}>
-            <button
-              type="button"
-              className="nx-chip"
-              aria-expanded={menu === 'quality'}
-              disabled={lossless}
-              onClick={() => toggle('quality')}
-            >
-              <small>{t('inbox.quality')}</small>
-              <span className="nx-val" data-of="quality">
-                {lossless ? '—' : quality}
-              </span>
-            </button>
-            <div className="nx-pop nx-qpop">
-              <input
-                className="nx-slide"
-                type="range"
-                min={1}
-                max={100}
-                value={quality}
-                aria-label={t('inbox.quality')}
-                style={{ '--pos': `${quality}%` } as React.CSSProperties}
-                onChange={(event) => setQuality(Number(event.target.value))}
-                onPointerUp={() => inbox.setRecipe({ quality })}
-                onKeyUp={() => inbox.setRecipe({ quality })}
-              />
-              <output>{quality}</output>
-              <span className="nx-ends">
-                <span>{t('inbox.qualityLow')}</span>
-                <span>{t('inbox.qualityHigh')}</span>
-              </span>
-            </div>
-          </div>
-          <div className="nx-tool" data-open={menu === 'size' || undefined}>
-            <button
-              type="button"
-              className="nx-chip"
-              aria-expanded={menu === 'size'}
-              onClick={() => toggle('size')}
-            >
-              <small>{t('inbox.size')}</small>
-              <span className="nx-val" data-of="size">
-                {recipe.maxSide
-                  ? `≤ ${recipe.maxSide} px`
-                  : recipe.scale === 100
-                    ? t('inbox.sizeOriginal')
-                    : `${recipe.scale}%`}
-                {recipe.targetBytes ? ` · ≤ ${sizeLabel(recipe.targetBytes)}` : ''}
-              </span>
-            </button>
-            <div className="nx-pop nx-spop">
-              <span className="nx-lab">{t('inbox.scale')}</span>
-              <div className="nx-seg" role="group">
-                {SCALES.map((scale) => (
-                  <button
-                    key={scale}
-                    type="button"
-                    aria-pressed={!recipe.maxSide && scale === recipe.scale}
-                    onClick={() => inbox.setRecipe({ scale, maxSide: null })}
-                  >
-                    {scale === 100 ? t('inbox.sizeOriginal') : `${scale}%`}
-                  </button>
-                ))}
-              </div>
-              <label className="nx-row">
-                <span>{t('inbox.maxSide')}</span>
-                <NumberField
-                  value={recipe.maxSide}
-                  min={16}
-                  max={16384}
-                  label={t('inbox.maxSide')}
-                  placeholder={t('inbox.maxSideAny')}
-                  onCommit={(maxSide) => inbox.setRecipe({ maxSide, scale: 100 })}
-                />
-                <span>px</span>
-              </label>
-              <span className="nx-lab">{t('inbox.limit')}</span>
-              <div className="nx-seg" role="group">
-                {LIMITS.map((bytes) => (
-                  <button
-                    key={bytes ?? 0}
-                    type="button"
-                    aria-pressed={bytes === recipe.targetBytes}
-                    disabled={lossless && bytes !== null}
-                    onClick={() => inbox.setRecipe({ targetBytes: bytes })}
-                  >
-                    {bytes ? sizeLabel(bytes) : t('inbox.noLimit')}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          )}
           <span className="nx-sep" />
           <button type="button" className="nx-chip" onClick={() => picker.current?.click()}>
             {t('inbox.add')}
@@ -1038,7 +1142,17 @@ export default function Inbox() {
         />
       )}
       <UpdateNotice />
-      {dragging && <div className="nx-drop">{t('inbox.dropHere')}</div>}
+      {dragging && (
+        <>
+          <Halo />
+          <div className="nx-drop">
+            <svg aria-hidden="true">
+              <rect x="1" y="1" rx="21" />
+            </svg>
+            {items.length > 0 && <span>{t('inbox.dropHere')}</span>}
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -17,7 +17,7 @@ From the repository root, run the existing media acceptance harness:
 PICFORGE_SAMPLE_ANDROID="$PWD/sample/android/1450.jpg" \
 PICFORGE_SAMPLE_IOS_HEIC="$PWD/sample/ios/IMG_1539.HEIC" \
 PICFORGE_SAMPLE_IOS_MOV="$PWD/sample/ios/IMG_1539.MOV" \
-pnpm test:browser
+pnpm test:ui
 ```
 
 The harness needs the installed Playwright browser, ffprobe and the supporting

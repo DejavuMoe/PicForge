@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'react';
 import { useFileStore } from '../stores/fileStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { createAutoCompressController } from './autoCompressController';
-import { getPool } from './processingPool';
+import { getPool } from '@pic-forge/core/processingPool';
 
 export { getPool };
 

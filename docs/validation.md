@@ -100,10 +100,13 @@ runtime; a standalone successful conversion is insufficient. See the
 
 ## CI and publication
 
-[test-then-publish.yml](../.woodpecker/test-then-publish.yml) runs on `master` pushes.
-It installs with the frozen lockfile, runs the core gates, verifies site output and
-executes `sh scripts/test-publish-site.sh packages/app/dist`. The final step publishes
-that exact shared-workspace `dist/`; it is the only step mounting `/deploy`.
+[test.yml](../.woodpecker/test.yml) runs on `master` pushes on the `oracle-toronto`
+agent. It installs with the frozen lockfile, runs the core gates, verifies site output
+and executes `sh scripts/test-publish-site.sh packages/app/dist`.
+[publish.yml](../.woodpecker/publish.yml) runs after it succeeds, on the web host: it
+installs from the same lockfile, builds, verifies the output and publishes that
+`dist/` in its final step, the only one mounting `/deploy`. The two agents share no
+workspace, so the gates and the publication use separate builds of one commit.
 
 The publishing test uses a temporary destination. Actual publication uses
 `scripts/publish-site.sh` with directory constraints, checksums, locking, stale-run

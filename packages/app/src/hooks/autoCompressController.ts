@@ -10,73 +10,38 @@
  * The React hook is a thin subscriber around this controller.
  */
 
-import { inspectAnimation, resolveResizeGeometry, type ImageEngine } from '@pic-forge/worker';
+import {
+  CompressError,
+  compressImage,
+  defaultCompressDeps,
+  type CompressDeps,
+} from '@pic-forge/core/compress';
 import type { CompressSettings } from '@pic-forge/codecs';
 import { useFileStore } from '../stores/fileStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { FORMAT_OPTIONS, type ImageFile } from '../types';
+import type { ImageFile } from '../types';
 import { getEffectiveSettings, getSettingsHash } from '../utils/settingsUtils';
 import {
   classifyImageError,
-  getImageSafetyLimits,
   getMainPipelineConcurrency,
   isPermanentImageError,
-  readImageDimensions,
-  validateImageDimensions,
-  validateImageTarget,
-  type ImageDimensions,
 } from '@pic-forge/core/processingGuards';
-import {
-  estimateAnimationCost,
-  estimateCompressionCost,
-  getProcessingBudget,
-  type ResourceBudget,
-} from '@pic-forge/core/resourceBudget';
-import { abortAllProcessing, imageProcessor } from './processingPool';
+import { abortAllProcessing } from '@pic-forge/core/processingPool';
 
 export const AUTO_COMPRESS_DEBOUNCE_MS = 300;
 const MAX_RETRIES = 2;
 
-export interface AutoCompressDeps {
-  processImage: ImageEngine['process'];
-  readImageDimensions: typeof readImageDimensions;
-  validateImageDimensions: typeof validateImageDimensions;
-  validateImageTarget: typeof validateImageTarget;
-  getImageSafetyLimits: typeof getImageSafetyLimits;
+export interface AutoCompressDeps extends CompressDeps {
   getMainPipelineConcurrency: typeof getMainPipelineConcurrency;
   isPermanentImageError: typeof isPermanentImageError;
-  estimateTaskCost: typeof estimateTaskCost;
-  getBudget: () => ResourceBudget;
   debounceMs: number;
   maxRetries: number;
 }
 
-/** Estimated peak bytes of one task, from normalized source dimensions and its settings. */
-export async function estimateTaskCost(
-  file: File,
-  dimensions: ImageDimensions,
-  settings: CompressSettings,
-): Promise<number> {
-  const geometry = settings.resize?.enabled
-    ? resolveResizeGeometry(dimensions.width, dimensions.height, settings.resize)
-    : { targetWidth: dimensions.width, targetHeight: dimensions.height };
-  const target = { width: geometry.targetWidth, height: geometry.targetHeight };
-  const animation = await inspectAnimation(file).catch(() => null);
-  return animation
-    ? estimateAnimationCost(file.size, target)
-    : estimateCompressionCost(dimensions, target, settings.outputFormat);
-}
-
 const defaultDeps: AutoCompressDeps = {
-  processImage: imageProcessor.process,
-  readImageDimensions,
-  validateImageDimensions,
-  validateImageTarget,
-  getImageSafetyLimits,
+  ...defaultCompressDeps,
   getMainPipelineConcurrency,
   isPermanentImageError,
-  estimateTaskCost,
-  getBudget: getProcessingBudget,
   debounceMs: AUTO_COMPRESS_DEBOUNCE_MS,
   maxRetries: MAX_RETRIES,
 };
@@ -138,73 +103,6 @@ export function createAutoCompressController(partialDeps: Partial<AutoCompressDe
     }
   }
 
-  async function processFile(
-    fileId: string,
-    source: Blob,
-    settings: CompressSettings,
-    settingsHash: string,
-    epoch: number,
-    cost: number,
-  ): Promise<void> {
-    if (!isTaskCurrent(fileId, epoch, settingsHash)) return;
-
-    const abort = new AbortController();
-    const unsubscribe = useFileStore.subscribe(() => {
-      if (!isTaskCurrent(fileId, epoch, settingsHash)) abort.abort();
-    });
-    let release: (() => void) | undefined;
-    try {
-      release = await deps.getBudget().acquire(cost, abort.signal);
-      if (!isTaskCurrent(fileId, epoch, settingsHash)) return;
-      const result = await deps.processImage(
-        {
-          id: fileId,
-          source,
-          settings,
-          onProgress: (progress) => {
-            if (!isTaskCurrent(fileId, epoch, settingsHash)) return;
-            useFileStore.getState().updateFile(fileId, { status: 'processing', progress });
-          },
-        },
-        abort.signal,
-      );
-      if (!isTaskCurrent(fileId, epoch, settingsHash)) return;
-      const mime =
-        FORMAT_OPTIONS.find((f) => f.value === settings.outputFormat)?.mimeType ??
-        'application/octet-stream';
-      const blob = new Blob([result.buffer], { type: mime });
-      const resultUrl = URL.createObjectURL(blob);
-      useFileStore.getState().updateFile(fileId, {
-        status: 'done',
-        progress: 100,
-        lastProcessedSettingsHash: settingsHash,
-        result: { blob, size: result.outputSize, previewUrl: resultUrl },
-        outputMeta: {
-          originalWidth: result.originalWidth,
-          originalHeight: result.originalHeight,
-          outputWidth: result.width,
-          outputHeight: result.height,
-          settingsHash,
-        },
-      });
-    } catch (error) {
-      if (!isTaskCurrent(fileId, epoch, settingsHash)) return;
-      if (error instanceof Error && error.name === 'AbortError') {
-        useFileStore.getState().updateFile(fileId, {
-          status: 'cancelled',
-          progress: 0,
-          error: undefined,
-          errorClass: undefined,
-        });
-        return;
-      }
-      throw error;
-    } finally {
-      release?.();
-      unsubscribe();
-    }
-  }
-
   function setError(id: string, error: string, errorClass: ImageFile['errorClass']) {
     useFileStore.getState().updateFile(id, { status: 'error', progress: 0, error, errorClass });
   }
@@ -217,51 +115,75 @@ export function createAutoCompressController(partialDeps: Partial<AutoCompressDe
     const current = useFileStore.getState().getFile(id);
     if (!current || (current.status !== 'pending' && current.status !== 'error')) return;
 
-    const settings = getEffectiveSettings(current, useSettingsStore.getState().settings);
+    const settings: CompressSettings = getEffectiveSettings(
+      current,
+      useSettingsStore.getState().settings,
+    );
     const settingsHash = getSettingsHash(settings);
     const epoch = current.taskEpoch ?? 0;
     started.set(id, epoch);
     inFlight.add(id);
-    let phase: 'preflight' | 'process' = 'preflight';
+
+    // The task is abandoned as soon as it stops being the file's current one: a
+    // newer epoch, changed settings, cancellation, removal or a superseded run.
+    const isCurrent = () => isTaskCurrent(id, epoch, settingsHash);
+    const abort = new AbortController();
+    const watch = () => {
+      if (batchGeneration !== runGeneration || !isCurrent()) abort.abort();
+    };
+    const unsubscribe = [useFileStore.subscribe(watch), useSettingsStore.subscribe(watch)];
 
     try {
-      const dimensions = await deps.readImageDimensions(current.file);
-      if (batchGeneration !== runGeneration || !isTaskCurrent(id, epoch, settingsHash)) return;
-
-      const limits = deps.getImageSafetyLimits();
-      const dimensionError = deps.validateImageDimensions(dimensions, limits);
-      if (dimensionError) {
-        retryCount.set(id, deps.maxRetries);
-        setError(id, dimensionError, 'input');
-        return;
+      const result = await compressImage(
+        {
+          id,
+          file: current.file,
+          settings,
+          signal: abort.signal,
+          onProgress: (progress) => {
+            if (!isCurrent()) return;
+            useFileStore.getState().updateFile(id, { status: 'processing', progress });
+          },
+        },
+        deps,
+      );
+      if (batchGeneration !== runGeneration || !isCurrent()) return;
+      useFileStore.getState().updateFile(id, {
+        status: 'done',
+        progress: 100,
+        lastProcessedSettingsHash: settingsHash,
+        result: {
+          blob: result.blob,
+          size: result.size,
+          previewUrl: URL.createObjectURL(result.blob),
+        },
+        outputMeta: {
+          originalWidth: result.originalWidth,
+          originalHeight: result.originalHeight,
+          outputWidth: result.width,
+          outputHeight: result.height,
+          settingsHash,
+        },
+      });
+      retryCount.delete(id);
+    } catch (error) {
+      if (!isCurrent()) return;
+      if (error instanceof CompressError) {
+        if (error.rejected) retryCount.set(id, deps.maxRetries);
+        setError(id, error.message, error.errorClass);
+      } else if (error instanceof Error && error.name === 'AbortError') {
+        useFileStore.getState().updateFile(id, {
+          status: 'cancelled',
+          progress: 0,
+          error: undefined,
+          errorClass: undefined,
+        });
+      } else {
+        const message = error instanceof Error ? error.message : String(error);
+        setError(id, message, classifyImageError(message));
       }
-
-      const targetError = deps.validateImageTarget(dimensions, settings.resize, limits);
-      if (targetError) {
-        retryCount.set(id, deps.maxRetries);
-        setError(id, targetError, classifyImageError(targetError));
-        return;
-      }
-
-      const stillCurrent = useFileStore.getState().getFile(id);
-      if (
-        !stillCurrent ||
-        (stillCurrent.status !== 'pending' && stillCurrent.status !== 'error') ||
-        (stillCurrent.taskEpoch ?? 0) !== epoch
-      ) {
-        return;
-      }
-
-      const cost = await deps.estimateTaskCost(current.file, dimensions, settings);
-      phase = 'process';
-      await processFile(id, current.file, settings, settingsHash, epoch, cost);
-      const processed = useFileStore.getState().getFile(id);
-      if (processed?.status === 'done') retryCount.delete(id);
-    } catch (err) {
-      if (!isTaskCurrent(id, epoch, settingsHash)) return;
-      const message = err instanceof Error ? err.message : String(err);
-      setError(id, message, classifyImageError(message, phase));
     } finally {
+      for (const stop of unsubscribe) stop();
       inFlight.delete(id);
       if (deferred.delete(id)) schedule();
     }
@@ -338,9 +260,11 @@ export function createAutoCompressController(partialDeps: Partial<AutoCompressDe
   }
 
   function schedule(): void {
-    const pendingFiles = useFileStore.getState().files.filter((file) =>
-      isAutoCompressCandidate(file, retryCount, deps.maxRetries, deps.isPermanentImageError),
-    );
+    const pendingFiles = useFileStore
+      .getState()
+      .files.filter((file) =>
+        isAutoCompressCandidate(file, retryCount, deps.maxRetries, deps.isPermanentImageError),
+      );
     if (pendingFiles.length === 0) return;
 
     if (processing) {

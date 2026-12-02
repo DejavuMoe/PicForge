@@ -8,7 +8,7 @@ import {
   isAutoCompressCandidate,
   type AutoCompressDeps as ControllerDeps,
 } from './autoCompressController';
-import { setPoolForTests, getPool as defaultGetPool } from './processingPool';
+import { setPoolForTests, getPool as defaultGetPool } from '@pic-forge/core/processingPool';
 import { PERMANENT_IMAGE_ERROR_PREFIX, isPermanentImageError } from '@pic-forge/core/processingGuards';
 import { ResourceBudget } from '@pic-forge/core/resourceBudget';
 

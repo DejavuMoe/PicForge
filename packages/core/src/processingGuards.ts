@@ -9,6 +9,8 @@ import {
   validateResizeTarget,
 } from '@pic-forge/worker';
 import type { ResizeOptions } from '@pic-forge/codecs';
+import { readHeifInfo } from './motion/heif';
+import { isHeic } from './motion/heicDecode';
 
 export { PERMANENT_IMAGE_ERROR_PREFIX };
 
@@ -138,6 +140,8 @@ export function classifyImageError(
     const detail = error.slice(PERMANENT_IMAGE_ERROR_PREFIX.length);
     return SETTINGS_LIMIT_DETAILS.some((prefix) => detail.startsWith(prefix)) ? 'settings' : 'input';
   }
+  // A HEIC source that cannot be decoded, is too large or has an unconvertible profile.
+  if (error.startsWith('HEIC: ')) return 'input';
   if (error.startsWith('Animation: ')) {
     const code = error.slice('Animation: '.length);
     if (code === 'format' || code === 'settings') return 'settings';
@@ -163,6 +167,12 @@ export function isPermanentImageError(error?: string): boolean {
 export async function readImageDimensions(file: File): Promise<ImageDimensions> {
   const animation = await inspectAnimation(file);
   if (animation) return { width: animation.width, height: animation.height };
+  if (await isHeic(file)) {
+    // Most browsers cannot load HEIC into an <img>; read the declared display size.
+    const display = readHeifInfo(new Uint8Array(await file.arrayBuffer()))?.display;
+    if (!display) throw new Error('HEIC: invalidHeic');
+    return display;
+  }
   const url = URL.createObjectURL(file);
 
   try {

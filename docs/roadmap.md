@@ -19,8 +19,8 @@ code and the other documents describe its outcome.
   and yields progress events and output files; it owns scheduling, the resource
   budget, cancellation, epochs and fallback and has no DOM/React dependency.
   `engines` are codec adapters. `app` is one client of `core`.
-- **Headless interface.** An in-page API (`window.picforge.run(job)`) and WebMCP
-  tool registration behind capability detection. Both are clients of the same job
+- **Headless interface.** The in-page API ([`window.picforge`](headless-api.md))
+  exists; WebMCP tool registration behind capability detection follows. Both are clients of the same job
   description as the interface. A static site offers no HTTP API.
 - **Interface model.** One inbox replaces the three tool tabs: each item offers
   the operations its file type supports, with a default per type.
@@ -53,18 +53,19 @@ code and the other documents describe its outcome.
 
 | Feature | Notes |
 | --- | --- |
-| Motion Photo synthesis | JPG + MP4 → Google Motion Photo; iOS Live Photo → Android Motion Photo. One direction only: a web page cannot save a paired Live Photo into the iOS library. |
-| Target-size compression | Search quality for a byte budget. |
-| HEIC/AVIF input for compression | Reuses the pinned libheif decoder. |
+| Motion Photo synthesis | `motion.compose` in `core` and the headless API joins a JPEG and an MP4; iOS Live Photo → Motion Photo is `live.convert` then `motion.compose`. Open: acceptance in a phone gallery on a real device, a single combined operation and the interface. One direction only: a web page cannot save a paired Live Photo into the iOS library. |
+| Target-size compression | In `core` and the headless API (`targetBytes`); the interface follows with the inbox. |
+| HEIC input for compression | In `core` and the headless API; the interface follows with the inbox. AVIF input already decodes in the browser. |
 | Metadata | View EXIF/GPS/ICC; selective retention instead of stripping everything. |
 | PWA integration | Share target, file handling, directory output. |
 
 ## Phases
 
 0. **Baseline.** Baseline commit and this document.
-1. **Core.** Job description and event model; move scheduling, budget and
-   fallback out of React. The existing interface runs on the new `core` and the
-   existing tests keep passing. The in-page API follows from this step.
+1. **Core.** Done: engines, single-image compression, the job contract, the
+   in-page API and the session queue (`core/session.ts`) live in `core`. The
+   current interface keeps its own compression scheduler until the unified inbox
+   replaces it; that scheduler is not ported.
 2. **Parallel tracks**, once the contract is stable:
    - design: directions → choice → design system;
    - platform: isolation and threading measurements, OPFS, slim FFmpeg, resize comparison;

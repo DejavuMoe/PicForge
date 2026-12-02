@@ -7,8 +7,13 @@ import { Workspace } from '../../components/workbench/Workspace';
 import { useInbox } from '../../hooks/useInbox';
 import { useImageNavigation, showImage, forgetImage } from '../../hooks/useImageNavigation';
 import { readLivePhotoIdentifier } from '@pic-forge/core/motion/appleIdentifier';
-import { defaultMotionSettings, groupMedia, type MotionSettings } from '@pic-forge/core/motion/media';
-import { processMedia } from '@pic-forge/core/motion/processor';
+import {
+  defaultMotionSettings,
+  groupMedia,
+  type MediaOutput,
+  type MotionSettings,
+} from '@pic-forge/core/motion/media';
+import { JobError, runJob } from '@pic-forge/core/job';
 import {
   itemOutput,
   summarizeMotionBatch,
@@ -111,16 +116,29 @@ export default function MotionWorkspace({
         if (item.issue || jobs[item.id]?.status === 'done') continue;
         setJob(item.id, { status: 'processing', progress: 0 });
         try {
-          const output = await processMedia(item, android, settings, current.signal, (progress) => {
-            if (!current.signal.aborted) setJob(item.id, { status: 'processing', progress });
-          });
+          const result = await runJob(
+            {
+              operation: android ? { type: 'motion.extract' } : { type: 'live.convert', settings },
+              inputs: [item.image, item.video].filter((file) => file !== undefined),
+            },
+            {
+              signal: current.signal,
+              onProgress: (ratio) => {
+                if (!current.signal.aborted)
+                  setJob(item.id, { status: 'processing', progress: ratio * 100 });
+              },
+            },
+          );
           current.signal.throwIfAborted();
+          const blob = (role: 'still' | 'video') =>
+            result.outputs.find((output) => output.role === role)?.blob;
+          const output: MediaOutput = { image: blob('still'), video: blob('video') };
           setJob(item.id, { status: 'done', output });
         } catch (error) {
           const key = current.signal.aborted
             ? 'cancelled'
-            : error instanceof Error
-              ? error.message
+            : error instanceof JobError
+              ? error.code
               : 'engineFailed';
           if (!current.signal.aborted) console.warn(`[PicForge] ${item.name} failed`, error);
           setJob(item.id, { status: 'error', error: key });

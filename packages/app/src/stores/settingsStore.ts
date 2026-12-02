@@ -7,6 +7,7 @@
 
 import { create } from 'zustand';
 import type { CompressSettings, OutputFormat } from '@pic-forge/codecs';
+import { defaultCompressSettings } from '@pic-forge/core/settings';
 import { useFileStore } from './fileStore';
 import {
   cloneSettings,
@@ -25,19 +26,7 @@ interface SettingsStore {
   resetToDefaults: () => void;
 }
 
-const defaultSettings: CompressSettings = {
-  outputFormat: 'mozjpeg',
-  quality: 75,
-  resize: {
-    enabled: false,
-    mode: 'absolute',
-    maxWidth: 1920,
-    maxHeight: 1080,
-    percentage: 50,
-    method: 'contain',
-  },
-  advanced: {},
-};
+const defaultSettings = defaultCompressSettings;
 
 /** Invalidate in-flight global work and restore a matching previous result when possible */
 function triggerRecompression() {

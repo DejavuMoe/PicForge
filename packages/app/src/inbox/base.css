@@ -8,13 +8,20 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+/* The canvas of each theme; mirrors --nx-canvas and CANVAS in contexts/ThemeContext.tsx. */
 body {
   min-width: 320px;
   margin: 0;
-  background: #f2f1ed;
+  background: #f5f6f4;
+}
+/* Before the page has chosen a theme, the system's leads. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-pf-theme]) body {
+    background: #0a0b0b;
+  }
 }
 :root[data-pf-theme='dark'] body {
-  background: #161614;
+  background: #0a0b0b;
 }
 h1,
 h2,

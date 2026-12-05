@@ -112,9 +112,10 @@ export function drawRefinement(
   draw(level, y, height);
   draw(level + 1, 0, y);
   if (y > 0 && y < height && level < levels.length) {
-    // The line does not paint white: it brightens what is under it.
+    // The line does not paint a colour: it brightens what is under it, leaning
+    // towards the accent, so it reads on shadows and highlights alike.
     context.globalCompositeOperation = 'lighter';
-    context.fillStyle = 'rgb(60 60 60)';
+    context.fillStyle = 'rgb(54 66 14)';
     context.fillRect(0, y - 1, width, 2);
     context.globalCompositeOperation = 'source-over';
   }

@@ -14,6 +14,11 @@ export interface ThemeColors {
   setColorMode: (mode: ColorMode) => void;
   toggleColorMode: () => void;
 }
+/**
+ * The canvas of each theme, for the browser chrome. Mirrors --nx-canvas in
+ * inbox/inbox.css and the body background in inbox/base.css.
+ */
+export const CANVAS: Record<ColorMode, string> = { light: '#f5f6f4', dark: '#0a0b0b' };
 export const ThemeContext = createContext<ThemeColors>({
   colorMode: 'dark',
   setColorMode: () => undefined,
@@ -28,11 +33,21 @@ function storedMode(): ColorMode | null {
     return null;
   }
 }
+function systemMode(): ColorMode {
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function applyMode(mode: ColorMode) {
+  document.documentElement.dataset.pfTheme = mode;
+  document.documentElement.style.colorScheme = mode;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CANVAS[mode]);
+}
+/** Sets the document's theme before React renders, from the stored choice or the system. */
+export function applyInitialTheme() {
+  applyMode(storedMode() ?? systemMode());
+}
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreference] = useState<ColorMode | null>(storedMode);
-  const [system, setSystem] = useState<ColorMode>(() =>
-    matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
-  );
+  const [system, setSystem] = useState<ColorMode>(systemMode);
   // The system setting leads until the visitor chooses for themselves.
   const colorMode = preference ?? system;
   const setColorMode = useCallback((mode: ColorMode) => {
@@ -54,12 +69,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => query.removeEventListener('change', update);
   }, []);
   useLayoutEffect(() => {
-    document.documentElement.dataset.pfTheme = colorMode;
-    document.documentElement.style.colorScheme = colorMode;
-    document
-      .querySelector('meta[name="theme-color"]')
-      // Mirrors --pf-canvas in tokens.css for the browser chrome.
-      ?.setAttribute('content', colorMode === 'dark' ? '#171814' : '#f4f4ee');
+    applyMode(colorMode);
   }, [colorMode]);
   const value = useMemo(
     () => ({ colorMode, setColorMode, toggleColorMode }),

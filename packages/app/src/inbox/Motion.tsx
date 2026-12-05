@@ -29,12 +29,14 @@ async function prepareFor(element: HTMLCanvasElement, src: string) {
   }
   element.width = width;
   element.height = height;
+  // The one-bit levels are a positive print in both themes: shadows in the
+  // dither's ink, highlights on its paper.
   const prepared = prepareRefinement(
     picture,
     width,
     height,
-    colour(element, '--nx-ink'),
-    colour(element, '--nx-sunk'),
+    colour(element, '--nx-dither-ink'),
+    colour(element, '--nx-dither-paper'),
   );
   const context = element.getContext('2d')!;
   return (p: number) => drawRefinement(context, prepared, width, height, p);

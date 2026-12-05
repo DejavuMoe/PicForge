@@ -1,11 +1,8 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ThemeContext } from '../contexts/ThemeContext';
+import { CANVAS, ThemeContext } from '../contexts/ThemeContext';
 import { SUPPORTED_LANGUAGES, chooseLanguage } from '../i18n';
 import { SERVICE_WORKER_UPDATE_EVENT, applyServiceWorkerUpdate } from '../registerServiceWorker';
-
-/** Mirrors --nx-canvas so the browser chrome matches the board. */
-const CANVAS = { light: '#f2f1ed', dark: '#161614' };
 
 /** The mark: a p whose bowl is the ring of a live picture, with the result at its centre. */
 export function Mark() {
@@ -29,6 +26,7 @@ export function Preferences() {
   const theme = useContext(ThemeContext);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const language = i18n.resolvedLanguage ?? 'en';
 
   useEffect(() => {
@@ -44,7 +42,12 @@ export function Preferences() {
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
-    const escape = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      // Focus inside the menu would otherwise fall to the document when it closes.
+      if (root.current?.contains(document.activeElement)) trigger.current?.focus();
+    };
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', escape);
     return () => {
@@ -58,6 +61,7 @@ export function Preferences() {
       <div className="nx-tool nx-lang" data-open={open || undefined} ref={root}>
         <button
           type="button"
+          ref={trigger}
           className="nx-icon"
           aria-label={t('workbench.language')}
           aria-expanded={open}
@@ -79,6 +83,7 @@ export function Preferences() {
               onClick={() => {
                 void chooseLanguage(code);
                 setOpen(false);
+                trigger.current?.focus();
               }}
             >
               {label}
@@ -146,8 +151,8 @@ export function Footer() {
       <a href="https://blog.dejavu.moe/" target="_blank" rel="noreferrer">
         © 2026 DejavuMoe
       </a>
-      <span>
-        {t('inbox.local')} · v{__APP_VERSION__}
+      <span className="nx-here">
+        {t('inbox.local')} · <span className="nx-ver">v{__APP_VERSION__}</span>
       </span>
       <a href="https://sa.net/?ref=https://picforge.de" target="_blank" rel="noreferrer">
         {t('workbench.sponsor')}

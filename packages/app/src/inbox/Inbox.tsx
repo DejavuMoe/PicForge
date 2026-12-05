@@ -115,7 +115,7 @@ const ICONS = {
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
+    <svg className="nx-glyph" viewBox="0 0 20 20" aria-hidden="true">
       <path d={ICONS[name]} />
     </svg>
   );
@@ -285,8 +285,6 @@ function Compare({
       <div className="nx-cmp">
         <img src={before} alt="" />
         <img src={after} alt="" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
-        <span className="nx-tag nx-tag-l">{labels[0]}</span>
-        <span className="nx-tag nx-tag-r">{labels[1]}</span>
         <input
           type="range"
           min={0}
@@ -299,6 +297,9 @@ function Compare({
           <span className="nx-knob" />
         </span>
       </div>
+      {/* On the stage, not in the curtain: a narrow portrait would clip them. */}
+      <span className="nx-tag nx-tag-l">{labels[0]}</span>
+      <span className="nx-tag nx-tag-r">{labels[1]}</span>
       {modes}
     </>
   );
@@ -336,12 +337,15 @@ function Recorded({
   const { t } = useTranslation();
   const { make, model, lens, taken, exposureTime, fNumber, iso, focalLength, location } = summary;
   const camera = model && make && !model.startsWith(make) ? `${make} ${model}` : (model ?? make);
+  // A figure and its unit never part across lines.
   const exposure = [
     exposureTime &&
-      (exposureTime < 1 ? `1/${Math.round(1 / exposureTime)} s` : `${trim(exposureTime, 1)} s`),
+      (exposureTime < 1
+        ? `1/${Math.round(1 / exposureTime)}\u00a0s`
+        : `${trim(exposureTime, 1)}\u00a0s`),
     fNumber && `f/${trim(fNumber, 1)}`,
-    iso && `ISO ${iso}`,
-    focalLength && `${trim(focalLength, 1)} mm`,
+    iso && `ISO\u00a0${iso}`,
+    focalLength && `${trim(focalLength, 1)}\u00a0mm`,
   ].filter(Boolean);
   const rows: [string, string][] = [];
   if (camera) rows.push([t('inbox.exif.camera'), camera]);
@@ -557,11 +561,14 @@ function Detail({
           <div
             className="nx-big"
             data-tone={isLarger(item) ? 'larger' : item.state}
+            data-kind={item.kind}
             data-busy={busy || undefined}
           >
-            {item.shown && (item.kind === 'motion' || item.kind === 'pair')
-              ? formatFileSize(shownBytes(item))
-              : statusText(item)}
+            <b>
+              {item.shown && (item.kind === 'motion' || item.kind === 'pair')
+                ? formatFileSize(shownBytes(item))
+                : statusText(item)}
+            </b>
             <small>
               {busy
                 ? t(`inbox.state.${item.state}`)
@@ -573,6 +580,16 @@ function Detail({
                       ? t('inbox.joined')
                       : `${formatFileSize(item.bytes)} → ${formatFileSize(shownBytes(item))}`}
             </small>
+            {item.kind === 'image' && (
+              // The result against the original: the track is the source's size.
+              <span className="nx-meter" aria-hidden="true">
+                <i
+                  style={{
+                    transform: `scaleX(${item.shown ? Math.min(1, shownBytes(item) / Math.max(1, item.bytes)) : 0})`,
+                  }}
+                />
+              </span>
+            )}
           </div>
           {error && (
             <p className="nx-note" role="alert">
@@ -600,7 +617,7 @@ function Detail({
             </button>
           )}
           {item.kind === 'image' && (
-            <div>
+            <div className="nx-sec">
               <span className="nx-lab">
                 {t('inbox.itemFormat')}
                 {item.custom && (
@@ -628,7 +645,7 @@ function Detail({
             </div>
           )}
           {item.live && (
-            <div>
+            <div className="nx-sec">
               <span className="nx-lab">
                 {t('inbox.liveOutput')}
                 {item.liveOwn && (
@@ -656,7 +673,7 @@ function Detail({
             </div>
           )}
           {item.shown && (
-            <div>
+            <div className="nx-sec">
               {item.shown.outputs.map((output) => (
                 <div className="nx-file" key={output.role}>
                   <span className="nx-cut">{output.name}</span>
@@ -854,16 +871,24 @@ export default function Inbox() {
       <header className="nx-top">
         <b className="nx-brand">
           <Mark />
-          PicForge
+          <span>PicForge</span>
         </b>
         {items.length > 0 && (
-          <h1 className="nx-cut">
-            {t('inbox.count', { count: items.length })}
-            {busy ? (
-              <> · {t('inbox.working', { done: done.length, total: items.length })}</>
-            ) : (
-              saved > 0 && <strong> · {t('inbox.saved', { size: formatFileSize(saved) })}</strong>
-            )}
+          <h1 className="nx-read" data-state={busy ? 'busy' : saved > 0 ? 'saved' : undefined}>
+            <span className="nx-cut">
+              <span className="nx-read-count">{t('inbox.count', { count: items.length })}</span>
+              {busy ? (
+                <span className="nx-read-tail">
+                  · {t('inbox.working', { done: done.length, total: items.length })}
+                </span>
+              ) : (
+                saved > 0 && (
+                  <strong className="nx-read-tail">
+                    · {t('inbox.saved', { size: formatFileSize(saved) })}
+                  </strong>
+                )
+              )}
+            </span>
           </h1>
         )}
         {stalled > 0 && (
@@ -872,7 +897,6 @@ export default function Inbox() {
           </button>
         )}
         {items.length > 0 && <ClearButton count={items.length} />}
-        {items.length === 0 && <span className="nx-local">{t('inbox.local')}</span>}
         <Preferences />
       </header>
 
@@ -883,6 +907,13 @@ export default function Inbox() {
             data-over={dropLabel ? true : undefined}
             onClick={() => picker.current?.click()}
           >
+            {/* A viewfinder's corners: they close in on hover and lock on while a file is held over the page. */}
+            <span className="nx-reticle" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
             <span className="nx-zone-icon">
               <Icon name="add" />
             </span>
@@ -891,7 +922,13 @@ export default function Inbox() {
             <button type="button" className="nx-go">
               {t('inbox.choose')}
             </button>
-            <small>{t('inbox.formats')}</small>
+            <small className="nx-spec">
+              {t('inbox.formats')
+                .split('·')
+                .map((format) => (
+                  <span key={format}>{format.trim()}</span>
+                ))}
+            </small>
           </div>
           <Footer />
         </main>
@@ -978,7 +1015,8 @@ export default function Inbox() {
                     max={100}
                     value={quality}
                     aria-label={t('inbox.quality')}
-                    style={{ '--pos': `${quality}%` } as React.CSSProperties}
+                    // Where the thumb's centre sits along the track, 0 to 1.
+                    style={{ '--pos': (quality - 1) / 99 } as React.CSSProperties}
                     onChange={(event) => setQuality(Number(event.target.value))}
                     onPointerUp={() => inbox.setRecipe({ quality })}
                     onKeyUp={() => inbox.setRecipe({ quality })}
@@ -1119,7 +1157,8 @@ export default function Inbox() {
             </div>
           )}
           <span className="nx-sep" />
-          <button type="button" className="nx-chip" onClick={() => picker.current?.click()}>
+          <button type="button" className="nx-chip nx-add" onClick={() => picker.current?.click()}>
+            <Icon name="add" />
             {t('inbox.add')}
           </button>
           {/* Both labels are laid out, so the dock keeps its width when they swap. */}

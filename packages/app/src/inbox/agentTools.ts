@@ -290,12 +290,18 @@ export const agentTools: readonly Tool[] = [
   },
 ];
 
-/** Offer the tools where the browser supports it; the returned function withdraws them. */
-export function registerAgentTools(): () => void {
+/** The browser's WebMCP host, where it has one. */
+export function modelContext(): ModelContext | undefined {
   const context =
     (document as { modelContext?: ModelContext }).modelContext ??
     (navigator as { modelContext?: ModelContext }).modelContext;
-  if (typeof context?.registerTool !== 'function') return () => undefined;
+  return typeof context?.registerTool === 'function' ? context : undefined;
+}
+
+/** Offer the tools where the browser supports it; the returned function withdraws them. */
+export function registerAgentTools(): () => void {
+  const context = modelContext();
+  if (!context) return () => undefined;
   const controller = new AbortController();
   for (const tool of agentTools) {
     try {

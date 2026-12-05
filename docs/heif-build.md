@@ -60,9 +60,12 @@ pnpm build
 node scripts/verify-site-output.mjs packages/app/dist
 ```
 
-The existing `pnpm test:browser` checks stale native-version rejection and old
-cache eviction. The approved fixture paths in [sample/README.md](../sample/README.md)
-enable camera conversion, geometry/PTS, downloads and cached offline conversion.
+`pnpm test:heif` checks the asset gate and Git attributes. `pnpm test:ui`
+(`scripts/ui-inbox-check.mjs`, `scripts/headless-check.mjs`) against a production
+build covers the cached offline path, and the approved fixture paths in
+[sample/README.md](../sample/README.md) enable camera conversion and downloads.
+Stale native-version rejection and old cache eviction are not covered by an
+automated check; verify them by hand when the engine version changes.
 Keep all generated media temporary.
 
 ## Rebuild only when upgrading the decoder

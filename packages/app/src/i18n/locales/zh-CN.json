@@ -136,10 +136,44 @@
     "language": "语言",
     "photo": "照片",
     "video": "视频",
-    "sponsor": "Riven Cloud 赞助"
+    "sponsor": "服务器支持"
   },
   "preview": {
     "play": "播放",
     "pause": "暂停"
+  },
+  "agent": {
+    "open": "Agent API",
+    "title": "供智能体与脚本调用",
+    "lead": "在此页面中运行的程序同样可以使用 PicForge。处理仍在本设备上完成：不上传任何文件，也没有可调用的服务器。",
+    "webmcp": {
+      "title": "WebMCP 工具",
+      "available": "此浏览器已提供",
+      "missing": "此浏览器未提供",
+      "body": "浏览器中的智能体可以调用这些工具。工具调用只传递 JSON，不传递文件，因此工具处理的是已添加到这里的文件：请先添加文件。",
+      "tools": "已注册的工具"
+    },
+    "headless": {
+      "title": "Headless API",
+      "available": "当前页面可用",
+      "missing": "当前页面不可用",
+      "body": "脚本和浏览器自动化传入 File 对象并取回 Blob，所用引擎与界面相同。",
+      "inspect": "读取文件中相机记录的信息。",
+      "example": "示例",
+      "copy": "复制",
+      "copied": "已复制",
+      "docs": "在 GitHub 上查看完整参考"
+    },
+    "ops": {
+      "compress": "重新编码一张图片，可缩放，或压到指定大小以内。",
+      "motion": {
+        "extract": "将 Android 动态照片拆分为原始的 JPEG 与 MP4。",
+        "compose": "将 JPEG 与 MP4 合成为一张动态照片，不重新编码。"
+      },
+      "live": {
+        "convert": "将 iOS 实况照片转换为 JPEG 与 H.264 MP4。",
+        "motion": "将 iOS 实况照片转为一张动态照片。"
+      }
+    }
   }
 }

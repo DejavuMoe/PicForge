@@ -2,52 +2,63 @@
 
 # PicForge
 
-画像の圧縮、Android Motion Photo の分離、iOS Live Photos の変換をブラウザーで。ファイルを端末の外に送らずに使える、オープンソースの画像ツールです。
+画像の圧縮、Android Motion Photo の分離、iOS Live Photos の変換を、ひとつの画面で。ブラウザーで動き、ファイルを端末の外に送らずに使える、オープンソースの画像ツールです。
 
 [PicForge を開く](https://picforge.de) · [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md)
 
-![PicForge：元画像と圧縮後の比較、ファイル一覧、出力設定](../assets/readme/compression-ja.jpg)
+![PicForge のボード：処理済みの 10 枚の画像と削減率、バッチ設定を持つフローティングドック](../assets/readme/board-ja.jpg)
 
-*現在の画面で、プロジェクト付属の生成された砂丘画像を処理したものです。表示サイズはこの画像の実際の結果であり、一般的な圧縮性能を示す数値ではありません。*
+*現在の画面で、生成した風景画像（個人の写真は使っていません）を処理したものです。表示サイズはこれらの画像の実際の結果であり、一般的な圧縮性能を示す数値ではありません。*
 
-## 3つのツール
+## ひとつの受信箱
 
-| ツール | できること | 出力 |
+PicForge の画面はひとつだけです。ファイルをドロップ、貼り付け、選択するほか、インストールしたアプリで開いたり、共有したりできます。追加されたファイルはその場で種類が判別され、その種類に合った処理が実行されます。ツールやタブを選ぶ必要はありません。
+
+| 追加するもの | PicForge の処理 | 結果 |
 | --- | --- | --- |
-| **画像圧縮** | まとめて圧縮、形式変換、リサイズ。JPEG、PNG、WebP、AVIF、GIF、APNG、BMP、SVG を入力可能。ブラウザーのデコード対応が必要です。 | JPEG、WebP、PNG、AVIF。アニメーションは WebP のみ |
-| **Android Motion Photos** | 動画が末尾に付いた JPG を、元の写真と動画に分離。再エンコードは行いません。 | 元の JPG + MP4 |
-| **iOS Live Photos** | HEIC/HEIF と MOV を Apple の Live Photo 識別子で（識別子がない場合はファイル名で）ペアにし、共有しやすい形式へ変換。写真・動画の単独処理や、JPEG・MP4 の入力も可能。 | JPEG + H.264 MP4。音声は必要に応じて AAC で保存 |
+| **画像**：JPEG、PNG、WebP、AVIF、HEIC、GIF/APNG、BMP、SVG（ブラウザーのデコード対応による） | 圧縮、形式変換、必要に応じてリサイズ | JPEG、WebP、PNG、AVIF（アニメーションは WebP のみ） |
+| **iOS Live Photos**：HEIC/HEIF と MOV | Apple の Live Photo 識別子（なければファイル名）でペアにし、共有しやすい形式へ変換 | JPEG + H.264 MP4（AAC 音声は任意）、または Motion Photo 1 枚 |
+| **Android Motion Photo**：末尾に動画を含む JPG | 再エンコードせずに分離 | 元の JPG + MP4 |
+| **JPEG と MP4 のペア** | 再エンコードせずに結合 | Motion Photo 1 枚 |
 
-### 画像圧縮
-
-画像をドロップするか、クリップボードから貼り付けてください。ホーム画面のサンプルでも試せます。ファイルの追加や設定の変更に合わせて、自動で処理します。
-
-- スライダーや左右に並べた表示で比較し、拡大・全画面表示で細部を確認できます。
-- 全画像に共通の設定と、画像ごとの設定を使い分けられます。共通設定を変更しても、個別設定は上書きされません。
-- ピクセル数または割合でリサイズ。枠内に収める場合は縦横比を保ち、拡大しません。中央クロップは指定サイズを埋め、引き伸ばしは指定した幅と高さに合わせます。
-- PNG 出力は可逆圧縮です。品質スライダーは使いません。
-- GIF/APNG アニメーションは[アニメーション WebP](../animation-pipeline.md) に変換できます。アニメーションの JPEG/PNG/AVIF 出力は非対応で、選択すると設定エラーになります。最初のフレームだけを黙って出力することはありません。
-
-### Motion Photos と Live Photos
-
-元ファイルを追加し、一覧を確認してから一括処理を開始します。処理は1件ずつ進み、キャンセルと再試行ができます。写真と動画を並べて確認し、個別にダウンロードするか、完了した結果を一覧情報付きの ZIP にまとめられます。
-
-Android の分離では元のバイト列を保持します。iOS の変換では表示領域のクロップと回転を処理し、既定で動画の元のタイムスタンプを維持します。固定 30 fps も選べます。
+- **バッチ全体をひとつのドックで。** フローティングドックには、追加した種類に必要な設定だけが表示されます。画像は形式、品質、サイズ（割合または長辺）、ファイルサイズの上限、Live Photo は出力先、動画プリセット、フレームレート、音声です。設定を変えると、該当する種類だけが再処理され、処理中にボードの表示が動くことはありません。
+- **項目ごとの上書き。** 1 枚だけ別の形式にしたり、1 つの Live Photo の変換先を選んだりでき、いつでも受信箱の設定に戻せます。あとからバッチ設定を変えても、上書きは変わりません。
+- **暗室の比較。** 項目を開くと、分割線で元画像と結果を比べられます。100% に切り替えて押し続けると元画像を確認できます。矢印キーで項目を切り替えられます。
+- **カメラ情報。** Exif は既定で削除されます。位置情報を除いて残すか、すべて残すかを選べ、カメラが記録した内容を先に確認できます。
+- **すべて端末内で。** 結果は、1 ファイルのダウンロード、ZIP での一括ダウンロード、または（ブラウザーが対応していれば）選んだフォルダーへの保存まで、ブラウザーのメモリーに保持されます。GIF/APNG は[アニメーション WebP](../animation-pipeline.md)として書き出せます。ほかの形式を選ぶと、先頭フレームだけを黙って書き出すことはせず、設定エラーになります。
 
 <details>
-<summary>写真・動画ツールの画面を見る</summary>
+<summary>比較表示と空の画面を見る</summary>
 
-**Android Motion Photos**
+**暗室の比較**
 
-![Android Motion Photo から分離した写真と動画のプレビュー](../assets/readme/android-ja.jpg)
+![開いた項目：元画像と結果の間の分割線、削減率、この画像の形式、ダウンロード](../assets/readme/detail-ja.jpg)
 
-**iOS Live Photos**
+**ダークテーマの空の画面**
 
-![iOS Live Photos から変換した JPEG、MP4 と出力設定](../assets/readme/ios-ja.jpg)
+![ダークテーマの空の画面：ドロップ領域、対応形式、バージョンと Agent API ボタンのあるフッター](../assets/readme/empty-dark-ja.jpg)
 
-デモ用ファイルは同じ砂丘の生成画像から合成しています。実際の分離・変換結果ですが、カメラの互換性テストではありません。[画像の出典](../assets/readme/README.md)。
+画像はすべて生成したアート作品です。ボードの Motion Photo は、そのうちの 1 枚と生成した短い動画から作成しました。実際の処理結果であり、カメラ互換性のテストではありません。[画像の出典](../assets/readme/README.md)。
 
 </details>
+
+## AI エージェントとヘッドレス API
+
+このページはソフトウェア向けの入り口でもあります。どちらも画面と同じ処理を、ページ内の同じエンジンで実行します。何もアップロードされず、HTTP エンドポイントもありません。
+
+- **ヘッドレス・ブラウザー API：`window.picforge`。** スクリプトやブラウザーを操作するエージェントが `File` を渡し、`Blob` の出力を受け取ります。`operations` で利用できる操作を確認し、`run()` でジョブを実行（進捗とキャンセルに対応）、`inspect()` でカメラの記録を読み取ります。
+
+  ```js
+  const { outputs } = await window.picforge.run({
+    operation: { type: 'compress', settings: { outputFormat: 'webp', quality: 80 } },
+    inputs: [file], // File objects, for example from an <input type="file">
+  });
+  // outputs: [{ role, name, blob, width?, height? }]
+  ```
+
+- **WebMCP：`document.modelContext`。** ブラウザーが対応している場合、PicForge は 8 つのツール（`picforge_list`、`picforge_configure`、`picforge_set_item`、`picforge_wait`、`picforge_inspect`、`picforge_download`、`picforge_retry`、`picforge_remove`）を登録し、ブラウザー内蔵のエージェントが受信箱を操作できるようにします。ツール呼び出しで渡せるのは JSON のみでファイルは渡せないため、ツールは追加済みの項目に対して動作します。
+
+受信箱が空のとき、フッターの **Agent API** ボタンでページ内ガイドが開きます。ブラウザーでこの 2 つの入り口が使えるかを検出し、ツールと操作を一覧し、コピーできる例を示します。操作、設定、結果、エラーコードの詳細は [docs/headless-api.md](../headless-api.md) を参照してください。
 
 ## 処理の流れ
 
@@ -59,7 +70,7 @@ Android の分離では元のバイト列を保持します。iOS の変換で�
 | Android | 埋め込み MP4 の構造を検証し、元ファイルを JPG と MP4 のバイト範囲に分離。 |
 | iOS | Apple の Live Photo 識別子、なければ同名ファイルでペアリングします。結果を検証できる場合はブラウザ（Safari）、それ以外は libheif で HEIC をデコードし、対応する色プロファイルを sRGB に変換して MozJPEG でエンコードします。条件を満たす元のタイミングの動画は WebCodecs、PCM 音声は FFmpeg を使用。非対応・失敗時の動画変換と固定 30 fps は FFmpeg を使います。 |
 
-結果はダウンロードするまでブラウザーのメモリーに保存されます。ツールの切り替え、ホームへの移動、ブラウザーの戻る・進む操作では一覧を維持します。**ページの再読み込みや終了でファイルと結果は消えるため、先にダウンロードしてください。**
+結果はダウンロードするまでブラウザーのメモリーに保存されます。**ページの再読み込みや終了でファイルと結果は消えるため、先にダウンロードしてください。**
 
 ## 使う前に
 
@@ -88,12 +99,13 @@ pnpm dev
 
 | 部分 | 使用技術 |
 | --- | --- |
-| UI | React 19、TypeScript、Vite 8、通常の CSS |
-| 状態管理・翻訳 | Zustand、i18next |
+| UI | React 19、TypeScript、Vite 8、通常の CSS、Hanken Grotesk Variable |
+| 翻訳 | i18next（5 言語） |
+| 処理層 | `packages/core`：`createSession`（キュー、優先度、再試行、キャンセル）と `runJob`（JSON のジョブ → 出力ファイル） |
 | メディア処理 | Canvas、Web Workers、WebCodecs、WebAssembly、`@jsquash/*`、libheif、FFmpeg |
 | ダウンロード・オフライン | JSZip、Service Worker |
 
-`packages/app` に UI と写真・動画ツール、`packages/worker` に画像処理と Worker、`packages/codecs` にエンコーダーのアダプターと設定があります。画像圧縮には **Compat** エンジンを使用します。
+`packages/app` に受信箱の UI、`packages/core` にフレームワーク非依存の処理層（ジョブ、スケジューリング、Motion Photo / Live Photo とアニメーションのパイプライン）、`packages/worker` に画像処理と Worker、`packages/codecs` にエンコーダーのアダプターと設定があります。画像圧縮には **Compat** エンジンを使用します。
 
 変更後は次を実行してください。
 
@@ -106,7 +118,7 @@ pnpm test:build
 pnpm build
 ```
 
-開発・保守については[ドキュメント一覧](../README.md)、[アーキテクチャ](../architecture.md)、[検証ガイド](../validation.md)、[QA チェックリスト](../QA_CHECKLIST.md)、[UI 設計](../UI_DESIGN.md)を参照してください。Playwright WebKit の成功は、実際の Safari や iPhone での動作確認を意味しません。
+開発・保守については[ドキュメント一覧](../README.md)、[アーキテクチャ](../architecture.md)、[ヘッドレス API](../headless-api.md)、[検証ガイド](../validation.md)、[スクリーンショットの出典](../assets/readme/README.md)を参照してください。Playwright WebKit の成功は、実際の Safari や iPhone での動作確認を意味しません。
 
 不具合報告やパッチを歓迎します。ブラウザー、再現手順、ファイル形式、関連する設定を添えてください。Issue やコミットに私的な写真を含めず、個人情報を含まないサンプルで再現できると助かります。
 

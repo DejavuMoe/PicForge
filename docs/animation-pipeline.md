@@ -66,9 +66,8 @@ pnpm benchmark:animation
 动画语义脚本使用浏览器 ImageDecoder 独立校验 WebP 像素，并需要 ImageMagick 和原生 FFmpeg 生成 GIF，性能脚本还需要 Linux `ps`；全部合成输入/导出写入临时目录。
 `PICFORGE_QA_OUTPUT` 可指定语义测试产物目录。性能采集必须单独运行，不与重型测试并行。
 
-`pnpm test:browser` 包含真实生产页面的格式纠正、多帧下载、手机 ZIP、离线重载和再次转换。
-更改共享 FFmpeg 通道时加跑 `PICFORGE_SYNTHETIC_MEDIA=1 node scripts/browser-check.mjs`（复用刚构建的产物），
-验证 Motion/Live Photo 的取消/重试、逐帧时间、配对与下载。
+收件箱界面（添加文件、批量设置、取消/重试、离线重载）由 `pnpm test:ui` 覆盖；它不逐帧校验动画输出，动画语义以上述 `pnpm test:animation` 为准。
+更改共享 FFmpeg 通道时，两者都应针对刚构建的产物运行，并手动核对 Motion/Live Photo 的取消/重试、逐帧时间、配对与下载。
 
 现有单测涵盖容器边界、时间轴、无静态回退、设置映射、队列取消和错误恢复。
 语义检查要求浏览器支持 ImageDecoder；实际 Safari/iOS 的播放和转换兼容性需要实机验证。

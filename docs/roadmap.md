@@ -20,8 +20,10 @@ code and the other documents describe its outcome.
   budget, cancellation, epochs and fallback and has no DOM/React dependency.
   `engines` are codec adapters. `app` is one client of `core`.
 - **Headless interface.** The in-page API ([`window.picforge`](headless-api.md))
-  exists; WebMCP tool registration behind capability detection follows. Both are clients of the same job
-  description as the interface. A static site offers no HTTP API.
+  and the eight WebMCP tools (registered on `document.modelContext` where the
+  browser offers it) exist, and the footer's `Agent API` button opens an in-page
+  guide that detects both. All are clients of the same job description as the
+  interface. A static site offers no HTTP API.
 - **Interface model.** One inbox replaces the three tool tabs: each item offers
   the operations its file type supports, with a default per type.
 - **Visual design and brand.** Redesigned from scratch; the name and domain stay.
@@ -71,14 +73,14 @@ code and the other documents describe its outcome.
    - design: directions → choice → design system;
    - platform: isolation and threading measurements, OPFS, slim FFmpeg, resize comparison;
    - features: built and tested in `core` without an interface.
-3. **Interface.** The inbox is the interface since 0.40.0 and the previous one was removed in 0.42.0. Documents written for it (`docs/validation.md`, `docs/architecture.md`, `docs/animation-pipeline.md`, `docs/heif-build.md`, `docs/design/brand.md`, the READMEs and their screenshots) still mention `pnpm test:browser`, `scripts/browser-check.mjs` and the three tools in places and are to be brought in line; its media assertions (frame counts, PTS, colour tags against ffprobe) have no replacement yet. What the inbox does: files are classified into images,
+3. **Interface.** The inbox is the interface since 0.40.0 and the previous one was removed in 0.42.0. The documents, READMEs and screenshots describe it (0.46.0); its media assertions (frame counts, PTS, colour tags against ffprobe) have no replacement yet. What the inbox does: files are classified into images,
    Live Photos and Motion Photos, run through the core session and shown on the
    board with batch format, quality, dimensions (a percentage or a longest side)
    and a size limit, a per-image format, Live Photo to Motion Photo, comparison (a sliding divider, or actual size with the original held), per-card download and remove, Live Photo settings in the dock (target, video preset, frame rate, sound), joining a JPEG + MP4 pair,
    batch retry and downloads, plus language, theme, the update prompt and the
    footer. `scripts/ui-inbox-check.mjs` covers it, offline use included. Still
    open before it becomes the default: whether advanced encoder options return,
-   and the removal of the old interface. WebMCP tools are registered where the browser offers `document.modelContext` (an origin trial at the time of writing); they are checked through a stand-in host, not yet with a real agent.
+   and the removal of the old interface. WebMCP tools are registered where the browser offers `document.modelContext` (an origin trial at the time of writing); they are checked through a stand-in host, not yet with a real agent. The `Agent API` guide dialog (`AgentGuide.tsx`) reads both entry points from the running page and has no automated check yet.
 4. **Qualification.** Real devices, regenerated brand assets, 1.0.
 
 ## Cross-origin isolation

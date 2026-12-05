@@ -136,10 +136,44 @@
     "language": "言語",
     "photo": "写真",
     "video": "動画",
-    "sponsor": "スポンサー：Riven Cloud"
+    "sponsor": "インフラ提供"
   },
   "preview": {
     "play": "再生",
     "pause": "一時停止"
+  },
+  "agent": {
+    "open": "エージェント API",
+    "title": "エージェントとスクリプト向け",
+    "lead": "このページで動くプログラムからも PicForge を使えます。処理はこの端末内で行われ、ファイルはアップロードされません。呼び出すサーバーもありません。",
+    "webmcp": {
+      "title": "WebMCP ツール",
+      "available": "このブラウザで利用可能",
+      "missing": "このブラウザでは未提供",
+      "body": "ブラウザ内のエージェントがこれらのツールを呼び出せます。ツール呼び出しで渡せるのは JSON だけでファイルは渡せないため、ツールはここに追加されたファイルを処理します。先にファイルを追加してください。",
+      "tools": "登録済みのツール"
+    },
+    "headless": {
+      "title": "Headless API",
+      "available": "このページで利用可能",
+      "missing": "このページでは利用不可",
+      "body": "スクリプトやブラウザ自動化から File オブジェクトを渡すと Blob が返ります。画面と同じエンジンで処理されます。",
+      "inspect": "ファイルにカメラが記録した情報を読み取ります。",
+      "example": "例",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "docs": "GitHub で詳しいリファレンスを見る"
+    },
+    "ops": {
+      "compress": "画像を 1 枚再エンコードします。縮小やファイルサイズの上限も指定できます。",
+      "motion": {
+        "extract": "Android のモーションフォトを元の JPEG と MP4 に分けます。",
+        "compose": "JPEG と MP4 を再エンコードせずに 1 枚のモーションフォトにまとめます。"
+      },
+      "live": {
+        "convert": "iOS の Live Photos を JPEG と H.264 の MP4 に変換します。",
+        "motion": "iOS の Live Photos を 1 枚のモーションフォトにします。"
+      }
+    }
   }
 }

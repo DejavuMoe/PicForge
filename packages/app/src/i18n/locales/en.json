@@ -136,10 +136,44 @@
     "language": "Language",
     "photo": "Photo",
     "video": "Video",
-    "sponsor": "Sponsored by Riven Cloud"
+    "sponsor": "Powered by"
   },
   "preview": {
     "play": "Play",
     "pause": "Pause"
+  },
+  "agent": {
+    "open": "Agent API",
+    "title": "For agents and scripts",
+    "lead": "Software running in this page can use PicForge as well. The work stays on this device: nothing is uploaded, and there is no server to call.",
+    "webmcp": {
+      "title": "WebMCP tools",
+      "available": "Exposed in this browser",
+      "missing": "Not exposed in this browser",
+      "body": "An agent in the browser can call these tools. A tool call carries JSON, not files, so the tools work on the files added here: add them first.",
+      "tools": "Registered tools"
+    },
+    "headless": {
+      "title": "Headless API",
+      "available": "Available in this page",
+      "missing": "Not available in this page",
+      "body": "Scripts and browser automation pass File objects and get Blobs back, from the same engines as the interface.",
+      "inspect": "Reads what the camera recorded in a file.",
+      "example": "Example",
+      "copy": "Copy",
+      "copied": "Copied",
+      "docs": "Full reference on GitHub"
+    },
+    "ops": {
+      "compress": "Re-encode one image, optionally resized or fitted to a size limit.",
+      "motion": {
+        "extract": "Split an Android Motion Photo into its original JPEG and MP4.",
+        "compose": "Join a JPEG and an MP4 into one Motion Photo, without re-encoding."
+      },
+      "live": {
+        "convert": "Convert an iOS Live Photo to a JPEG and an H.264 MP4.",
+        "motion": "Turn an iOS Live Photo into one Motion Photo."
+      }
+    }
   }
 }

@@ -42,6 +42,9 @@
   --nx-dither-paper: #eceee9;
   /* The edge of a raised surface: a hairline, and in the dark a specular top edge. */
   --nx-rim: 0 0 0 1px var(--nx-line);
+  /* A raised key: its hairline, a soft drop and, in the dark, a specular top edge. */
+  --nx-key:
+    0 0 0 1px var(--nx-line), 0 1px 2px rgb(16 18 17 / 9%), 0 2px 6px -3px rgb(16 18 17 / 16%);
   --nx-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --nx-cjk:
     'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Malgun Gothic',
@@ -97,6 +100,9 @@
   --nx-dither-ink: #0d0f0f;
   --nx-dither-paper: #c9cfcb;
   --nx-rim: 0 0 0 1px var(--nx-line), inset 0 1px 0 var(--nx-spec);
+  --nx-key:
+    0 0 0 1px var(--nx-line), inset 0 1px 0 rgb(255 255 255 / 9%), 0 1px 2px rgb(0 0 0 / 45%),
+    0 2px 6px -3px rgb(0 0 0 / 50%);
 }
 :root:lang(zh-TW) .nx {
   --nx-cjk:
@@ -112,7 +118,7 @@
 }
 :root:is(:lang(zh), :lang(ja), :lang(ko)) .nx {
   --nx-micro: 11px;
-  --nx-caps: 0.02em;
+  --nx-caps: 0;
   --nx-tight: -0.01em;
 }
 .nx[data-empty] {
@@ -153,6 +159,49 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/*
+ * Keys: one family of buttons. Each eases its colour and shadow the same way
+ * and gives under the finger by scale alone, so a press never moves anything
+ * around it.
+ */
+:where(
+  .nx-seg button,
+  .nx-opt,
+  .nx-chip,
+  .nx-btn,
+  .nx-go,
+  .nx-quiet,
+  .nx-icon,
+  .nx-act,
+  .nx-nav,
+  .nx-x,
+  .nx-peek,
+  .nx-brand,
+  .nx-foot-api
+) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 160ms ease,
+    opacity 150ms ease,
+    transform 160ms var(--nx-ease);
+}
+:is(.nx-seg button, .nx-chip, .nx-btn, .nx-go, .nx-quiet, .nx-peek, .nx-brand):active:not(
+    :disabled
+  ) {
+  transform: scale(0.97);
+}
+.nx-opt:active {
+  transform: scale(0.985);
+}
+:is(.nx-icon, .nx-nav, .nx-x):active:not(:disabled) {
+  transform: scale(0.94);
+}
+.nx-act:active {
+  transform: scale(0.92);
+}
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
 .nx-top {
@@ -161,14 +210,23 @@
   gap: 14px;
   height: 72px;
 }
+/* The brand leads home. Its padding is the target; the negative margin keeps the mark where it was. */
 .nx-brand {
   display: flex;
   flex: none;
   align-items: center;
   gap: 9px;
+  margin-inline-start: -6px;
+  padding: 6px;
+  border-radius: 10px;
+  color: inherit;
   font-size: 16px;
   font-weight: 680;
   letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.nx-brand:focus-visible {
+  outline-offset: 0;
 }
 .nx-mark {
   width: 22px;
@@ -177,6 +235,18 @@
 }
 .nx-mark-dot {
   fill: var(--nx-dot);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms var(--nx-ease);
+}
+/* Under the pointer the ring's centre opens a little, as a lens comes into focus. */
+@media (hover: hover) and (pointer: fine) {
+  .nx-brand:hover {
+    background: var(--nx-hover);
+  }
+  .nx-brand:hover .nx-mark-dot {
+    transform: scale(1.3);
+  }
 }
 /* The batch readout: a status lamp, the count, and progress or what was saved. */
 .nx-read {
@@ -243,13 +313,6 @@
   font-size: 13px;
   font-weight: 550;
   white-space: nowrap;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 160ms var(--nx-ease);
-}
-.nx-quiet:active {
-  transform: scale(0.97);
 }
 /* Clearing asks once, in place: the same button, now a warning. */
 .nx-quiet[data-asking] {
@@ -290,13 +353,6 @@
   border-radius: 9px;
   background: none;
   color: var(--nx-ink2);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 160ms var(--nx-ease);
-}
-.nx-icon:active {
-  transform: scale(0.94);
 }
 .nx-icon[aria-expanded='true'] {
   background: var(--nx-press);
@@ -593,6 +649,44 @@
   font-family: var(--nx-mono);
   font-size: 11.5px;
 }
+/* Opens the agent reference: set like the version beside it, underlined as a link is. */
+.nx-foot-api {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-family: var(--nx-mono);
+  font-size: 11.5px;
+}
+.nx-foot-api span {
+  text-decoration: underline;
+  text-decoration-color: var(--nx-line2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx-foot-api:hover {
+    color: var(--nx-ink);
+  }
+  .nx-foot-api:hover span {
+    text-decoration-color: currentColor;
+  }
+}
+.nx-sponsor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* The wordmark in the ink of the theme, at its own proportions. */
+.nx-vps {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 14px;
+  aspect-ratio: 331.86 / 123.26;
+  color: var(--nx-ink);
+}
 
 /* ── Board: a light table of frames ─────────────────────────────────────── */
 .nx-grid {
@@ -675,18 +769,11 @@
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 7%),
     0 2px 8px rgb(0 0 0 / 18%);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 160ms var(--nx-ease);
 }
 .nx-act .nx-glyph {
   width: 16px;
   height: 16px;
   stroke-width: 1.8;
-}
-.nx-act:active {
-  transform: scale(0.92);
 }
 @media (hover: hover) and (pointer: fine) {
   .nx-act:hover {
@@ -891,7 +978,7 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   height: 40px;
   padding: 0 13px;
@@ -900,11 +987,9 @@
   background: none;
   text-align: start;
   white-space: nowrap;
-  transition:
-    background-color 150ms ease,
-    transform 160ms var(--nx-ease);
 }
 .nx-chip small {
+  display: block;
   color: var(--nx-ink2);
   font-size: var(--nx-micro);
   font-weight: 650;
@@ -922,6 +1007,18 @@
   font-weight: 550;
   line-height: 16px;
 }
+/*
+ * CJK labels are not tracked or set in capitals, and take a line that holds the
+ * whole glyph; their weight matches what the CJK faces have, so a label and its
+ * value read as one pair on one edge.
+ */
+:root:is(:lang(zh), :lang(ja), :lang(ko)) .nx-chip small {
+  font-weight: 500;
+  line-height: 13px;
+}
+:root:is(:lang(zh), :lang(ja), :lang(ko)) .nx-val {
+  font-weight: 500;
+}
 /* Values hold their width, so the dock does not change size as they change. */
 .nx-val[data-of='format'] {
   min-width: 4ch;
@@ -938,15 +1035,16 @@
   width: 1px;
   background: var(--nx-line);
   pointer-events: none;
+  transition: opacity 150ms ease;
 }
-.nx-chip:active,
-.nx-go:active,
-.nx-btn:active,
-.nx-seg button:active {
-  transform: scale(0.97);
+/* A raised key needs no rule beside it. */
+.nx-tool + .nx-tool > .nx-chip[aria-expanded='true']::before,
+.nx-tool:has(> .nx-chip[aria-expanded='true']) + .nx-tool > .nx-chip::before {
+  opacity: 0;
 }
 .nx-chip[aria-expanded='true'] {
-  background: var(--nx-press);
+  background: var(--nx-on);
+  box-shadow: var(--nx-key);
 }
 .nx-chip:disabled {
   opacity: 0.45;
@@ -970,9 +1068,15 @@
   .nx-opt:hover {
     background: var(--nx-hover);
   }
-  .nx-chip[aria-expanded='true']:hover,
+  .nx-chip[aria-expanded='true']:hover {
+    background: var(--nx-on);
+  }
   .nx-opt[aria-pressed='true']:hover {
     background: var(--nx-press);
+  }
+  .nx-tool + .nx-tool > .nx-chip:hover:not(:disabled)::before,
+  .nx-tool:has(> .nx-chip:hover:not(:disabled)) + .nx-tool > .nx-chip::before {
+    opacity: 0;
   }
 }
 .nx-sep {
@@ -1003,9 +1107,6 @@
     inset 0 0 0 1px rgb(19 24 8 / 14%),
     inset 0 1px 0 rgb(255 255 255 / 50%),
     0 1px 2px rgb(19 24 8 / 14%);
-  transition:
-    transform 160ms var(--nx-ease),
-    background-color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .nx-go:hover:not(:disabled, [data-busy]) {
@@ -1099,6 +1200,13 @@
 .nx-tool.nx-lang[data-open] .nx-pop {
   transform: none;
 }
+/* Rows to choose stand apart, so no two read as one. */
+.nx-lang .nx-pop,
+.nx-fpop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 /* A row to choose, with a lamp that lights for the current one. */
 .nx-opt {
   display: flex;
@@ -1106,14 +1214,13 @@
   gap: 11px;
   width: 100%;
   min-height: 38px;
-  padding: 8px 10px;
+  padding: 9px 12px;
   border: 0;
   border-radius: 9px;
   background: none;
   text-align: start;
   font-size: 13.5px;
   font-weight: 600;
-  transition: background-color 150ms ease;
 }
 .nx-opt::before {
   content: '';
@@ -1139,10 +1246,11 @@
   text-align: end;
 }
 .nx-fpop {
+  gap: 3px;
   min-width: 320px;
 }
 .nx-fpop .nx-lab {
-  margin: 6px 4px 8px;
+  margin: 4px 4px 5px;
   padding: 12px 6px 0;
   border-top: 1px solid var(--nx-line);
 }
@@ -1306,13 +1414,18 @@
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 10px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
   background: var(--nx-sunk);
-  box-shadow: inset 0 0 0 1px var(--nx-line);
+  box-shadow:
+    inset 0 0 0 1px var(--nx-line),
+    inset 0 1px 2px rgb(var(--nx-shadow) / 5%);
 }
 .nx-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   height: 30px;
   padding: 0 8px;
@@ -1322,18 +1435,16 @@
   color: var(--nx-ink2);
   font-size: 12.5px;
   font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 160ms var(--nx-ease);
 }
 .nx-seg button[aria-pressed='true'] {
   background: var(--nx-on);
   color: var(--nx-ink);
-  box-shadow:
-    var(--nx-rim),
-    0 1px 2px rgb(var(--nx-shadow) / 10%);
+  box-shadow: var(--nx-key);
+}
+.nx-seg button:focus-visible {
+  outline-offset: 0;
 }
 .nx-seg button:disabled {
   opacity: 0.4;
@@ -1341,6 +1452,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .nx-seg button:hover:not(:disabled, [aria-pressed='true']) {
+    background: var(--nx-hover);
     color: var(--nx-ink);
   }
 }
@@ -1417,8 +1529,13 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .nx-shot .nx-seg button:hover:not([aria-pressed='true']) {
+    background: rgb(255 255 255 / 8%);
     color: #fff;
   }
+}
+/* The stage is dark in both themes, so a focus ring on it is light. */
+.nx-shot :focus-visible {
+  outline-color: #fff;
 }
 .nx-nav,
 .nx-x {
@@ -1427,10 +1544,6 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 160ms var(--nx-ease);
 }
 .nx-nav {
   top: 50%;
@@ -1462,10 +1575,6 @@
   width: 16px;
   height: 16px;
   stroke-width: 1.8;
-}
-.nx-nav:active,
-.nx-x:active {
-  transform: scale(0.94);
 }
 .nx-nav:focus-visible,
 .nx-cmp input:focus-visible ~ .nx-line .nx-knob {
@@ -1633,9 +1742,6 @@
   font-size: 12px;
   font-weight: 650;
   box-shadow: 0 2px 10px rgb(0 0 0 / 30%);
-  transition:
-    transform 160ms var(--nx-ease),
-    background-color 120ms ease;
 }
 .nx-peek:active,
 .nx-peek[aria-pressed='true'] {
@@ -1827,9 +1933,6 @@
   box-shadow:
     var(--nx-rim),
     0 1px 2px rgb(var(--nx-shadow) / 6%);
-  transition:
-    transform 160ms var(--nx-ease),
-    box-shadow 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .nx-btn:hover:not(:disabled) {
@@ -1908,6 +2011,225 @@
 .nx-remove {
   margin-top: auto;
   color: var(--nx-ink2);
+}
+
+/* ── The agent reference: a sheet on the same veil ──────────────────────── */
+.nx-guide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 640px);
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  border-radius: 18px;
+  background: var(--nx-frame);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 6%),
+    0 40px 100px -20px rgb(0 0 0 / 60%);
+  animation: nx-pop 240ms var(--nx-ease);
+}
+.nx-guide-body {
+  display: grid;
+  gap: 22px;
+  min-height: 0;
+  padding: 0 26px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* Its corner, at every width: the sheet has no stage for the close button to clear. */
+.nx-guide > .nx-x {
+  top: 16px;
+  right: 16px;
+}
+/* The title bar holds still; once the body scrolls, a hairline parts them. */
+.nx-guide-head {
+  flex: none;
+  padding: 24px 72px 12px 26px;
+  transition: box-shadow 150ms ease;
+}
+.nx-guide[data-scrolled] .nx-guide-head {
+  box-shadow: inset 0 -1px 0 var(--nx-line);
+}
+.nx-guide-head .nx-lab {
+  display: block;
+  margin-bottom: 6px;
+}
+.nx-guide h2 {
+  font-size: 21px;
+  font-weight: 640;
+  line-height: 1.25;
+  letter-spacing: var(--nx-tight);
+}
+.nx-guide p {
+  color: var(--nx-ink2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.nx-guide-lead {
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+.nx-guide-sec {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--nx-line);
+}
+.nx-guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.nx-guide h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+.nx-guide code,
+.nx-guide pre {
+  font-family: var(--nx-mono);
+}
+.nx-guide-row code {
+  color: var(--nx-ink2);
+  font-size: 12px;
+}
+/* What the running page reports, not what it might offer: a lamp and a word. */
+.nx-guide .nx-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  height: 26px;
+  padding: 0 11px 0 10px;
+  border-radius: 999px;
+  background: var(--nx-hover);
+  box-shadow: inset 0 0 0 1px var(--nx-line);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.nx-state::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nx-ink3);
+}
+.nx-guide .nx-state[data-on] {
+  background: var(--nx-ok-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nx-ok) 24%, transparent);
+  color: var(--nx-ok);
+}
+.nx-state[data-on]::before {
+  background: var(--nx-ok);
+}
+.nx-state .nx-ver {
+  color: var(--nx-ink2);
+  font-weight: 500;
+}
+.nx-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nx-tools code {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--nx-sunk);
+  box-shadow: inset 0 0 0 1px var(--nx-line);
+  font-size: 11.5px;
+}
+/* The operations as a specification sheet, like what the camera recorded. */
+.nx-ops div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--nx-line2);
+}
+.nx-ops div:first-child {
+  padding-top: 2px;
+}
+.nx-ops code {
+  font-size: 12px;
+}
+.nx-ops dd {
+  color: var(--nx-ink2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.nx-code {
+  border-radius: 12px;
+  background: var(--nx-sunk);
+  box-shadow: inset 0 0 0 1px var(--nx-line);
+  overflow: hidden;
+}
+.nx-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  box-shadow: inset 0 -1px 0 var(--nx-line);
+  color: var(--nx-ink2);
+  font-size: var(--nx-micro);
+  font-weight: 650;
+  letter-spacing: var(--nx-caps);
+  text-transform: uppercase;
+}
+/* Both labels share one cell, so the key keeps its width when they swap. */
+.nx-copy {
+  display: grid;
+  place-items: center;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.nx-copy > span {
+  grid-area: 1 / 1;
+}
+.nx-copy > span[aria-hidden='true'] {
+  visibility: hidden;
+}
+.nx-copy[data-done] {
+  color: var(--nx-ok);
+}
+.nx-code pre {
+  margin: 0;
+  padding: 14px 16px 16px;
+  overflow-x: auto;
+  color: var(--nx-ink);
+  font-size: 12px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+.nx-code pre:focus-visible {
+  outline-offset: -2px;
+}
+.nx-rem {
+  color: var(--nx-ink2);
+}
+.nx-ref {
+  color: var(--nx-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+}
+.nx-ref .nx-glyph {
+  width: 15px;
+  height: 15px;
 }
 
 /* ── Notices and the drop ───────────────────────────────────────────────── */
@@ -2073,10 +2395,19 @@
   }
   .nx-remove,
   .nx-info .nx-link,
-  .nx-foot a {
+  .nx-guide .nx-link,
+  .nx-foot a,
+  .nx-foot-api {
     display: inline-flex;
     align-items: center;
     min-height: 38px;
+  }
+  .nx-foot-api {
+    vertical-align: middle;
+  }
+  .nx-brand {
+    margin-inline-start: -8px;
+    padding: 8px;
   }
 }
 @media (max-width: 760px) {
@@ -2201,6 +2532,25 @@
   }
   .nx-veil {
     padding: 10px;
+  }
+  .nx-guide {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 16px;
+  }
+  .nx-guide-body {
+    gap: 20px;
+    padding: 0 16px 18px;
+  }
+  .nx-guide-head {
+    padding: 18px 64px 10px 16px;
+  }
+  .nx-guide h2 {
+    font-size: 19px;
+  }
+  .nx-ops div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
   }
   .nx-modal {
     grid-template-columns: minmax(0, 1fr);

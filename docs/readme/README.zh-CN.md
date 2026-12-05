@@ -2,52 +2,63 @@
 
 # PicForge
 
-压缩图片、拆分 Android 动态照片、转换 iOS 实况照片。一个在浏览器里运行的开源工具箱，文件始终留在你的设备上。
+在同一个地方压缩图片、拆分 Android 动态照片、转换 iOS 实况照片。一个在浏览器里运行的开源工具箱，文件始终留在你的设备上。
 
 [打开 PicForge](https://picforge.de) · [English](../../README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-![PicForge：原图与压缩结果对比、文件队列和输出设置](../assets/readme/compression-zh-CN.jpg)
+![PicForge 的看板：十张处理完成的图片及其节省比例，以及带有批量设置的悬浮工具条](../assets/readme/board-zh-CN.jpg)
 
-*当前界面的实际截图，使用项目自带的沙丘生成示例图。图中大小来自本次处理结果，不代表通用压缩表现。*
+*当前界面的实际截图，处理的是生成的风景图（不含个人照片）。图中大小来自这些图片的实际处理结果，不代表通用压缩表现。*
 
-## 三个工具
+## 一个收件箱
 
-| 工具 | 用途 | 导出 |
+PicForge 只有一个界面。拖入、粘贴或选择文件，也可以用已安装的应用打开文件，或把文件分享给它。每个文件在加入时自动归类，并执行其类型支持的操作；无需在工具或标签页之间切换。
+
+| 添加的内容 | PicForge 的处理 | 结果 |
 | --- | --- | --- |
-| **图片压缩** | 批量压缩、转换格式和调整尺寸。接受 JPEG、PNG、WebP、AVIF、GIF、APNG、BMP 和 SVG，具体取决于浏览器的解码支持。 | JPEG、WebP、PNG 或 AVIF；动画仅限 WebP |
-| **Android 动态照片** | 将末尾附带视频的 JPG 拆成原始照片和视频，不重新编码。 | 原始 JPG + MP4 |
-| **iOS 实况照片** | 按 Apple 实况照片标识配对 HEIC/HEIF 与 MOV（文件缺少标识时按文件名），转成便于分享的格式。也可单独处理照片或视频，并接受 JPEG、MP4 输入。 | JPEG + H.264 MP4，可保留音频并转为 AAC |
+| **图片**：JPEG、PNG、WebP、AVIF、HEIC、GIF/APNG、BMP、SVG（具体取决于浏览器的解码支持） | 压缩、转换格式，可选缩放 | JPEG、WebP、PNG 或 AVIF；动画仅限 WebP |
+| **iOS 实况照片**：一个 HEIC/HEIF 加一个 MOV | 按 Apple 实况照片标识配对（文件缺少标识时按文件名），转成便于分享的格式 | JPEG + H.264 MP4（可选 AAC 音频），或一张动态照片 |
+| **Android 动态照片**：末尾附带视频的 JPG | 拆分，不重新编码 | 原始 JPG + MP4 |
+| **一张 JPEG 加一个 MP4** | 合并，不重新编码 | 一张动态照片 |
 
-### 图片压缩
-
-拖入图片、从剪贴板粘贴，或在首页打开示例图。添加文件或修改设置后，图片会自动处理。
-
-- 拖动滑杆或并排对比原图与结果，放大或全屏检查细节。
-- 为全部图片设置参数，也可单独设置某张图片。之后修改全局参数，不会覆盖单图设置。
-- 按像素或百分比缩放。「适应边界」保持比例且不放大；「居中裁切」填满指定尺寸；「拉伸」使用精确宽高。
-- PNG 输出为无损压缩，不使用质量滑块。
-- GIF/APNG 动画可导出为[动画 WebP](../animation-pipeline.md)。动画不支持 JPEG/PNG/AVIF 输出，选择这些格式会提示设置错误，不会静默导出首帧。
-
-### 动态照片与实况照片
-
-添加原片，确认队列后开始批量处理。任务依次执行，支持取消和重试。照片与视频可并排预览、分别下载，也可将已完成的结果打包成带清单的 ZIP。
-
-Android 拆分保留原始字节。iOS 转换会处理显示裁切和旋转，默认保留视频原始时间戳，也可选择固定 30 fps。
+- **一个工具条管理整批文件。** 悬浮工具条只显示已添加类型需要的设置：图片的格式、质量、尺寸（百分比或最长边）和文件大小上限；实况照片的输出目标、视频预设、帧率和声音。修改设置只会重新处理对应类型，处理过程中看板上的内容不会跳动。
+- **单项覆盖。** 可以为某张图片单独设置格式，或决定某张实况照片转成什么，之后随时恢复为收件箱设置。之后修改批量设置，不会覆盖这些单项设置。
+- **暗房对比。** 打开任意项目，用分割线对比原图与结果，或切换到 100%，按住即可查看原图。用方向键在项目之间切换。
+- **相机信息。** 默认移除 Exif。可选择保留（不含位置）或全部保留，并可先查看相机记录了什么。
+- **一切留在本地。** 结果保存在浏览器内存中，直到你下载单个文件、打包下载 ZIP，或（在浏览器允许时）保存到你选择的文件夹。GIF/APNG 动画可导出为[动画 WebP](../animation-pipeline.md)；选择其他格式会提示设置错误，不会静默导出首帧。
 
 <details>
-<summary>查看两个媒体工具的实际界面</summary>
+<summary>查看对比视图与空状态</summary>
 
-**Android 动态照片**
+**暗房对比**
 
-![Android 动态照片拆分后的照片与视频预览](../assets/readme/android-zh-CN.jpg)
+![打开的项目：原图与结果之间的分割线、节省比例、这张图片的格式及下载按钮](../assets/readme/detail-zh-CN.jpg)
 
-**iOS 实况照片**
+**深色主题下的空状态**
 
-![iOS 实况照片转换后的 JPEG、MP4 和输出设置](../assets/readme/ios-zh-CN.jpg)
+![深色主题下的空状态：拖放区域、支持的格式，以及带有版本号和 Agent API 按钮的页脚](../assets/readme/empty-dark-zh-CN.jpg)
 
-演示文件由同一张沙丘生成图合成，截图展示真实拆分和转换结果，不作为相机兼容性测试。见[图片来源说明](../assets/readme/README.md)。
+所有图片均为生成的艺术图；看板上的动态照片由其中一张图片和一段生成的短片合成。截图展示真实处理结果，不作为相机兼容性测试。见[图片来源说明](../assets/readme/README.md)。
 
 </details>
+
+## AI Agent 与无头 API
+
+这个页面同样是面向软件的接口。两个入口执行与界面相同的任务，都在页面内使用相同的引擎；不上传任何内容，也没有 HTTP 端点。
+
+- **无头浏览器 API：`window.picforge`。** 脚本和驱动浏览器的 Agent 传入 `File` 对象，取回 `Blob` 输出。`operations` 描述可用操作，`run()` 执行任务（支持进度和取消），`inspect()` 读取相机记录的信息。
+
+  ```js
+  const { outputs } = await window.picforge.run({
+    operation: { type: 'compress', settings: { outputFormat: 'webp', quality: 80 } },
+    inputs: [file], // File objects, for example from an <input type="file">
+  });
+  // outputs: [{ role, name, blob, width?, height? }]
+  ```
+
+- **WebMCP：`document.modelContext`。** 在浏览器提供该接口时，PicForge 会注册八个工具（`picforge_list`、`picforge_configure`、`picforge_set_item`、`picforge_wait`、`picforge_inspect`、`picforge_download`、`picforge_retry`、`picforge_remove`），让浏览器原生 Agent 操作收件箱。工具调用只能携带 JSON，不能携带文件，因此这些工具作用于你已添加的项目。
+
+收件箱为空时，页脚的 **Agent API** 按钮会打开页面内的指南：检测浏览器中是否提供这两个入口，列出工具和操作，并提供可复制的示例。完整约定（操作、设置、结果、错误码）见 [docs/headless-api.md](../headless-api.md)。
 
 ## 文件如何处理
 
@@ -59,7 +70,7 @@ Android 拆分保留原始字节。iOS 转换会处理显示裁切和旋转，�
 | Android | 验证内嵌 MP4 结构，再按字节范围拆出原始 JPG 和 MP4。 |
 | iOS | 按 Apple 实况照片标识配对，否则按同名文件分组。HEIC 在结果可校验时由浏览器解码（Safari），否则由 libheif 解码；支持的颜色配置转换到 sRGB 后由 MozJPEG 编码。符合条件且保留源时间戳的视频使用 WebCodecs；PCM 音频交由 FFmpeg，视频不支持或失败时也回退到 FFmpeg。固定 30 fps 使用 FFmpeg。 |
 
-下载前，结果保存在浏览器内存中。切换工具、返回首页或使用浏览器前进／后退，都保留当前队列。**刷新或关闭页面会清除文件和结果，请先下载。**
+下载前，结果保存在浏览器内存中。**刷新或关闭页面会清除文件和结果，请先下载。**
 
 ## 使用前了解
 
@@ -88,12 +99,13 @@ pnpm dev
 
 | 部分 | 技术 |
 | --- | --- |
-| 界面 | React 19、TypeScript、Vite 8、原生 CSS |
-| 状态与多语言 | Zustand、i18next |
+| 界面 | React 19、TypeScript、Vite 8、原生 CSS、Hanken Grotesk Variable |
+| 多语言 | i18next（五种语言） |
+| 处理层 | `packages/core`：`createSession`（队列、优先级、重试、取消）和 `runJob`（一个 JSON 任务 → 输出文件） |
 | 媒体处理 | Canvas、Web Workers、WebCodecs、WebAssembly、`@jsquash/*`、libheif、FFmpeg |
 | 下载与离线 | JSZip、Service Worker |
 
-`packages/app` 包含界面和媒体工具，`packages/worker` 负责图片处理与 Worker，`packages/codecs` 提供编码器适配和参数定义。压缩使用 **Compat** 引擎。
+`packages/app` 是收件箱界面，`packages/core` 是不依赖框架的处理层（任务、调度、动态照片/实况照片与动画流水线），`packages/worker` 负责图片处理与 Worker，`packages/codecs` 提供编码器适配和参数定义。压缩使用 **Compat** 引擎。
 
 修改后运行：
 
@@ -106,7 +118,7 @@ pnpm test:build
 pnpm build
 ```
 
-开发与维护见[文档索引](../README.md)、[项目架构](../architecture.md)、[验证指南](../validation.md)、[QA 清单](../QA_CHECKLIST.md)和 [UI 设计](../UI_DESIGN.md)。Playwright WebKit 通过不等于已验证真实 Safari 或 iPhone。
+开发与维护见[文档索引](../README.md)、[项目架构](../architecture.md)、[无头 API](../headless-api.md)、[验证指南](../validation.md)和[截图来源](../assets/readme/README.md)。Playwright WebKit 通过不等于已验证真实 Safari 或 iPhone。
 
 欢迎提交问题和补丁。反馈时请附上浏览器、复现步骤、文件格式和相关设置。请勿在 Issue 或提交中放入私人照片，尽量使用非私人样本复现。
 

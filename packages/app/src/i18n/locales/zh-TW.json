@@ -136,10 +136,44 @@
     "language": "語言",
     "photo": "照片",
     "video": "影片",
-    "sponsor": "Riven Cloud 贊助"
+    "sponsor": "伺服器支援"
   },
   "preview": {
     "play": "播放",
     "pause": "暫停"
+  },
+  "agent": {
+    "open": "Agent API",
+    "title": "供智慧代理與指令碼呼叫",
+    "lead": "在此頁面中執行的程式同樣可以使用 PicForge。處理仍在本裝置上完成：不上傳任何檔案，也沒有可呼叫的伺服器。",
+    "webmcp": {
+      "title": "WebMCP 工具",
+      "available": "此瀏覽器已提供",
+      "missing": "此瀏覽器未提供",
+      "body": "瀏覽器中的智慧代理可以呼叫這些工具。工具呼叫只傳遞 JSON，不傳遞檔案，因此工具處理的是已加入這裡的檔案：請先加入檔案。",
+      "tools": "已註冊的工具"
+    },
+    "headless": {
+      "title": "Headless API",
+      "available": "目前頁面可用",
+      "missing": "目前頁面無法使用",
+      "body": "指令碼與瀏覽器自動化傳入 File 物件並取回 Blob，所用引擎與介面相同。",
+      "inspect": "讀取檔案中相機記錄的資訊。",
+      "example": "範例",
+      "copy": "複製",
+      "copied": "已複製",
+      "docs": "在 GitHub 上查看完整參考"
+    },
+    "ops": {
+      "compress": "重新編碼一張圖片，可縮放，或壓到指定大小以內。",
+      "motion": {
+        "extract": "將 Android 動態相片拆分為原始的 JPEG 與 MP4。",
+        "compose": "將 JPEG 與 MP4 合成為一張動態相片，不重新編碼。"
+      },
+      "live": {
+        "convert": "將 iOS 原況照片轉換為 JPEG 與 H.264 MP4。",
+        "motion": "將 iOS 原況照片轉為一張動態相片。"
+      }
+    }
   }
 }

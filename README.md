@@ -2,52 +2,63 @@
 
 # PicForge
 
-Compress images, split Android Motion Photos, and convert iOS Live Photos. An open-source toolbox that runs in your browser and keeps your files on your device.
+Compress images, split Android Motion Photos, and convert iOS Live Photos in one place. An open-source toolbox that runs in your browser and keeps your files on your device.
 
 [Open PicForge](https://picforge.de) · **English** · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md)
 
-![PicForge: original and compressed image, file queue and output settings](docs/assets/readme/compression-en.jpg)
+![PicForge's board: ten processed pictures with their savings, and the floating dock with the batch settings](docs/assets/readme/board-en.jpg)
 
-_The current interface, processing the project's generated dune sample. Sizes shown are actual results for this image, not a compression benchmark._
+_The current interface, processing generated scenery (no personal photos). Sizes shown are actual results for these images, not a compression benchmark._
 
-## Three tools
+## One inbox
 
-| Tool                      | What it does                                                                                                                                                                                                  | Export                                         |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Image compression**     | Batch compression, format conversion and resizing. Accepts JPEG, PNG, WebP, AVIF, GIF, APNG, BMP and SVG, subject to browser decoding support.                                                                | JPEG, WebP, PNG or AVIF; animations: WebP only |
-| **Android Motion Photos** | Splits a JPG containing an appended video into its original photo and video, without re-encoding.                                                                                                             | Original JPG + MP4                             |
-| **iOS Live Photos**       | Pairs HEIC/HEIF and MOV using Apple's Live Photo identifier, or by filename when a file lacks it, and converts them for sharing. Individual photos or videos also work; JPEG and MP4 inputs are accepted too. | JPEG + H.264 MP4, with optional AAC audio      |
+PicForge is a single screen. Drop, paste or pick files, open them with the installed app, or share them to it. Each file is classified on arrival and gets the operation its kind supports; there are no tools or tabs to choose between.
 
-### Image compression
+| You add | PicForge | Result |
+| --- | --- | --- |
+| **Images**: JPEG, PNG, WebP, AVIF, HEIC, GIF/APNG, BMP, SVG (subject to browser decoding support) | Compresses, converts and optionally resizes | JPEG, WebP, PNG or AVIF; animations: WebP only |
+| **iOS Live Photos**: a HEIC/HEIF and a MOV | Pairs them by Apple's Live Photo identifier, or by filename when a file lacks it, and converts them for sharing | JPEG + H.264 MP4 (optional AAC audio), or one Motion Photo |
+| **Android Motion Photos**: a JPG with an appended video | Splits it, without re-encoding | The original JPG + MP4 |
+| **A JPEG and an MP4** | Joins them, without re-encoding | One Motion Photo |
 
-Open the compressor and choose images, drop files, or paste from the clipboard. Processing starts automatically when you add files or change settings.
-
-- Compare the original and result with a slider or side by side; zoom in or open fullscreen to check details.
-- Apply settings to all images, or give one image its own settings. Later global edits leave those custom settings alone.
-- Resize by pixels or percentage. Fit keeps proportions without enlarging; center crop fills the frame; stretch uses the exact width and height.
-- PNG output is lossless. Its compression does not use the quality slider.
-- Animated GIF/APNG exports as [animated WebP](docs/animation-pipeline.md). JPEG/PNG/AVIF animation output is unsupported and reports a settings error; it never silently exports only the first frame.
-
-### Motion Photos and Live Photos
-
-Add originals, check the queue, then start the batch. Jobs run one at a time, with cancellation and retry. Preview photos and videos together, download them separately, or save completed results as a ZIP with a manifest.
-
-Android extraction keeps the original bytes. iOS conversion handles display crop and rotation, preserves source video timing by default, and offers a 30 fps option.
+- **One dock for the batch.** The floating dock shows settings only for the kinds you added: format, quality, dimensions (a percentage or a longest side) and a largest file size for images; target, video preset, frame rate and sound for Live Photos. A change redoes only the kind it applies to, and nothing on the board jumps while work is in progress.
+- **Per-item overrides.** Give one image its own format, or choose what one Live Photo becomes, then return it to the inbox setting. Later batch edits leave overrides alone.
+- **Darkroom comparison.** Open any item to compare original and result with a split divider, or switch to 100% and hold to see the original. Step between items with the arrow keys.
+- **Camera details.** Exif is stripped by default. Choose to keep it without the location, or keep it all, and see what the camera recorded first.
+- **Everything stays local.** Results stay in browser memory until you download one file, everything as a ZIP, or save into a folder you pick (where the browser allows it). Animated GIF/APNG exports as [animated WebP](docs/animation-pipeline.md); other formats report a settings error rather than silently exporting only the first frame.
 
 <details>
-<summary>View both media tools</summary>
+<summary>View the comparison and the empty stage</summary>
 
-**Android Motion Photos**
+**Darkroom comparison**
 
-![Android Motion Photo split into a photo and a playable video](docs/assets/readme/android-en.jpg)
+![An open item: a split divider between original and result, the saving, the format of this image and its download](docs/assets/readme/detail-en.jpg)
 
-**iOS Live Photos**
+**The empty stage, in the dark theme**
 
-![iOS Live Photo converted to JPEG and MP4, with output settings](docs/assets/readme/ios-en.jpg)
+![The empty stage in the dark theme: drop target, supported formats, and a footer with the version and the Agent API button](docs/assets/readme/empty-dark-en.jpg)
 
-The media examples are synthesized from the same generated dune image. These are real extraction and conversion results, not camera compatibility tests. [Image provenance](docs/assets/readme/README.md).
+All images are generated artwork; the Motion Photo on the board was composed from one of them and a short generated clip. They show real results, not camera compatibility tests. [Image provenance](docs/assets/readme/README.md).
 
 </details>
+
+## AI agents and the headless API
+
+The page is also an interface for software. Both entry points run the same jobs as the interface, in the page, on the same engines; nothing is uploaded and there is no HTTP endpoint.
+
+- **Headless browser API: `window.picforge`.** Scripts and browser-driving agents pass `File` objects and get `Blob` outputs back. `operations` describes what it can do, `run()` performs a job (with progress and cancellation) and `inspect()` reads what a camera recorded.
+
+  ```js
+  const { outputs } = await window.picforge.run({
+    operation: { type: 'compress', settings: { outputFormat: 'webp', quality: 80 } },
+    inputs: [file], // File objects, for example from an <input type="file">
+  });
+  // outputs: [{ role, name, blob, width?, height? }]
+  ```
+
+- **WebMCP: `document.modelContext`.** Where the browser offers it, PicForge registers eight tools (`picforge_list`, `picforge_configure`, `picforge_set_item`, `picforge_wait`, `picforge_inspect`, `picforge_download`, `picforge_retry`, `picforge_remove`) that let a browser-native agent drive the inbox. A tool call carries JSON, not files, so the tools act on the items you added.
+
+With an empty inbox, the **Agent API** button in the footer opens an in-page guide that detects both entry points in your browser, lists the tools and operations, and has a copyable example. The full contract (operations, settings, outcomes, error codes) is in [docs/headless-api.md](docs/headless-api.md).
 
 ## How files are processed
 
@@ -59,7 +70,7 @@ Everything runs locally. No account, media upload, processing server or API key 
 | Android | Validate the embedded MP4 structure, then split the original file into JPG and MP4 byte ranges.                                                                                                                                                                                                                                                                                                            |
 | iOS     | Pair by Apple's Live Photo identifier, otherwise matching filenames. HEIC is decoded by the browser where the result can be verified (Safari), otherwise by libheif; supported colour profiles convert to sRGB before MozJPEG encoding. Eligible source-timed video uses WebCodecs, with FFmpeg for PCM audio and as the fallback for unsupported or failed video conversion; explicit 30 fps uses FFmpeg. |
 
-Results stay in browser memory until you download them. Switching tools and using Back/Forward keep your queues. **Reloading or closing the page clears files and results.**
+Results stay in browser memory until you download them. **Reloading or closing the page clears files and results.**
 
 ## Before you start
 
@@ -86,14 +97,15 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). Use `pnpm build` to build and `pnp
 
 ## Under the hood
 
-| Part                      | Stack                                                                      |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Interface                 | React 19, TypeScript, Vite 8, plain CSS                                    |
-| State and translation     | Zustand, i18next                                                           |
-| Media                     | Canvas, Web Workers, WebCodecs, WebAssembly, `@jsquash/*`, libheif, FFmpeg |
-| Downloads and offline use | JSZip, Service Worker                                                      |
+| Part | Stack |
+| --- | --- |
+| Interface | React 19, TypeScript, Vite 8, plain CSS, Hanken Grotesk Variable |
+| Translation | i18next (five locales) |
+| Processing layer | `packages/core`: `createSession` (queue, priority, retries, cancellation) and `runJob` (one JSON job → outputs) |
+| Media | Canvas, Web Workers, WebCodecs, WebAssembly, `@jsquash/*`, libheif, FFmpeg |
+| Downloads and offline use | JSZip, Service Worker |
 
-`packages/app` contains the interface and media tools, `packages/worker` the image pipeline and workers, and `packages/codecs` the encoder adapters and settings. Compression uses the **Compat** engine.
+`packages/app` contains the inbox interface, `packages/core` the framework-free processing layer (jobs, scheduling, Motion/Live Photo and animation pipelines), `packages/worker` the image pipeline and Workers, and `packages/codecs` the encoder adapters and settings. Compression uses the **Compat** engine.
 
 For changes, run:
 
@@ -106,7 +118,7 @@ pnpm test:build
 pnpm build
 ```
 
-See the [documentation index](docs/README.md), [architecture](docs/architecture.md), [validation guide](docs/validation.md), [QA checklist](docs/QA_CHECKLIST.md) and [UI design](docs/UI_DESIGN.md). Playwright WebKit results do not establish real Safari or iPhone support.
+See the [documentation index](docs/README.md), [architecture](docs/architecture.md), [headless API](docs/headless-api.md), [validation guide](docs/validation.md) and [screenshot provenance](docs/assets/readme/README.md). Playwright WebKit results do not establish real Safari or iPhone support.
 
 Bug reports and patches are welcome. Include the browser, reproduction steps and relevant format/settings. Please keep private photos out of issues and commits; a non-personal reproducer is best.
 

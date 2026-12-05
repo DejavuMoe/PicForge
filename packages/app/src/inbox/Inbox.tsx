@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import type { OutputFormat } from '@pic-forge/codecs';
 import { describeExif, readExif, type ExifSummary } from '@pic-forge/core/metadata';
@@ -9,6 +18,7 @@ import {
   formatSizeChange,
 } from '../utils/fileUtils';
 import { useBlobUrl } from './useBlobUrl';
+import { AgentGuide } from './AgentGuide';
 import { registerAgentTools } from './agentTools';
 import { Footer, Mark, Preferences, UpdateNotice } from './Chrome';
 import { save, saveAll } from './download';
@@ -727,22 +737,39 @@ function Detail({
   );
 }
 
-/** Asks once more before emptying the inbox; the question goes away on its own. */
-function ClearButton({ count }: { count: number }) {
+/**
+ * Asks once more before emptying the inbox; the question goes away on its own.
+ * The question is the inbox's, so the brand can raise it too.
+ */
+function ClearButton({
+  count,
+  asking,
+  onAsking,
+  ref,
+}: {
+  count: number;
+  asking: boolean;
+  onAsking: (asking: boolean) => void;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   const { t } = useTranslation();
-  const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (!asking) return;
-    const timer = setTimeout(() => setAsking(false), 4000);
+    const timer = setTimeout(() => onAsking(false), 4000);
     return () => clearTimeout(timer);
-  }, [asking]);
+  }, [asking, onAsking]);
   return (
     <button
+      ref={ref}
       type="button"
       className="nx-quiet"
       data-asking={asking || undefined}
-      onBlur={() => setAsking(false)}
-      onClick={() => (asking ? inbox.clear() : setAsking(true))}
+      onBlur={() => onAsking(false)}
+      onClick={() => {
+        if (!asking) return onAsking(true);
+        onAsking(false);
+        inbox.clear();
+      }}
     >
       {asking ? t('inbox.clearConfirm', { count }) : t('inbox.clear')}
     </button>
@@ -758,15 +785,24 @@ export default function Inbox() {
   // While files are dragged over the page: how many (0 if the browser does not say); else false.
   const [dragging, setDragging] = useState<number | false>(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [guide, setGuide] = useState(false);
+  const [asking, setAsking] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
+  const clearButton = useRef<HTMLButtonElement>(null);
   const latest = useRef(items);
   latest.current = items;
   const opened = items.find((item) => item.id === open);
+  // A question about items that are gone is not carried over to the next ones.
+  if (asking && items.length === 0) setAsking(false);
 
   const add = useCallback((files: File[]) => {
-    if (files.length) void inbox.add(files);
+    if (!files.length) return;
+    // The guide belongs to the empty inbox, whose footer opened it.
+    setGuide(false);
+    void inbox.add(files);
   }, []);
   const closeDetail = useCallback(() => setOpen(null), []);
+  const closeGuide = useCallback(() => setGuide(false), []);
   const step = useCallback((delta: number) => {
     setOpen((current) => {
       const list = latest.current;
@@ -797,6 +833,7 @@ export default function Inbox() {
       if (event.key === 'Escape') {
         setMenu(null);
         closeDetail();
+        closeGuide();
       } else if (
         (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
         !(event.target instanceof HTMLInputElement)
@@ -809,7 +846,7 @@ export default function Inbox() {
       document.removeEventListener('paste', paste);
       document.removeEventListener('keydown', key);
     };
-  }, [add, closeDetail, step]);
+  }, [add, closeDetail, closeGuide, step]);
 
   useEffect(() => {
     if (!rejected) return;
@@ -836,6 +873,21 @@ export default function Inbox() {
         ? t('inbox.dropCount', { count: dragging })
         : t('inbox.dropHere');
   const toggle = (name: NonNullable<typeof menu>) => setMenu(menu === name ? null : name);
+  // The brand leads home: the empty inbox at the top of the page. Emptying a
+  // full inbox is the Clear button's question, asked once, so the brand raises
+  // it there instead of discarding results unasked. Modified clicks stay links.
+  const home = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    setOpen(null);
+    setMenu(null);
+    setGuide(false);
+    window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+    if (items.length === 0) return;
+    setAsking(true);
+    clearButton.current?.focus({ preventScroll: true });
+  };
 
   return (
     <div
@@ -869,10 +921,10 @@ export default function Inbox() {
         }}
       />
       <header className="nx-top">
-        <b className="nx-brand">
+        <a href="/" className="nx-brand" aria-label="PicForge" onClick={home}>
           <Mark />
           <span>PicForge</span>
-        </b>
+        </a>
         {items.length > 0 && (
           <h1 className="nx-read" data-state={busy ? 'busy' : saved > 0 ? 'saved' : undefined}>
             <span className="nx-cut">
@@ -896,7 +948,14 @@ export default function Inbox() {
             {t('inbox.retryAll', { count: stalled })}
           </button>
         )}
-        {items.length > 0 && <ClearButton count={items.length} />}
+        {items.length > 0 && (
+          <ClearButton
+            ref={clearButton}
+            count={items.length}
+            asking={asking}
+            onAsking={setAsking}
+          />
+        )}
         <Preferences />
       </header>
 
@@ -930,7 +989,7 @@ export default function Inbox() {
                 ))}
             </small>
           </div>
-          <Footer />
+          <Footer onAgentGuide={() => setGuide(true)} />
         </main>
       ) : (
         <main className="nx-grid">
@@ -1201,6 +1260,7 @@ export default function Inbox() {
           onStep={items.length > 1 ? step : undefined}
         />
       )}
+      {guide && items.length === 0 && <AgentGuide onClose={closeGuide} />}
       <UpdateNotice />
       {dropLabel && (
         <>

@@ -1,24 +1,26 @@
 # Architecture
 
-PicForge processes files locally in the browser. React 19/Vite 8 provide the UI;
-Zustand owns compression state, and i18next provides five locales. There is no
-media-processing server, account system or upload pipeline.
+PicForge processes files locally in the browser. React 19/Vite 8 render one
+screen, the inbox, from the state of a `core` session; i18next provides five
+locales. There is no media-processing server, account system or upload pipeline.
 
 ## Code map
 
-| Location                                                           | Responsibility                                                      |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `packages/app/src/App.tsx`                                         | Tool navigation, shared shell, theme and update prompt              |
-| `packages/app/src/workspaces/compression/CompressionWorkspace.tsx` | Compression workspace and active-tool import                        |
-| `packages/app/src/stores/` and `hooks/`                            | Settings/file state, scheduling, epochs and result publication      |
-| `packages/worker/src/`                                             | Image routing (Compat/animation), Compat Worker pool, decode/resize |
-| `packages/codecs/src/`                                             | Pinned jSquash encoders, settings and format contracts              |
-| `packages/core/src/animation/`                                     | GIF/APNG to animated WebP with FFmpeg                               |
-| `packages/core/src/motion/`                                        | Android extraction, Apple pairing, HEIC and video conversion        |
-| `packages/core/src/resourceBudget.ts`                              | Shared memory estimates and admission queue                         |
-| `packages/core/src/ffmpegLane.ts`                                  | One serial FFmpeg lane shared by media tools                        |
-| `packages/app/scripts/` and `public/sw.js`                         | Static codecs, build integrity, app shell and engine caches         |
-| `scripts/`                                                         | Reusable validation, benchmarks and publication                     |
+| Location | Responsibility |
+| --- | --- |
+| `packages/app/src/main.tsx` | Entry: theme, locale, font loading, service worker, renders the inbox |
+| `packages/app/src/inbox/` | The interface: `classify.ts` (files → image, Live Photo, Motion Photo or a JPEG + MP4 pair), `store.ts` (one `core` session plus the batch recipe), `Inbox.tsx` (board, dock, dialog), `Chrome.tsx` (language/theme, update notice, footer with the V.PS mark), `AgentGuide.tsx` (in-page agent/headless guide), `agentTools.ts` (WebMCP tools), `download.ts`, `system.ts` (opened/shared files, save to folder), `Motion.tsx`/`dither.ts` (motion language), `inbox.css`/`base.css` |
+| `packages/app/src/headless.ts` | `window.picforge`: the headless API over `core/job.ts` ([contract](headless-api.md)) |
+| `packages/app/src/i18n/`, `contexts/`, `utils/` | Locales, theme, file helpers and routing |
+| `packages/core/src/job.ts`, `session.ts`, `settings.ts` | `runJob` (one operation over its input files → named outputs or a `JobError`), `createSession` (queue, priority, epochs, retries, cancellation) and shared settings helpers |
+| `packages/core/src/compress.ts`, `metadata*.ts`, `processingPool.ts` | Single-image compression and the size-limit search, Exif handling, the Compat Worker pool |
+| `packages/core/src/animation/` | GIF/APNG to animated WebP with FFmpeg |
+| `packages/core/src/motion/` | Android extraction and composition, Apple pairing, HEIC and video conversion |
+| `packages/core/src/resourceBudget.ts`, `ffmpegLane.ts` | Shared memory estimates and admission queue; one serial FFmpeg lane |
+| `packages/worker/src/` | Image routing (Compat/animation), Compat Worker pool, decode/resize in the Worker |
+| `packages/codecs/src/` | Pinned jSquash encoders, settings and format contracts |
+| `packages/app/scripts/`, `public/sw.js` | Static codecs, build integrity, app shell and engine caches |
+| `scripts/` | Reusable validation, benchmarks and publication |
 
 Packages are ESM; workspace dependencies export TypeScript source. Root tooling
 and TypeScript configuration are shared. Exact dependency versions belong to
@@ -26,16 +28,21 @@ package manifests and `pnpm-lock.yaml`.
 
 ## Compression and animation
 
-`fileStore/settingsStore → useAutoCompress → autoCompressController → compressImage → imageProcessor`
+`inbox/store → core/session → runJob → compressImage (core/compress.ts) → image router → engine`
 
-The controller owns settings snapshots, dimension checks, selected-file priority,
-memory admission, cancellation and task epochs. It publishes results only while
-the task remains current. Global edits do not overwrite per-image snapshots.
-Advanced options are normalized to the active format; presets replace format,
-quality and advanced options while keeping resize settings.
+The inbox store wraps one session, the only scheduler: items of inputs plus an
+operation, with priority (the item being viewed first), epochs, bounded runtime
+retries and cancellation as its own state. `runJob` is the contract every
+operation runs through (`compress`, `motion.extract`, `motion.compose`,
+`live.convert`, `live.motion`); the headless API calls the same function.
+`compressImage` owns dimension checks, memory reservation and one encode;
+`compressToSize` repeats it in a bounded quality search for a size limit. Results
+are published only while the task remains current. Global edits do not overwrite
+per-image snapshots. Advanced options are normalized to the active format; presets
+replace format, quality and advanced options while keeping resize settings.
 
-`hooks/processingPool.ts` registers Compat for static images and a separate animation
-engine. Static output formats are JPEG, WebP, AVIF and PNG:
+`core/processingPool.ts` registers Compat for static images, the HEIC engine and a
+separate animation engine. Static output formats are JPEG, WebP, AVIF and PNG:
 
 - Compat sends the original Blob to its encoding Worker. `workerDecode.ts` uses
   `createImageBitmap` and `OffscreenCanvas` to decode/resize before jSquash encoding.
@@ -52,7 +59,7 @@ engine. Static output formats are JPEG, WebP, AVIF and PNG:
 - HEIC sources (by major brand) route to the HEIC engine before the others: the
   Live Photo decoder produces sRGB pixels, the decode Worker resizes them with
   `drawScaled` and exits, then the Compat pool encodes. Unusable HEIC input is an
-  input-class error. Only the headless API accepts HEIC for compression so far.
+  input-class error. The inbox and the headless API both accept HEIC for compression.
 - GIF/APNG route to the animation engine before static-engine selection. They
   export animated WebP; unsupported settings return errors rather than a silent
   first-frame result. See [animation semantics and limits](animation-pipeline.md).

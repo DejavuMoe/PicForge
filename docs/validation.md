@@ -40,7 +40,7 @@ build-mode jobs against the same project or copy `.git` into the mirror.
 | --- | --- |
 | Documentation only | Local links, referenced commands/files, JSON syntax and `git diff --check` |
 | Processing, settings or scheduling | Affected unit tests; lint, unit tests, typecheck and build at a coherent implementation boundary |
-| UI | [Desktop/mobile checklist](QA_CHECKLIST.md) and selected [UI automation](QA_CHECKLIST.md#current-ui-automation), including keyboard focus |
+| UI | `pnpm test:ui` against a served build, plus screenshots at desktop and 390 px, in the affected locales and themes, with keyboard focus checked |
 | Media or shared Worker/FFmpeg runtime | Browser/media acceptance and the affected cancellation, timing or geometry cases |
 | Vite, WASM, SW or headers | Dev/production loading, HTTP 304 and cached offline operation |
 | Engine performance or default selection | [Same-host measurement](performance/README.md) plus semantic and real-application checks |
@@ -52,28 +52,34 @@ tests alongside benchmarks or interpret a retry as erasing an unexplained failur
 ## Browser and camera acceptance
 
 ```sh
-pnpm test:ui   # against a served build: PICFORGE_UI_URL, PICFORGE_UI_EXECUTABLE
-# Reuse the same current production build:
+pnpm build && pnpm preview          # serve a production build (or use pnpm dev)
+PICFORGE_UI_URL=http://127.0.0.1:4173 pnpm test:ui
 ```
 
-The harness starts its own preview server. `PICFORGE_BROWSER` selects `chromium`
-(default), `firefox` or `webkit`; `PICFORGE_BROWSER_EXECUTABLE` selects a compatible
-installed browser. `PICFORGE_QA_OUTPUT` selects an external output directory.
+`pnpm test:ui` runs two scripts, both against a served build or the dev server
+(`PICFORGE_UI_URL`, default `http://127.0.0.1:5173`; `PICFORGE_UI_EXECUTABLE`
+selects an installed Chromium-compatible browser):
+
+- `scripts/ui-inbox-check.mjs` drives the inbox: adding files, batch and per-image
+  format, longest side, the size limit, cancel/retry, the camera fixtures, camera
+  details, saving to a folder, the dark theme, 390 px in five languages and, on a production build, files opened with or shared to the app and
+  offline use. It fails on any layout shift without a preceding user input
+  (`PICFORGE_SHIFTS=1` prints each one). `PICFORGE_QA_OUTPUT` selects an external
+  directory for its screenshots; look at them for visual work.
+- `scripts/headless-check.mjs` checks `window.picforge` ([contract](headless-api.md)):
+  discovery, compression, error classes, cancellation and real camera-fixture jobs.
 
 Provide `PICFORGE_SAMPLE_ANDROID`, `PICFORGE_SAMPLE_IOS_HEIC` and
 `PICFORGE_SAMPLE_IOS_MOV` as described in [sample/README.md](../sample/README.md)
-to exercise camera conversion. The real-sample checks need ImageMagick/LCMS and a
-recent native ffprobe with frame-cropping support. They check byte reconstruction,
-pairing, HEIC colour, video geometry/PTS/colour tags, cancellation, downloads and ZIPs.
+to exercise camera conversion; without them those steps are skipped. The real-sample
+checks need ImageMagick/LCMS and a recent native ffprobe with frame-cropping
+support. Frame counts, PTS and colour tags are not yet asserted against ffprobe by
+the inbox checks (see the [roadmap](roadmap.md)); compare them by hand when the
+video path changes. Generated signals test processing contracts; they do not cover
+every camera container or colour profile.
 
-```sh
-PICFORGE_SYNTHETIC_MEDIA=1 pnpm test:browser
-```
-
-Synthetic media additionally requires `heif-enc` with an HEVC encoder (Debian:
-`libheif-plugin-x265`) and native FFmpeg with libx264/libx265. Generated signals
-test processing contracts; they do not cover every camera container or colour profile.
-Use [animation checks](animation-pipeline.md#验证入口) for GIF/APNG frame semantics.
+Use [animation checks](animation-pipeline.md#验证入口) (`pnpm test:animation`) for
+GIF/APNG frame semantics.
 
 Linux Playwright browsers have no HEIC decoder, so acceptance exercises the libheif
 fallback there; the browser HEIC decode needs real Safari. Each converted still logs
@@ -91,11 +97,10 @@ low-memory devices require tests on those devices; Playwright WebKit alone is
 insufficient. Offline assertions are harness/browser-specific, not a blanket
 guarantee for every browser or a never-loaded engine.
 
-Treat Firefox's stale-HEIF rejection prompt and Linux WebKit's first preview of an
-audio-bearing WebCodecs output as explicit acceptance checks. These remain
-verification gaps until the complete relevant harness/UI checks pass on the target
-runtime; a standalone successful conversion is insufficient. See the
-[player behavior](UI_DESIGN.md) for bounded preview reload recovery.
+The stale-HEIF rejection prompt in Firefox and Linux WebKit's first preview of an
+audio-bearing WebCodecs output have no automated check in the inbox harness. They
+remain verification gaps until covered or checked by hand on the target runtime; a
+standalone successful conversion is insufficient.
 
 ## CI and publication
 

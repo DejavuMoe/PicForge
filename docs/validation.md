@@ -60,10 +60,12 @@ PICFORGE_UI_URL=http://127.0.0.1:4173 pnpm test:ui
 (`PICFORGE_UI_URL`, default `http://127.0.0.1:5173`; `PICFORGE_UI_EXECUTABLE`
 selects an installed Chromium-compatible browser):
 
-- `scripts/ui-inbox-check.mjs` drives the inbox: adding files, batch and per-image
-  format, longest side, the size limit, cancel/retry, the camera fixtures, camera
-  details, saving to a folder, the dark theme, 390 px in five languages and, on a production build, files opened with or shared to the app and
-  offline use. It fails on any layout shift without a preceding user input
+- `scripts/ui-inbox-check.mjs` drives the inbox: adding files, the key sizes, batch
+  and per-image format, longest side, the size limit, cancel/retry and how the Cancel
+  and unavailable keys look, the camera fixtures, camera details, saving to a folder,
+  the dark theme, 390 px in five languages, touch (targets of 38 px or more, and a
+  choice that leaves the keys under the finger where they are) and, on a production
+  build, files opened with or shared to the app and offline use. It fails on any layout shift without a preceding user input
   (`PICFORGE_SHIFTS=1` prints each one). `PICFORGE_QA_OUTPUT` selects an external
   directory for its screenshots; look at them for visual work.
 - `scripts/headless-check.mjs` checks `window.picforge` ([contract](headless-api.md)):

@@ -3,7 +3,7 @@
 PicForge is a browser-only image toolbox: one inbox for image compression, Android
 Motion Photo extraction and composition and iOS Live Photo conversion, with an
 in-page headless API and WebMCP tools for agents. The working package version is
-**0.46.0**; package metadata does not establish a release or deployment.
+**0.46.1**; package metadata does not establish a release or deployment.
 
 These documents describe the current implementation and its operating constraints.
 Validation commands specify how to check a checkout, not a claim that it has passed.

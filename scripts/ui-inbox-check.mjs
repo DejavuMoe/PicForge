@@ -135,8 +135,8 @@ try {
     );
   // Pictures drawn in the page, so no personal media is needed: `noise` is hard
   // to compress, `flat` is trivially small.
-  const addDrawn = (specs) =>
-    page.evaluate(async (specs) => {
+  const addDrawn = (specs, on = page) =>
+    on.evaluate(async (specs) => {
       const transfer = new DataTransfer();
       for (const { name, kind, width, height } of specs) {
         if (kind === 'text') {
@@ -175,6 +175,13 @@ try {
   await open();
   assert.equal(await page.locator('.nx-foot a').count(), 2);
   await shot('empty-light');
+  // The agent reference opens from the footer; Escape closes it and gives focus back.
+  await page.locator('.nx-foot-api').click();
+  await page.locator('.nx-guide').waitFor();
+  await shot('guide-light');
+  await page.keyboard.press('Escape');
+  await page.locator('.nx-guide').waitFor({ state: 'detached' });
+  assert.ok(await page.locator('.nx-foot-api').evaluate((key) => key === document.activeElement));
   // A file dragged over the page: the frame marches, a halo follows the pointer,
   // the title says what letting go will do, and leaving puts everything back.
   const dragged = (type, x, y) =>
@@ -228,6 +235,20 @@ try {
   assert.deepEqual(await tones(), ['done', 'done']);
   await shot('board-light');
   await pass('drawn pictures compress; an unsupported file is reported and skipped');
+
+  // One scale of sizes: the keys of a row are one height, whatever they do.
+  const heights = (selector) =>
+    page
+      .locator(selector)
+      .evaluateAll((keys) => [
+        ...new Set(keys.map((key) => Math.round(key.getBoundingClientRect().height))),
+      ]);
+  assert.deepEqual(await heights('.nx-dock .nx-chip, .nx-dock > button'), [40]);
+  assert.deepEqual(
+    await heights('.nx-brand, .nx-read > .nx-cut, .nx-top > .nx-quiet, .nx-prefs .nx-icon'),
+    [30],
+  );
+  await pass('dock keys are 40 px and header keys 30 px');
 
   // Batch format, then one image's own format and back.
   await chip(0).click();
@@ -377,12 +398,27 @@ try {
   const cancel = page.getByRole('button', { name: 'Cancel processing', exact: true });
   await cancel.waitFor();
   assert.deepEqual(await box('.nx-dock'), idle);
+  // Cancel is a key to press: raised and whole, never the look of an unavailable one.
+  assert.deepEqual(
+    await cancel.evaluate((key) => {
+      const style = getComputedStyle(key);
+      return [style.opacity, style.boxShadow !== 'none'];
+    }),
+    ['1', true],
+  );
   await cancel.click();
   await page.keyboard.press('Escape');
   await settled(2);
   assert.deepEqual(await tones(), ['cancelled', 'cancelled']);
   assert.deepEqual(await box('.nx-dock'), idle);
   await shot('board-cancelled-light');
+  // Nothing to save: the keys that would are unavailable, and look it in one way.
+  assert.deepEqual(
+    await page
+      .locator('.nx-dock button:disabled')
+      .evaluateAll((keys) => keys.map((key) => getComputedStyle(key).opacity)),
+    ['0.4', '0.4'],
+  );
   await page.getByRole('button', { name: 'Retry (2)', exact: true }).click();
   await page.waitForFunction(
     () => document.querySelector('.nx-stat')?.dataset.tone !== 'cancelled',
@@ -682,6 +718,68 @@ try {
     localStorage.removeItem('picforge-color-mode');
     localStorage.removeItem('picforge.language');
   });
+
+  // Touch: every target is at least 38 px, and a choice never moves the control under the finger.
+  const touch = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+    locale: 'zh-CN',
+  });
+  try {
+    const phone = await touch.newPage();
+    phone.on('pageerror', (error) => errors.push(error.message));
+    await phone.goto(`${origin}/`);
+    await phone.locator('.nx-empty').waitFor();
+    assert.ok(await phone.evaluate(() => matchMedia('(pointer: coarse)').matches));
+    const photo = async (name) => {
+      await phone.waitForTimeout(350);
+      await phone.screenshot({ path: resolve(output, `${name}.png`) });
+    };
+    // Laid-out heights, so a dialog still scaling in measures the same. Links set in
+    // a line of text keep the line and are measured by their reach below.
+    const small = () =>
+      phone.evaluate(() =>
+        [...document.querySelectorAll('.nx button, .nx a, .nx input:not([type="file"])')]
+          .filter((el) => !el.closest('.nx-lab, .nx-note'))
+          .filter((el) => getComputedStyle(el).visibility !== 'hidden')
+          .map((el) => [el.className || el.textContent, el.offsetHeight])
+          .filter(([, height]) => height > 0 && height < 38),
+      );
+    assert.deepEqual(await small(), [], 'small targets in the empty state');
+    await photo('touch-empty-light');
+    await addDrawn([{ name: 'noise.png', kind: 'noise', width: 400, height: 300 }], phone);
+    await phone.waitForFunction(() => document.querySelector('.nx-stat')?.dataset.tone === 'done');
+    assert.deepEqual(await small(), [], 'small targets on the board');
+    await photo('touch-board-light');
+    await phone.locator('.nx-open').tap();
+    await phone.locator('.nx-cmp').waitFor();
+    assert.deepEqual(await small(), [], 'small targets in the dialog');
+    const formats = phone.locator('.nx-info .nx-seg');
+    await formats.scrollIntoViewIfNeeded();
+    // The dialog has finished scaling in, so the two boxes differ only if the layout does.
+    await phone
+      .locator('.nx-modal')
+      .evaluate((modal) => Promise.all(modal.getAnimations().map((motion) => motion.finished)));
+    const before = await formats.boundingBox();
+    await formats.locator('button', { hasText: 'PNG' }).tap();
+    const back = phone.locator('.nx-info .nx-lab .nx-link');
+    await back.waitFor();
+    assert.deepEqual(await formats.boundingBox(), before, 'the format keys moved under the finger');
+    assert.deepEqual(
+      await back.evaluate((link) => {
+        const { left, top, bottom, width } = link.getBoundingClientRect();
+        const reached = (y) => document.elementFromPoint(left + width / 2, y) === link;
+        return [reached(top - 12), reached(bottom + 8)];
+      }),
+      [true, true],
+      'the link back to the batch format is a small target',
+    );
+    await photo('touch-detail-light');
+    await pass('touch targets are 38 px or more and a choice leaves the keys where they are');
+  } finally {
+    await touch.close();
+  }
 
   // Offline: the shell and an engine already used keep working.
   await page.setViewportSize({ width: 1280, height: 860 });

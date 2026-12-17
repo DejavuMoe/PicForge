@@ -16,3 +16,7 @@ minimumReleaseAgeExclude:
 patchedDependencies:
   '@jsquash/avif@2.1.1': patches/@jsquash__avif@2.1.1.patch
   '@jsquash/oxipng@2.3.0': patches/@jsquash__oxipng@2.3.0.patch
+overrides:
+  # ESLint 10 and TypeScript ESLint 8.70 still request minimatch 10, which has
+  # GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4. Remove when their range includes 11.0.10.
+  "minimatch@>=7 <11.0.10": "11.0.10"

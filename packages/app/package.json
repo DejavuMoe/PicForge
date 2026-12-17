@@ -1,6 +1,6 @@
 {
   "name": "@pic-forge/app",
-  "version": "0.46.1",
+  "version": "0.46.2",
   "private": true,
   "description": "Local browser image toolbox: compression, Motion Photo extraction and Live Photo conversion",
   "license": "MIT",
@@ -28,7 +28,7 @@
     "@pic-forge/core": "workspace:*",
     "@pic-forge/worker": "workspace:*",
     "file-saver": "^2.0.5",
-    "i18next": "^26.3.1",
+    "i18next": "^26.3.6",
     "jszip": "^3.10.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -39,7 +39,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
-    "vite": "^8.2.2",
+    "vite": "^8.2.6",
     "vite-plugin-wasm": "^3.6.0"
   }
 }

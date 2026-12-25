@@ -1,0 +1,54 @@
+#!/bin/sh
+# Reject AI/agent co-author trailers and generation footers while allowing
+# normal human Co-Authored-By trailers.
+# Enable with: git config core.hooksPath .githooks
+set -eu
+
+msg_file="${1:-}"
+if [ -z "$msg_file" ] || [ ! -r "$msg_file" ]; then
+  printf 'commit-msg: commit message file not found: %s\n' "$msg_file" >&2
+  exit 1
+fi
+
+offending=$(awk '
+  {
+    raw = $0
+    sub(/\r$/, "", raw)
+    if (raw ~ /^# -+ >8 -+$/) exit
+    if (raw ~ /^#/) next
+
+    line = tolower(raw)
+
+    # Check co-author / attribution trailers for AI/agent identities.
+    if (line ~ /^[[:space:]]*(co-authored-by|assisted-by|generated-by):/) {
+      if (line ~ /(@anthropic\.com|@openai\.com|@cursor\.sh|@codeium\.com|@windsurf\.ai|@sourcegraph\.com|@cognition\.ai|@aider\.chat|@tabnine\.com|copilot@github\.com|gemini@google\.com|orca@users\.noreply\.github\.com|t3code@users\.noreply\.github\.com|noreply@claude|claude@|codex@|cursoragent@|antigravity@|\[bot\])/) {
+        print raw
+        next
+      }
+      if (line ~ /(^|[^a-z0-9])(claude|codex|deepseek|chatgpt|openai|anthropic|copilot|cursor|gemini|antigravity|windsurf|codeium|aider|devin|cody|tabnine|cline|roo[[:space:]]+code|opencode|ampcode|qwen|sonnet|opus|haiku|orca|t3[[:space:]]+code|ai[[:space:]]+agent|ai[[:space:]]+assistant)([^a-z0-9]|$)/) {
+        print raw
+        next
+      }
+    }
+
+    # Check AI generation footer lines.
+    if (line ~ /^[^a-z0-9]*generated[[:space:]]+(with|by)[[:space:]]+.*(^|[^a-z0-9])(claude|codex|deepseek|copilot|cursor|gemini|openai|anthropic|chatgpt|antigravity|windsurf|codeium|aider|devin|ai|agent)([^a-z0-9]|$)/) {
+      print raw
+      next
+    }
+  }
+' "$msg_file")
+
+if [ -n "$offending" ]; then
+  cat >&2 <<EOF
+commit-msg: AI/agent attribution is not allowed in commit messages:
+
+$offending
+
+Remove AI/agent Co-Authored-By trailers and "Generated with ..." lines.
+Normal human Co-Authored-By trailers are allowed.
+EOF
+  exit 1
+fi
+
+exit 0
